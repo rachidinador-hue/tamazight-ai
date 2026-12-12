@@ -2,6 +2,8 @@ import streamlit as st
 import re
 import json
 
+st.set_page_config(page_title="منظومة السيادة الرقمية للأمازيغية", page_icon="ⵣ", layout="wide")
+
 TIFINAGH_TO_LATIN = {
     'ⴰ': 'a', 'ⴱ': 'b', 'ⴳ': 'g', 'ⴳⵯ': 'gʷ', 'ⴷ': 'd', 'ⴹ': 'ḍ',
     'ⴻ': 'e', 'ⴼ': 'f', 'ⴽ': 'k', 'ⴽⵯ': 'kʷ', 'ⵀ': 'h', 'ⵃ': 'ḥ',
@@ -128,5 +130,3 @@ VERIFIED_KB = [
         "lat": 35.1688, "lon": -5.2636
     },
     {
-        "title": "Tingis (Tangier) & Achakar Caves — طنجة ومغارات أشقار (الحد الغربي)",
-        "tifinagh": "ⵟⵉⵏⵊⵉⵙ (ⵟⴰⵏⵊⴰ) ⴷ ⵉⴼⵔⴰⵏ ⵏ ⴰⵛⵇⴰⵔ",
