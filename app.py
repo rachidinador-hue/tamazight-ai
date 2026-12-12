@@ -1,6 +1,4 @@
 import streamlit as st
-import re
-import json
 
 st.set_page_config(page_title="منظومة السيادة الرقمية للأمازيغية", page_icon="ⵣ", layout="wide")
 
