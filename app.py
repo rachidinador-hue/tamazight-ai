@@ -61,6 +61,9 @@ UI = {
         "name": "العربية",
         "tts": "ar",
         "dir": "rtl",
+        "menu_lbl": "☰ القائمة الرئيسية",
+        "spotlight_badge": "ملف مختار",
+        "clear_spot": "عرض الكل",
         "hero": "ⵣ البوابة العالمية للهوية الأمازيغية وتاريخ الريف الكبير والمور",
         "sub": "منظومة أكاديمية ودبلوماسية ذاتية التوسع لتوثيق حضارة الريف، أمجاو، والمور أمام العالم والمؤسسات الدولية",
         "support_btn": "💛 دعم الأرشيف",
@@ -113,6 +116,9 @@ UI = {
         "name": "ⵜⴰⵎⴰⵣⵉⵖⵜ (Tifinagh / Tarifit)",
         "tts": "fr",
         "dir": "ltr",
+        "menu_lbl": "☰ Umuɣ Agejdan",
+        "spotlight_badge": "Akaram Ufrin",
+        "clear_spot": "Sken Akk",
         "hero": "ⵣ ⵜⴰⵡⵡⵓⵔⵜ ⵜⴰⵎⴰⴹⵍⴰⵏⵜ ⵏ ⵜⵎⴰⴳⵉⵜ ⴷ ⵓⵎⵣⵔⵓⵢ ⵏ ⴰⵔⵔⵉⴼ ⴷ ⵉⵎⵓⵔⵉⵢⵏ",
         "sub": "Aɣrab ussnan d udiblumasi i uḥraz n tmagit n Imaziɣen zdat n timura d tuddsiwin timaḍlanin",
         "support_btn": "💛 ⵜⴰⵡⵉⵣⴰ (Support)",
@@ -165,6 +171,9 @@ UI = {
         "name": "Français (ONU / UNESCO)",
         "tts": "fr",
         "dir": "ltr",
+        "menu_lbl": "☰ Menu Principal",
+        "spotlight_badge": "Focus Patrimoine",
+        "clear_spot": "Tout afficher",
         "hero": "ⵣ Portail Mondial de l'Identité Amazighe, des Maures et du Grand Rif",
         "sub": "Référence académique et institutionnelle documentant la civilisation autochtone rifaine et maure",
         "support_btn": "💛 Soutenir l'Archive",
@@ -217,6 +226,9 @@ UI = {
         "name": "English (UN Official)",
         "tts": "en",
         "dir": "ltr",
+        "menu_lbl": "☰ Main Menu",
+        "spotlight_badge": "Heritage Focus",
+        "clear_spot": "Show All",
         "hero": "ⵣ Global Portal of Amazigh, Mauri & Greater Rif History",
         "sub": "Self-expanding academic & diplomatic reference documenting indigenous Rifian and Mauri civilization",
         "support_btn": "💛 Support Archive",
@@ -269,6 +281,9 @@ UI = {
         "name": "Español (ONU / UNESCO)",
         "tts": "es",
         "dir": "ltr",
+        "menu_lbl": "☰ Menú Principal",
+        "spotlight_badge": "Enfoque Patrimonial",
+        "clear_spot": "Mostrar todo",
         "hero": "ⵣ Portal Global de la Identidad Amazigh, los Mauros y el Gran Rif",
         "sub": "Referencia académica e institucional que documenta la civilización indígena rifeña y maura",
         "support_btn": "💛 Apoyar Archivo",
@@ -321,6 +336,9 @@ UI = {
         "name": "Nederlands",
         "tts": "nl",
         "dir": "ltr",
+        "menu_lbl": "☰ Hoofdmenu",
+        "spotlight_badge": "Erfgoed Focus",
+        "clear_spot": "Alles tonen",
         "hero": "ⵣ Wereldportaal voor Amazigh, Mauri & Geschiedenis van de Grote Rif",
         "sub": "Wetenschappelijke en institutionele referentie voor de inheemse Riffijnse en Maurische beschaving",
         "support_btn": "💛 Steun Archief",
@@ -373,6 +391,9 @@ UI = {
         "name": "Deutsch",
         "tts": "de",
         "dir": "ltr",
+        "menu_lbl": "☰ Hauptmenü",
+        "spotlight_badge": "Kulturerbe-Fokus",
+        "clear_spot": "Alle anzeigen",
         "hero": "ⵣ Weltportal für Amazigh-, Mauri- & Geschichte des Großen Rif",
         "sub": "Wissenschaftliche und institutionelle Referenz für die indigene Riffijnse und Maurische Kultur",
         "support_btn": "💛 Archiv Unterstützen",
@@ -765,10 +786,64 @@ def translate_ui_block(text_block, target_lang_name, _api_key):
     if not _api_key or not text_block:
         return text_block
     res_txt = ask_gemini(
-        f"Translate the following paragraph into {target_lang_name}. Return ONLY the translated paragraph with no explanations or notes. Keep Tifinagh script intact:\n\n{text_block}",
+        f"Translate the following text completely into {target_lang_name}. Return ONLY the translated text with no extra commentary. Keep Tifinagh script intact:\n\n{text_block}",
         _api_key,
     )
     return res_txt.strip() if res_txt and res_txt.strip() else text_block
+
+
+@st.cache_data(ttl=86400, show_spinner=False)
+def render_spotlight_localized(focus_key, target_lang_code, target_lang_name, _api_key):
+    art = SPOTLIGHT_ARTICLES.get(focus_key)
+    if not art:
+        return "", ""
+    base_payload = (
+        f"Title: {art['title']}\n"
+        f"Body: {art['body']}\n"
+        f"Tarifit: {art['tarifit']}\n"
+        f"Sources: {art['sources']}"
+    )
+    if target_lang_code == "ar" or not _api_key:
+        html_body = (
+            f"<h4>{sanitize_text(art['title'], 220)}</h4>"
+            f"<p>{sanitize_text(art['body'], 1400)}</p>"
+            f"<p><i>Tarifit: {sanitize_text(art['tarifit'], 500)}</i></p>"
+            f"<small style='color:#475569;'>📚 {sanitize_text(art['sources'], 260)}</small>"
+        )
+        return art["title"], html_body
+
+    prompt = (
+        f"Translate and format this heritage spotlight into natural {target_lang_name}. "
+        f"Return ONLY valid JSON with keys 'title', 'body', 'tarifit', 'sources':\n{base_payload}"
+    )
+    raw = ask_gemini(prompt, _api_key)
+    if raw:
+        txt = raw.strip()
+        if txt.startswith("```"):
+            txt = txt.split("\n", 1)[-1].rsplit("```", 1)[0].strip()
+        try:
+            data = json.loads(txt)
+            t_out = str(data.get("title") or art["title"])
+            b_out = str(data.get("body") or art["body"])
+            trf_out = str(data.get("tarifit") or art["tarifit"])
+            src_out = str(data.get("sources") or art["sources"])
+            html_body = (
+                f"<h4>{sanitize_text(t_out, 220)}</h4>"
+                f"<p>{sanitize_text(b_out, 1400)}</p>"
+                f"<p><i>Tarifit: {sanitize_text(trf_out, 500)}</i></p>"
+                f"<small style='color:#475569;'>📚 {sanitize_text(src_out, 260)}</small>"
+            )
+            return t_out, html_body
+        except Exception:
+            pass
+
+    html_body = (
+        f"<h4>{sanitize_text(art['title'], 220)}</h4>"
+        f"<p>{sanitize_text(art['body'], 1400)}</p>"
+        f"<p><i>Tarifit: {sanitize_text(art['tarifit'], 500)}</i></p>"
+        f"<small style='color:#475569;'>📚 {sanitize_text(art['sources'], 260)}</small>"
+    )
+    return art["title"], html_body
 
 
 @st.cache_data(ttl=86400, show_spinner=False)
@@ -991,12 +1066,42 @@ def render_mini_share(item_title, prefix_label="", subtitle_override="", key_suf
         st.download_button("⬇️ PNG", data=buf, file_name=f"carte_{lang_curr}.png", mime="image/png", key=f"dl_{card_key}")
 
 
-col_top1, col_top2, col_top3 = st.columns((2.5, 1, 1.3))
-with col_top1:
+if "nav_index" not in st.session_state:
+    st.session_state.nav_index = 0
+if "map_focus" not in st.session_state:
+    st.session_state.map_focus = ""
+if "scroll_target" not in st.session_state:
+    st.session_state.scroll_target = "top"
+if "auto_cycle_active" not in st.session_state:
+    st.session_state.auto_cycle_active = False
+if "auto_cycle_minutes" not in st.session_state:
+    st.session_state.auto_cycle_minutes = 30
+if "last_auto_cycle_time" not in st.session_state:
+    st.session_state.last_auto_cycle_time = time.time()
+
+# Menu déroulant en haut à gauche + calendrier, soutien et sélecteur de langue
+col_menu, col_cal, col_sup, col_lang = st.columns((1.7, 1.6, 1.0, 1.2))
+with col_menu:
+    selected_nav_menu = st.selectbox(
+        T["menu_lbl"],
+        options=list(T["nav"]),
+        index=st.session_state.nav_index,
+        key="top_left_nav_select",
+        label_visibility="collapsed",
+    )
+    menu_idx = list(T["nav"]).index(selected_nav_menu)
+    if menu_idx != st.session_state.nav_index:
+        st.session_state.nav_index = menu_idx
+        st.session_state.scroll_target = "content"
+        st.rerun()
+
+with col_cal:
     st.markdown(f"📅 **Assegwas Amaziɣ: {amz_year}** | **{amz_month}**")
-with col_top2:
+
+with col_sup:
     st.link_button(T["support_btn"], gumroad_link, use_container_width=True)
-with col_top3:
+
+with col_lang:
     chosen = st.selectbox(
         "🌍 Language",
         options=list(UI.keys()),
@@ -1015,19 +1120,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 render_mini_share(T["hero"], prefix_label="🌐", subtitle_override=T["sub"], key_suffix="hero_full")
-
-if "nav_index" not in st.session_state:
-    st.session_state.nav_index = 0
-if "map_focus" not in st.session_state:
-    st.session_state.map_focus = ""
-if "scroll_target" not in st.session_state:
-    st.session_state.scroll_target = "top"
-if "auto_cycle_active" not in st.session_state:
-    st.session_state.auto_cycle_active = False
-if "auto_cycle_minutes" not in st.session_state:
-    st.session_state.auto_cycle_minutes = 30
-if "last_auto_cycle_time" not in st.session_state:
-    st.session_state.last_auto_cycle_time = time.time()
 
 api_key = get_secret("GEMINI_API_KEY")
 
@@ -1093,14 +1185,20 @@ if section == T["nav"][0]:
     focus_key = st.session_state.map_focus
     if focus_key in SPOTLIGHT_ARTICLES:
         art = SPOTLIGHT_ARTICLES[focus_key]
-        raw_art = f"### {art['title']}\n\n{art['body']}\n\n**Tarifit:** *{art['tarifit']}*\n\n📚 *Sources: {art['sources']}*"
-        trans_art = translate_ui_block(raw_art, T["name"], api_key) if lang_code != "ar" else raw_art
+        spot_title, spot_html = render_spotlight_localized(focus_key, lang_code, T["name"], api_key)
+        col_sp_head, col_sp_btn = st.columns((4, 1))
+        with col_sp_head:
+            st.markdown(f"**{T['spotlight_badge']} — {sanitize_text(spot_title, 180)}**")
+        with col_sp_btn:
+            if st.button(f"✖️ {T['clear_spot']}", key="btn_clear_spot", use_container_width=True):
+                st.session_state.map_focus = ""
+                st.rerun()
         st.markdown(
             f'<div class="reading-card" style="border-color:#d97706;">'
-            f'<span class="tifinagh-badge">{art["tifinagh"]}</span><br>{trans_art}</div>',
+            f'<span class="tifinagh-badge">{sanitize_text(art["tifinagh"], 200)}</span><br>{spot_html}</div>',
             unsafe_allow_html=True,
         )
-        render_mini_share(art["title"], subtitle_override=art["tarifit"], key_suffix=f"spot_{focus_key}")
+        render_mini_share(spot_title, subtitle_override=art["tarifit"], key_suffix=f"spot_{focus_key}")
         st.divider()
 
     st.subheader(f"{T['nav'][0]} ({len(FULL_KB)})")
@@ -1528,7 +1626,7 @@ with col_ft2:
 
 if st.session_state.get("scroll_target") == "content":
     components.html(
-        "<script>setTimeout(function(){var el=window.parent.document.getElementById('archive-content');if(el){el.scrollIntoView({behavior:'smooth'});}}, 250);</script>",
+        "<script>setTimeout(function(){var el=window.parent.document.getElementById('archive-content');if(el){el.scrollIntoView({behavior:'smooth',block:'start'});}}, 200);</script>",
         height=0,
     )
     st.session_state.scroll_target = "top"
