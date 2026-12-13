@@ -34,7 +34,7 @@ Return ONLY valid JSON with no markdown formatting:
   "lon": -3.5000
 }}"""
 
-response = client.models.generate_content(model="gemini-2.5-flash", contents=prompt)
+response = client.models.generate_content(model="gemini-3.5-flash-lite", contents=prompt)
 text = response.text.strip()
 if text.startswith("```"):
     text = text.split("\n", 1)[-1].rsplit("```", 1)[0].strip()
