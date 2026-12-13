@@ -1,34 +1,38 @@
 [
   {
-    "title": "Bades (Badis) / بادس",
-    "tifinagh": "ⴱⴰⴷⵉⵙ",
-    "fact": "Bades is a historic Amazigh port city on the Mediterranean coast of the Rif, historically documented by Leo Africanus and Al-Idrisi as a thriving indigenous Sanhaja maritime hub long before the 15th-century Spanish occupation of the adjacent rocky islet, serving as a primary naval and commercial artery for the Emirate of Nekor and successive Amazigh dynasties.",
-    "tarifit": "Bades d taɣzut n imaziɣen di teftit n yill agrakal, tesɛa amezruy aqbur n tejṛut d yimenɣi mgal iserdasn n berṛani.",
-    "sources": "Leo Africanus (Descrittione dell'Africa); Al-Idrisi (Nuzhat al-mushtaq); Mohamed Akensous (Al-Makhad al-Mu'tabar)",
-    "lat": 35.2167,
-    "lon": -4.7833,
-    "date_added": "2026-12-13"
-  },
-  {
-    "title": "Qalat Sanhaja (Al Hoceima region) / قلعة صنهاجة",
-    "tifinagh": "ⵇⵍⵄⵜ ⵙⵏⵀⴰⵊⴰ",
-    "fact": "Qalat Sanhaja is a historic fortress associated with the indigenous Sanhaja Amazigh confederation of the Greater Rif, reflecting the deep-rooted medieval fortifications established by local Berber dynasties to defend the coastal and mountainous territory against external incursions, countering colonial narratives that marginalize indigenous defensive architecture.",
-    "tarifit": "ⴰⵙⵓⵖⵏ ⴰⵎⵣⵔⴰⵢ ⵏ ⵉⵎⴰⵣⵉⵖⵏ ⵏ ⵕⵕⵉⴼ, ⵜⴰⵖⵔⵎⵜ ⵏ ⵙⵏⵀⴰⵊⴰ ⵜⴻⵙⵙⴽⴰⵏ ⴷ ⴰⴽⴽⴻⵏ ⴰⵎⵣⵔⴰⵢ ⵉⵖⵣⵣⵉⴼ ⵏ ⵜⵎⵓⵔⵜ ⵏ ⵏⵏⴻⵖ.",
-    "sources": "Ibn Khaldun, 'Kitab al-Ibar'; Al-Bakri, 'Kitab al-Masalik wa al-Mamalik'; Archaeological Survey of the Northern Rif, Moroccan Ministry of Culture archives.",
-    "lat": 35.15,
-    "lon": -3.5,
-    "date_added": "2026-12-13"
-  },
-  {
-    "category": "fortress",
-    "title": "Casbah of Midar & Oued Kert Basin",
-    "img_query": "Midar Morocco landscape Oued Kert",
-    "tifinagh": "ⵜⴰⵙⴱⴰⵏⵜ ⵏ ⵎⵉⴷⴰⵕ",
-    "fact": "A strategic historical defensive stronghold overlooking the fertile middle basin of the Oued Kert, serving as a vital trade and tribal nexus for the Ait Touzine and surrounding Zenata populations during periods of regional autonomy and anti-colonial resistance.",
-    "tarifit": "Taɣremt n Midar",
-    "sources": "Archives Historiques du Rif; Mission Scientifique du Maroc",
-    "date_added": "2026-12-13",
+    "title": "Bades (Badis) / باديس",
+    "tifinagh": "ⵠⴰⴷⵉⵙ",
+    "category": "coastal_settlement",
+    "img_query": "Badis coastal fortress Rif Morocco Mediterranean landscape",
+    "fact": "Bades is a historic Amazigh coastal settlement and former port in the central Rif, known for its strategic bay, maritime trade routes, and historical fortifications along the Mediterranean coast.",
+    "tarifit": "Bades d taɣzut n imaziɣen ɣef yiri n yilel agrakal deg Arrif",
+    "sources": "Leo Africanus, Descrittione dell'Africa; historical archives of the central Rif coast",
     "lat": 35.1667,
-    "lon": -3.55
+    "lon": -4.2833,
+    "date_added": "2026-12-13"
+  },
+  {
+    "title": "Qalat Sanhaja (Al Hoceima Rif)",
+    "tifinagh": "ⵇⴰⵍⴰⵝ ⵚⴰⵏⵃⴰⴌⴰ",
+    "category": "fortress",
+    "img_query": "Rif mountains northern Morocco rocky terrain landscape",
+    "fact": "Qalat Sanhaja is a historic stronghold associated with Sanhaja Amazigh networks in northern Morocco, reflecting regional mountain defense and administrative connectivity across the Rif.",
+    "tarifit": "Taɣremt n Ṣanhaja deg tama n Arrif d adras amezray amaziɣ",
+    "sources": "Ibn Khaldun, Kitab al-Ibar; historical geography of northern Morocco",
+    "lat": 35.15,
+    "lon": -3.9,
+    "date_added": "2026-12-13"
+  },
+  {
+    "title": "Casbah of Midar & Oued Kert",
+    "tifinagh": "ⵝⴰⵖⵔⵎⵝ ⵏ ⵎⵉⴹⴰⵔ | ⴰⵖⵣⵔ ⵏ ⵉⴽⵔⵝ",
+    "category": "fortress",
+    "img_query": "Midar Oued Kert valley Rif Morocco landscape",
+    "fact": "A strategic historical defense and valley corridor connecting the central-eastern Rif interior and the Oued Kert basin with surrounding Amazigh communities and trade paths.",
+    "tarifit": "Taɣremt n Miḍar d uɣzer n Ikerṭ deg Arrif ameqqran",
+    "sources": "Archives Historiques du Rif; regional historical and geographical documentation",
+    "lat": 35.1667,
+    "lon": -3.55,
+    "date_added": "2026-12-13"
   }
 ]
