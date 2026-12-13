@@ -1,0 +1,100 @@
+name: Autonomous Greater Rif Archive Sync
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-archive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run autonomous generation & 10-field normalization
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python - << 'EOF'
+          import json, os, urllib.request, urllib.error
+          from autonomous_engine import (
+              ARCHIVE_FILE,
+              PUBLISH_LOG_FILE,
+              normalize_archive_entries,
+              commit_archive_entries,
+              append_publish_log,
+          )
+
+          api_key = (os.environ.get("GEMINI_API_KEY") or "").strip()
+          if not api_key:
+              raise SystemExit("GEMINI_API_KEY secret is missing.")
+
+          current = []
+          if os.path.exists(ARCHIVE_FILE):
+              with open(ARCHIVE_FILE, "r", encoding="utf-8") as f:
+                  loaded = json.load(f)
+                  if isinstance(loaded, list):
+                      current = normalize_archive_entries(loaded)
+
+          prompt = (
+              "Generate a JSON array of 1 distinct historical or archaeological entry in the Greater Rif "
+              "(lat between 33.40 and 36.00, lon between -6.50 and -1.00) covering Amazigh identity, "
+              "Mauri/Zenata heritage, or Rif localities. Use exact keys: "
+              "title, tifinagh, category (fortress|cave|capital|zenata), img_query, fact, tarifit, sources, lat, lon, date_added. "
+              "Return ONLY valid JSON."
+          )
+          url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
+          payload = {
+              "contents": [{"parts": [{"text": prompt}]}],
+              "generationConfig": {"temperature": 0.3, "responseMimeType": "application/json"},
+          }
+          req = urllib.request.Request(
+              url,
+              data=json.dumps(payload).encode("utf-8"),
+              headers={"Content-Type": "application/json"},
+              method="POST",
+          )
+          with urllib.request.urlopen(req, timeout=45) as resp:
+              body = json.loads(resp.read().decode("utf-8"))
+
+          raw_txt = ""
+          cands = body.get("candidates") or []
+          if cands:
+              parts = ((cands[0].get("content") or {}).get("parts")) or []
+              raw_txt = "\n".join(str(p.get("text", "")) for p in parts if isinstance(p, dict))
+
+          cleaned = raw_txt.strip()
+          if cleaned.startswith("```"):
+              cleaned = cleaned.split("\n", 1)[-1].rsplit("```", 1)[0].strip()
+
+          parsed = json.loads(cleaned)
+          items = parsed if isinstance(parsed, list) else ([parsed] if isinstance(parsed, dict) else [])
+
+          with open(ARCHIVE_FILE, "w", encoding="utf-8") as f:
+              json.dump(current, f, ensure_ascii=False, indent=2)
+
+          added, _ = commit_archive_entries(items)
+          if added > 0:
+              title = items[0].get("title", "Greater Rif Entry") if items else "Greater Rif Entry"
+              append_publish_log(title, "github_action", f"Added +{added} normalized entry via scheduled workflow.")
+          print(f"Workflow completed. Added: {added}")
+          EOF
+
+      - name: Commit updated JSON files if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add archive_data.json publish_log.json || true
+          if ! git diff --staged --quiet; then
+            git commit -m "Autonomous update: archive_data.json & publish_log.json"
+            git push
+          fi
