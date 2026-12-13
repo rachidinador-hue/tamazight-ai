@@ -984,3 +984,27 @@ with col_ft2:
     with st.form("newsletter_form", clear_on_submit=True):
         c_n1, c_n2 = st.columns((3, 1.3))
         with c_n1:
+            sub_email = st.text_input("Newsletter", placeholder="📬 النشرة البحثية الدورية / Research Newsletter", label_visibility="collapsed")
+        with c_n2:
+            sub_btn = st.form_submit_button("اشترك / Subscribe", use_container_width=True)
+        if sub_btn and sub_email:
+            ok, status = save_newsletter_subscriber(sub_email, lang_code)
+            if status == "invalid":
+                st.error("يرجى إدخال بريد إلكتروني صحيح / Invalid email.")
+            elif status == "exists":
+                st.info("✅ أنت مشترك بالفعل / Already subscribed.")
+            else:
+                st.success("🎉 تم اشتراكك بنجاح! Tanemmirt!")
+
+if st.session_state.get("scroll_target") == "content":
+    components.html(
+        "<script>setTimeout(function(){var el=window.parent.document.getElementById('archive-content');if(el){el.scrollIntoView({behavior:'smooth'});}}, 300);</script>",
+        height=0
+    )
+    st.session_state.scroll_target = "top"
+else:
+    components.html(
+        "<script>setTimeout(function(){window.parent.scrollTo(0, 0);}, 150);</script>",
+        height=0
+    )
+
