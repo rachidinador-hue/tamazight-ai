@@ -49,7 +49,7 @@ UI = {
         "hero": "ⵣ البوابة العالمية للهوية الأمازيغية وتاريخ الريف الكبير والمور",
         "sub": "منظومة أكاديمية ودبلوماسية ذاتية التوسع لتوثيق حضارة الريف، أمجاو، والمور أمام العالم والمؤسسات الدولية",
         "support_btn": "💛 دعم الأرشيف",
-        "nl_ph": "📬 اشترك في النشرة البحثية الدورية (أدخل بريدك الإلكتروني)",
+        "nl_ph": "📬 بريدك الإلكتروني للنشرة",
         "nl_btn": "اشتراك",
         "s1_t": "🏛️ 175,000 سنة", "s1_d": "إفري ن عمار (أفسو) — اضغط للعرض",
         "s2_t": "🧬 15,000 سنة", "s2_d": "تافوغالت (الحمض النووي) — اضغط للعرض",
@@ -68,8 +68,8 @@ UI = {
             "🌐 المرصد اليومي والمترجم",
             "⚙️ الإدارة والنشر الذاتي (AI)"
         ),
-        "chat_ph": "اطرح أي سؤال تاريخي أو أثري حول الريف، قلعة أمجاو، المور، وليلي، ومكناس...",
-        "search_ph": "🔍 ابحث في الأرشيف (مثل: قلعة أمجاو، وليلي، المور، مكناس، تافوغالت، نكور)...",
+        "chat_ph": "اسأل عن الريف، أمجاو، المور، وليلي...",
+        "search_ph": "🔍 ابحث (أمجاو، وليلي، تافوغالت، نكور)...",
         "cat_filter": "تصنيف المواقع حسب الطبيعة:",
         "cat_all": "🌐 جميع المواقع",
         "cats": {
@@ -97,7 +97,7 @@ UI["zgh"] = {
     "hero": "ⵣ ⵜⴰⵡⵡⵓⵔⵜ ⵜⴰⵎⴰⴹⵍⴰⵏⵜ ⵏ ⵜⵎⴰⴳⵉⵜ ⴷ ⵓⵎⵣⵔⵓⵢ ⵏ ⴰⵔⵔⵉⴼ ⴷ ⵉⵎⵓⵔⵉⵢⵏ",
     "sub": "Aɣrab ussnan d udiblumasi i uḥraz n tmagit n Imaziɣen zdat n timura d tuddsiwin timaḍlanin",
     "support_btn": "💛 ⵜⴰⵡⵉⵣⴰ (Support)",
-    "nl_ph": "📬 Tanɣmist tussnant (Email)",
+    "nl_ph": "📬 Email n tenɣmist",
     "nl_btn": "Jerred",
     "s1_t": "🏛️ 175,000 Iseggusa", "s1_d": "Ifri n Ɛemmar (Afsu)",
     "s2_t": "🧬 15,000 Iseggusa", "s2_d": "Tafuɣalt — Aẓuṛ ajini amaziɣ",
@@ -116,8 +116,8 @@ UI["zgh"] = {
         "🌐 Asuɣel d Tifinagh",
         "⚙️ Asefrek d Ufsar Awurman (AI)"
     ),
-    "chat_ph": "Seqsa ɣef umezruy n Arrif, Taɣremt n Amjaw, Imuriyen, Walili...",
-    "search_ph": "🔍 Rzu di uɣrab (Amjaw, Walili, Tafuɣalt, Nkur, Meknas)...",
+    "chat_ph": "Seqsa ɣef Arrif, Amjaw, Imuriyen...",
+    "search_ph": "🔍 Rzu (Amjaw, Walili, Tafuɣalt, Nkur)...",
     "cat_filter": "Anaw n imukan:",
     "cat_all": "🌐 Akk Imukan",
     "cats": {
@@ -144,7 +144,7 @@ UI["fr"] = {
     "hero": "ⵣ Portail Mondial de l'Identité Amazighe, des Maures et du Grand Rif",
     "sub": "Référence académique et institutionnelle documentant la civilisation autochtone rifaine et maure",
     "support_btn": "💛 Soutenir l'Archive",
-    "nl_ph": "📬 Bulletin de recherche périodique (Votre e-mail)",
+    "nl_ph": "📬 Votre e-mail (Bulletin)",
     "nl_btn": "S'inscrire",
     "s1_t": "🏛️ 175 000 Ans", "s1_d": "Ifri n'Ammar (Afsou) — Voir",
     "s2_t": "🧬 15 000 Ans", "s2_d": "Tafoughalt (ADN Amazigh) — Voir",
@@ -163,8 +163,8 @@ UI["fr"] = {
         "🌐 Observatoire & Traducteur",
         "⚙️ Gestion & Publication Autonome (IA)"
     ),
-    "chat_ph": "Posez une question sur le Rif, la forteresse d'Amejjaou, les Maures, Volubilis...",
-    "search_ph": "🔍 Rechercher un site (ex: Amejjaou, Volubilis, Maures, Nekor)...",
+    "chat_ph": "Question sur le Rif, Amejjaou, Maures...",
+    "search_ph": "🔍 Rechercher (Amejjaou, Volubilis, Nekor)...",
     "cat_filter": "Filtrer par nature du site :",
     "cat_all": "🌐 Tous les sites",
     "cats": {
@@ -191,7 +191,7 @@ UI["en"] = {
     "hero": "ⵣ Global Portal of Amazigh, Mauri & Greater Rif History",
     "sub": "Self-expanding academic & diplomatic reference documenting indigenous Rifian and Mauri civilization",
     "support_btn": "💛 Support Archive",
-    "nl_ph": "📬 Periodic Research Bulletin (Your Email)",
+    "nl_ph": "📬 Your Email (Bulletin)",
     "nl_btn": "Subscribe",
     "s1_t": "🏛️ 175,000 Years", "s1_d": "Ifri n'Ammar (Afsou) — Explore",
     "s2_t": "🧬 15,000 Years", "s2_d": "Tafoughalt Ancient DNA — Explore",
@@ -210,8 +210,8 @@ UI["en"] = {
         "🌐 Daily Observatory & Translator",
         "⚙️ Autonomous Management & Publishing (AI)"
     ),
-    "chat_ph": "Ask about the Greater Rif, Amejjaou Fortress, Mauri Kingdoms, Volubilis...",
-    "search_ph": "🔍 Search archive (e.g., Amejjaou Fortress, Volubilis, Mauri, Nekor)...",
+    "chat_ph": "Ask about Rif, Amejjaou, Mauri...",
+    "search_ph": "🔍 Search (Amejjaou, Volubilis, Nekor)...",
     "cat_filter": "Filter by Site Nature:",
     "cat_all": "🌐 All Sites",
     "cats": {
@@ -238,7 +238,7 @@ UI["es"] = {
     "hero": "ⵣ Portal Global de la Identidad Amazigh, los Mauros y el Gran Rif",
     "sub": "Referencia académica e institucional que documenta la civilización indígena rifeña y maura",
     "support_btn": "💛 Apoyar Archivo",
-    "nl_ph": "📬 Boletín periódico de investigación (Correo electrónico)",
+    "nl_ph": "📬 Tu correo (Boletín)",
     "nl_btn": "Suscribirse",
     "s1_t": "🏛️ 175.000 Años", "s1_d": "Ifri n'Ammar (Afsou) — Ver",
     "s2_t": "🧬 15.000 Años", "s2_d": "Tafoughalt (ADN Amazigh) — Ver",
@@ -257,8 +257,8 @@ UI["es"] = {
         "🌐 Observatorio y Traductor",
         "⚙️ Gestión y Publicación Autónoma (IA)"
     ),
-    "chat_ph": "Pregunte sobre el Gran Rif, Fortaleza de Amejjaou, los Mauros, Volubilis...",
-    "search_ph": "🔍 Buscar sitio (ej: Amejjaou, Volubilis, Mauros, Nekor)...",
+    "chat_ph": "Pregunta sobre el Rif, Amejjaou, Mauros...",
+    "search_ph": "🔍 Buscar (Amejjaou, Volubilis, Nekor)...",
     "cat_filter": "Filtrar por naturaleza del sitio:",
     "cat_all": "🌐 Todos los sitios",
     "cats": {
@@ -285,7 +285,7 @@ UI["nl"] = {
     "hero": "ⵣ Wereldportaal voor Amazigh, Mauri & Geschiedenis van de Grote Rif",
     "sub": "Wetenschappelijke en institutionele referentie voor de inheemse Riffijnse en Maurische beschaving",
     "support_btn": "💛 Steun Archief",
-    "nl_ph": "📬 Periodiek onderzoeksbulletin (Uw e-mail)",
+    "nl_ph": "📬 Uw e-mail (Bulletin)",
     "nl_btn": "Inschrijven",
     "s1_t": "🏛️ 175.000 Jaar", "s1_d": "Ifri n'Ammar (Afsou) — Bekijk",
     "s2_t": "🧬 15.000 Jaar", "s2_d": "Tafoughalt DNA — Bekijk",
@@ -304,8 +304,8 @@ UI["nl"] = {
         "🌐 Dagelijks Observatorium & Vertaler",
         "⚙️ Autonoom Beheer & Publicatie (AI)"
     ),
-    "chat_ph": "Stel een vraag over de Grote Rif, Fort van Amejjaou, de Mauri, Volubilis...",
-    "search_ph": "🔍 Zoek in het archief (bijv. Amejjaou, Volubilis, Mauri, Nekor)...",
+    "chat_ph": "Vraag over Rif, Amejjaou, Mauri...",
+    "search_ph": "🔍 Zoek (Amejjaou, Volubilis, Nekor)...",
     "cat_filter": "Filter op aard van de locatie:",
     "cat_all": "🌐 Alle locaties",
     "cats": {
@@ -332,7 +332,7 @@ UI["de"] = {
     "hero": "ⵣ Weltportal für Amazigh-, Mauri- & Geschichte des Großen Rif",
     "sub": "Wissenschaftliche und institutionelle Referenz für die indigene Riffijnse und Maurische Kultur",
     "support_btn": "💛 Archiv Unterstützen",
-    "nl_ph": "📬 Periodisches Forschungsbulletin (Ihre E-Mail)",
+    "nl_ph": "📬 Ihre E-Mail (Bulletin)",
     "nl_btn": "Abonnieren",
     "s1_t": "🏛️ 175.000 Jahre", "s1_d": "Ifri n'Ammar (Afsou) — Ansehen",
     "s2_t": "🧬 15.000 Jahre", "s2_d": "Tafoughalt DNA — Ansehen",
@@ -351,8 +351,8 @@ UI["de"] = {
         "🌐 Observatorium & Übersetzer",
         "⚙️ Autonome Verwaltung & Veröffentlichung (KI)"
     ),
-    "chat_ph": "Stellen Sie eine Frage über das Große Rif, Festung Amejjaou, die Mauri, Volubilis...",
-    "search_ph": "🔍 Archiv durchsuchen (z.B. Amejjaou, Volubilis, Mauri, Nekor)...",
+    "chat_ph": "Frage zu Rif, Amejjaou, Mauri...",
+    "search_ph": "🔍 Suchen (Amejjaou, Volubilis, Nekor)...",
     "cat_filter": "Nach Art der Stätte filtern:",
     "cat_all": "🌐 Alle Stätten",
     "cats": {
@@ -407,6 +407,8 @@ css_lines = (
     ".stApp, [data-testid='stAppViewContainer'], [data-testid='stHeader'] { background-color: #f8fafc !important; color: #0f172a !important; }",
     "p, span, label, h1, h2, h3, h4, li, div { color: #0f172a; }",
     "input, textarea, select, [data-baseweb='input'], [data-baseweb='textarea'], [data-baseweb='select'] > div { background-color: #ffffff !important; color: #0f172a !important; border: 1px solid #94a3b8 !important; border-radius: 10px !important; }",
+    "input::placeholder, textarea::placeholder { color: #64748b !important; opacity: 1 !important; font-size: 0.88rem !important; }",
+    "[data-testid='InputInstructions'], [data-testid='stForm'] [data-testid='stCaptionContainer'], [data-testid='stForm'] small { display: none !important; }",
     "div[data-baseweb='popover'], ul[role='listbox'], li[role='option'], li[role='option'] * { background-color: #ffffff !important; color: #0f172a !important; }",
     "li[role='option']:hover, li[role='option']:hover * { background-color: #e0f2fe !important; color: #0369a1 !important; }",
     "div[data-testid='stRadio'] { position: sticky !important; top: 2.8rem !important; z-index: 999 !important; background-color: rgba(248, 250, 252, 0.96) !important; backdrop-filter: blur(8px) !important; padding: 8px 4px !important; border-bottom: 2px solid #d97706 !important; }",
@@ -420,7 +422,7 @@ css_lines = (
     ".cat-badge { background: #e0f2fe; color: #0369a1 !important; border: 1px solid #38bdf8; padding: 3px 12px; border-radius: 20px; font-weight: bold; display: inline-block; margin-bottom: 8px; margin-left: 6px; margin-right: 6px; font-size: 0.88rem; }",
     "div[role='radiogroup'] label { background: #ffffff !important; border: 1px solid #cbd5e1 !important; padding: 6px 12px !important; border-radius: 10px !important; margin: 3px !important; }",
     "div[role='radiogroup'] label:has(input:checked) { background: #eff6ff !important; border: 2px solid #1d4ed8 !important; }",
-    f".back-to-top {{ position: fixed; bottom: 135px; {align}: 14px; background: rgba(217, 119, 6, 0.92); color: #ffffff !important; padding: 6px 12px; border-radius: 50px; font-weight: 800; font-size: 0.85rem; text-decoration: none; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }}",
+    f".back-to-top {{ position: fixed; top: 42%; {align}: 10px; background: rgba(217, 119, 6, 0.92); color: #ffffff !important; padding: 6px 10px; border-radius: 50px; font-weight: 800; font-size: 0.8rem; text-decoration: none; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }}",
     '</style><a href="#top-anchor" class="back-to-top">⬆️ Top</a>'
 )
 st.markdown("\n".join(css_lines), unsafe_allow_html=True)
