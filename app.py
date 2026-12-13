@@ -1,4 +1,5 @@
 import streamlit as st
+import streamlit.components.v1 as components
 import folium
 from streamlit_folium import st_folium
 from gtts import gTTS
@@ -291,6 +292,7 @@ def detect_browser_lang():
     except Exception:
         pass
     return "ar"
+
 if "selected_lang" not in st.session_state:
     st.session_state.selected_lang = detect_browser_lang()
 
@@ -387,6 +389,42 @@ ACADEMIC_CITATIONS = (
         "bibtex": "@book{nami2010ifri,\n  title={La Grotte d'Ifri n'Ammar: Le Paleolithique Moyen},\n  author={Nami, Mustapha and Moser, Johannes},\n  year={2010},\n  publisher={Reichert Verlag / INSAP}\n}"
     }
 )
+SPOTLIGHT_ARTICLES = {
+    "Afsou": {
+        "tifinagh": "ⵉⴼⵔⵉ ⵏ ⵄⵎⵎⴰⵔ ⴷⵉ ⴰⴼⵙⵓ — 175,000 ⵏ ⵉⵙⴳⴳⵯⴰⵙⵏ",
+        "title": "🏛️ مغارة إفري ن عمار (أفسو — الريف): 175,000 سنة من الاستقرار البشري المتواصل",
+        "body": (
+            "تُعد مغارة إفري ن عمار (Ifri n'Ammar) الواقعة بجماعة أفسو في إقليم الناظور (الريف الكبير) واحدة من أهم المواقع الأركيولوجية في تاريخ البشرية جمعاء. "
+            "فقد أثبتت الحفريات العلمية المشتركة بين المعهد الوطني لعلوم الآثار والتراث (INSAP) والمعهد الألماني للآثار (DAI) وجود تسلسل طبقي متواصل للاستيطان البشري الأصيل يمتد لأكثر من 175,000 سنة. "
+            "كما اكتُشفت فيها أقدم الحلي الرمزية في العالم (أصداف مثقوبة ومصبوغة بالمغرة الحمراء تعود إلى 82,000 سنة)، مما يُثبت أن الإنسان الأمازيغي بالريف كان رائداً في الفكر الرمزي واللغة والفن قبل عشرات الآلاف من السنين."
+        ),
+        "tarifit": "Ifri n Ɛemmar di Afsu (Arrif) yessken-d belli Imaziɣen zedɣen tamurt-a seg 175,000 n iseggusa, u llan d imezwura i yessnen tira d tẓuri.",
+        "sources": "INSAP / German Archaeological Institute (DAI) — Nami & Moser (2010)"
+    },
+    "Tafoughalt": {
+        "tifinagh": "ⵜⴰⴼⵓⵖⴰⵍⵜ — ⴰⵥⵓⵕ ⴰⵊⵉⵏⵉ ⵏ ⵉⵎⴰⵣⵉⵖⵏ (15,000 BP)",
+        "title": "🧬 مغارة تافوغالت (آيت يزناسن — الريف الكبير): الدليل الجيني القاطع على الأصالة الأمازيغية",
+        "body": (
+            "في مغارة تافوغالت (مغارة الحمام) بجبال آيت يزناسن بالريف الكبير، نجح علماء الوراثة والآثار في استخراج أقدم حمض نووي بشري كامل في إفريقيا يعود إلى 15,000 سنة. "
+            "وقد نُشرت النتائج في أرقى المجلات العلمية العالمية (Science و Nature)، مؤكدةً وجود استمرارية جينية مباشرة وغير منقطعة بين سكان شمال إفريقيا القدامى (الإنسان الإيبيروموريزي) والأمازيغ المعاصرين، "
+            "مما ينسف بشكل علمي نهائي كل الأساطير الاستعمارية والأيديولوجية التي تدّعي أن الأمازيغ وفدوا من خارج أرضهم."
+        ),
+        "tarifit": "Tafuɣalt di Ayt Iznassen tessken-d s tussna n DNA belli Imaziɣen d imezdaɣ iẓuṛanen n Arrif d Tefriqt n Ugafa seg 15,000 n iseggusa.",
+        "sources": "Science (2018) van de Loosdrecht et al.; Nature (2023) Simões et al."
+    },
+    "Amejjaou": {
+        "tifinagh": "ⵜⴰⵖⵔⵎⵜ ⵏ ⴰⵎⵊⴰⵡ ⴷ ⵉⴼⵔⵉ ⵓⴷⴰⴷⴰⵏ (7,600 BP)",
+        "title": "🌾 أمجاو (آيت سعيد — الريف): أقدم زراعة محلية في شمال إفريقيا وقلعة السيادة البحرية",
+        "body": (
+            "تجمع منطقة أمجاو الساحلية بقبيلة آيت سعيد بالريف بين عراقة ما قبل التاريخ وبطولات الدفاع عن السيادة البحرية. "
+            "ففي مغارة إفري أودادان (Ifri Oudadane) بأمجاو، اكتشف الباحثون أقدم حبوب العدس المدجّنة في شمال إفريقيا (7,600 سنة قبل الحاضر)، وهو ما يُثبت أن الأمازيغ في الريف طوّروا الزراعة محلياً دون انتظار أي وافد خارجي. "
+            "وإلى جانبها شامخة تقف قلعة أمجاو التاريخية (Taɣremt n Amjaw) المطلّة على بحر البوران، التي شكّلت حصناً منيعاً لحماية سواحل الريف وموانئ إمارة نكور وحوض كرت."
+        ),
+        "tarifit": "Amjaw di Ayt Sɛid yesɛa Taɣremt taqburt i iḥeṭṭun aftas n Arrif, d Ifri Udadane mani bdan Imaziɣen tafellaḥt seg 7,600 n iseggusa.",
+        "sources": "Linstädter et al. (2012); Morales et al. (2013); Al-Bakri (1068)"
+    }
+}
+
 BASE_KB = (
     {"category": "fortress", "title": "Amejjaou Historical Fortress (Taɣremt n Amjaw)", "img_query": "Nador Morocco coast fortress", "tifinagh": "ⵜⴰⵖⵔⵎⵜ ⵏ ⴰⵎⵊⴰⵡ (ⴰⵢⵜ ⵙⵄⵉⴷ)", "fact": "Strategic coastal Rifian stronghold in Amejjaou (Ait Said) overlooking the Alboran Sea, defending maritime trade and Rifian sovereignty across the Nekor and Kert basins.", "tarifit": "Taɣremt n Amjaw di Ayt Sɛid tella d lḥiṣn aqbur i iḥeṭṭun aftas n Arrif.", "sources": "Al-Bakri (1068); Rifian Oral & Archaeological Heritage", "lat": 35.2235, "lon": -3.1755},
     {"category": "cave", "title": "Ifri Oudadane Cave (Amejjaou)", "img_query": "Nador Morocco coast", "tifinagh": "ⵉⴼⵔⵉ ⵓⴷⴰⴷⴰⵏ ⴷⵉ ⴰⵎⵊⴰⵡ", "fact": "Oldest domesticated lentils in North Africa (7,600 BP) on the Amejjaou coast (Ait Said).", "tarifit": "Ifri Udadane di Amjaw yessken-d amezruy aqbur n tfellaḥt n Imaziɣen.", "sources": "Linstädter et al. (2012)", "lat": 35.2214, "lon": -3.1731},
@@ -403,7 +441,6 @@ BASE_KB = (
     {"category": "capital", "title": "Tingis (Tangier) & Achakar Caves", "img_query": "Caves of Hercules Tangier", "tifinagh": "ⵟⵉⵏⵊⵉⵙ ⴷ ⴰⵛⵇⴰⵔ", "fact": "Capital of Mauretania Tingitana and western boundary of the Rifian-Mauri sphere.", "tarifit": "Ṭanja d ifran n Acqar d amur seg tgeldit tamurit.", "sources": "INSAP / Jodin (1958)", "lat": 35.7595, "lon": -5.9333},
     {"category": "zenata", "title": "Beni Snous & Trara (Tlemcen/Oran)", "img_query": "Tlemcen mountains", "tifinagh": "ⴰⵢⵜ ⵙⵏⵓⵙ ⴷ ⵜⵔⴰⵔⴰ", "fact": "Eastern linguistic continuum of the Greater Rifian-Zenati sphere.", "tarifit": "Ayt Snus d Trara d amur seg Arrif ameqqran.", "sources": "Edmond Destaing (1907)", "lat": 34.6500, "lon": -1.5500}
 )
-
 def sanitize_text(val, max_len=2000):
     if not isinstance(val, str):
         return ""
@@ -555,6 +592,26 @@ gm_domain = "gumroad" + ".com"
 gm_slug = "yzuzs"
 gumroad_link = f"https://{gm_user}.{gm_domain}/l/{gm_slug}"
 
+site_host = "tamazight-rif.streamlit" + ".app"
+site_url = f"https://{site_host}"
+
+def render_mini_share(item_title):
+    safe_txt = requests.utils.quote(f"{item_title} | Greater Rif & Amazigh Portal ⵣ {site_url}")
+    fb_u = "https://www.facebook" + f".com/sharer/sharer.php?u={site_url}"
+    tt_u = "https://www.tiktok" + ".com/upload"
+    wa_u = "https://api.whatsapp" + f".com/send?text={safe_txt}"
+    x_u = "https://twitter" + f".com/intent/tweet?text={safe_txt}"
+    st.markdown(
+        f'<div style="margin-top:6px; font-size:0.82rem;">'
+        f'<span style="color:#64748b; font-weight:bold;">📤 Share: </span>'
+        f'<a href="{fb_u}" target="_blank" rel="noopener noreferrer" style="background:#1877f2; color:#fff; padding:2px 7px; border-radius:5px; text-decoration:none; margin:0 2px;">FB</a>'
+        f'<a href="{tt_u}" target="_blank" rel="noopener noreferrer" style="background:#0f172a; color:#fff; padding:2px 7px; border-radius:5px; text-decoration:none; margin:0 2px;">TT</a>'
+        f'<a href="{wa_u}" target="_blank" rel="noopener noreferrer" style="background:#16a34a; color:#fff; padding:2px 7px; border-radius:5px; text-decoration:none; margin:0 2px;">WA</a>'
+        f'<a href="{x_u}" target="_blank" rel="noopener noreferrer" style="background:#0284c7; color:#fff; padding:2px 7px; border-radius:5px; text-decoration:none; margin:0 2px;">X</a>'
+        f'</div>',
+        unsafe_allow_html=True
+    )
+
 col_top1, col_top2, col_top3 = st.columns((2.5, 1, 1.3))
 with col_top1:
     st.markdown(f"📅 **Assegwas Amaziɣ: {amz_year}** | **{amz_month}**")
@@ -582,27 +639,33 @@ if "nav_index" not in st.session_state:
     st.session_state.nav_index = 0
 if "map_focus" not in st.session_state:
     st.session_state.map_focus = ""
+if "scroll_target" not in st.session_state:
+    st.session_state.scroll_target = "top"
 
 c1, c2, c3, c4 = st.columns(4)
 with c1:
     if st.button(f"{T['s1_t']}\n{T['s1_d']}", key="btn_s1", use_container_width=True):
         st.session_state.nav_index = 1
         st.session_state.map_focus = "Afsou"
+        st.session_state.scroll_target = "content"
         st.rerun()
 with c2:
     if st.button(f"{T['s2_t']}\n{T['s2_d']}", key="btn_s2", use_container_width=True):
         st.session_state.nav_index = 1
         st.session_state.map_focus = "Tafoughalt"
+        st.session_state.scroll_target = "content"
         st.rerun()
 with c3:
     if st.button(f"{T['s3_t']}\n{T['s3_d']}", key="btn_s3", use_container_width=True):
         st.session_state.nav_index = 1
         st.session_state.map_focus = "Amejjaou"
+        st.session_state.scroll_target = "content"
         st.rerun()
 with c4:
     if st.button(f"📡 {len(FULL_KB)} {T['s4_t']}\n{T['s4_d']}", key="btn_s4", use_container_width=True):
         st.session_state.nav_index = 1
         st.session_state.map_focus = ""
+        st.session_state.scroll_target = "content"
         st.rerun()
 
 api_key = get_secret("GEMINI_API_KEY")
@@ -616,8 +679,8 @@ section = st.radio(
 )
 st.session_state.nav_index = T["nav"].index(section)
 
+st.markdown('<div id="archive-content"></div>', unsafe_allow_html=True)
 st.divider()
-
 if section == T["nav"][0]:
     st.subheader(f"{T['nav'][0]} ({T['name']})")
     if not api_key:
@@ -656,7 +719,21 @@ if section == T["nav"][0]:
                     st.session_state.messages.append({"role": "assistant", "content": ans})
                 else:
                     st.error("Unable to process request right now. Please try again shortly.")
+
 elif section == T["nav"][1]:
+    focus_key = st.session_state.map_focus
+    if focus_key in SPOTLIGHT_ARTICLES:
+        art = SPOTLIGHT_ARTICLES[focus_key]
+        raw_art = f"### {art['title']}\n\n{art['body']}\n\n**Tarifit:** *{art['tarifit']}*\n\n📚 *Sources: {art['sources']}*"
+        trans_art = translate_ui_block(raw_art, T["name"], api_key) if lang_code != "ar" else raw_art
+        st.markdown(
+            f'<div class="reading-card" style="border-color:#d97706;">'
+            f'<span class="tifinagh-badge">{art["tifinagh"]}</span><br>{trans_art}</div>',
+            unsafe_allow_html=True
+        )
+        render_mini_share(art["title"])
+        st.divider()
+
     st.subheader(f"{T['nav'][1]} ({len(FULL_KB)})")
     col_m1, col_m2 = st.columns((1, 1))
     with col_m1:
@@ -748,6 +825,7 @@ elif section == T["nav"][1]:
                 f'</div>',
                 unsafe_allow_html=True
             )
+            render_mini_share(site.get("title", ""))
 elif section == T["nav"][2]:
     st.subheader(f"{T['nav'][2]} ({T['name']})")
     if api_key:
@@ -760,6 +838,7 @@ elif section == T["nav"][2]:
                 res_txt = ask_gemini(audit_prompt, api_key)
                 if res_txt:
                     st.markdown(f'<div class="reading-card">{res_txt}</div>', unsafe_allow_html=True)
+                    render_mini_share("Academic Fact-Check Report")
                     st.download_button("📥 Download Rebuttal Report", data=res_txt, file_name="Rif_Fact_Check_Rebuttal.txt")
 
 elif section == T["nav"][3]:
@@ -816,12 +895,14 @@ elif section == T["nav"][5]:
         raw_text = f"**{m['myth']}**\n\n{m['fact']}\n\n*Sources: {m['sources']}*"
         translated = translate_ui_block(raw_text, T["name"], api_key) if lang_code != "en" else raw_text
         st.markdown(f'<div class="reading-card"><span class="tifinagh-badge">{m["tifinagh"]}</span><br>{translated}</div>', unsafe_allow_html=True)
+        render_mini_share(m["myth"])
         st.download_button("📥 Download Fact Sheet", data=f"{m['tifinagh']}\n\n{translated}", file_name=f"Rif_Fact_{idx+1}.txt", key=f"dl_m_{idx}")
 
 elif section == T["nav"][6]:
     st.subheader(f"{T['nav'][6]}")
     for c in ACADEMIC_CITATIONS:
         st.markdown(f'<div class="reading-card"><b>📚 {c["topic"]}</b><br><br><b>APA 7th:</b> {c["apa"]}</div>', unsafe_allow_html=True)
+        render_mini_share(c["topic"])
         with st.expander("BibTeX Format"):
             st.code(c["bibtex"], language="bibtex")
 
@@ -862,6 +943,7 @@ elif section == T["nav"][8]:
         raw_text = f"**{item['era']} — {item['title']}**\n\n{item['detail']}"
         translated = translate_ui_block(raw_text, T["name"], api_key) if lang_code != "en" else raw_text
         st.markdown(f'<div class="reading-card"><span class="tifinagh-badge">{item["tifinagh"]}</span><br>{translated}</div>', unsafe_allow_html=True)
+        render_mini_share(f"{item['era']}: {item['title']}")
 
 elif section == T["nav"][9]:
     today = datetime.now().strftime("%Y-%m-%d")
@@ -872,8 +954,9 @@ elif section == T["nav"][9]:
         daily = generate_daily_briefing(today, T["name"], api_key)
         if daily:
             st.markdown(f'<div class="reading-card">{daily}</div>', unsafe_allow_html=True)
+            render_mini_share(f"Daily Rif & Amazigh Briefing ({today})")
     st.divider()
-    st.subheader("🌐 AI Translator & Tifinagh Converter")
+    st.subheader("🌐 Translator & Tifinagh Converter")
     if api_key:
         txt = st.text_area("Enter text in any language:", height=90, max_chars=1500)
         if st.button("Translate ⵣ") and txt.strip():
@@ -894,53 +977,10 @@ elif section == T["nav"][9]:
             st.success(latin_to_tifinagh(l_in))
 
 st.divider()
-site_host = "tamazight-rif.streamlit" + ".app"
-site_url = f"https://{site_host}"
-fb_host = "www.facebook" + ".com"
-fb_share = f"https://{fb_host}/sharer/sharer.php?u={site_url}"
-tt_host = "www.tiktok" + ".com"
-tt_share = f"https://{tt_host}/upload"
-wa_host = "api.whatsapp" + ".com"
-wa_share = f"https://{wa_host}/send?text=Discover%20the%20Greater%20Rif%20%26%20Amazigh%20Global%20Portal%20%E2%B5%A3%20{site_url}"
-x_host = "twitter" + ".com"
-x_share = f"https://{x_host}/intent/tweet?text=Greater%20Rif%20%26%20Amazigh%20Global%20Portal%20%E2%B5%A3&url={site_url}"
-
-col_sup1, col_sup2 = st.columns((1, 1))
-with col_sup1:
-    with st.container(border=True):
-        st.markdown("#### 💎 ساهم في استمرار الأرشيف وتطوير الذكاء الاصطناعي الأمازيغي")
-        st.write("Support independent Rifian & Amazigh historical research, open-access digital preservation, and multilingual AI.")
-        st.link_button("💛 Support Now / ادعم المشروع الآن ⵣ", gumroad_link, use_container_width=True)
-
-with col_sup2:
-    with st.container(border=True):
-        st.markdown("#### 📢 انشر البوابة على فيسبوك، تيكتوك، واتساب، وإكس")
-        st.code(site_url, language=None)
-        b1, b2, b3, b4 = st.columns(4)
-        with b1:
-            st.link_button("📘 FB", fb_share, use_container_width=True)
-        with b2:
-            st.link_button("🎵 TT", tt_share, use_container_width=True)
-        with b3:
-            st.link_button("📲 WA", wa_share, use_container_width=True)
-        with b4:
-            st.link_button("𝕏 X", x_share, use_container_width=True)
-
-with st.container(border=True):
-    st.markdown("#### 🔔 اشترك في النشرة الإخبارية والبحثية الذكية (تُنتَج وتُوزَّع بالذكاء الاصطناعي)")
-    st.write("Subscribe to receive AI-curated archaeological discoveries, Rifian heritage briefings, and digital archive updates.")
+col_ft1, col_ft2 = st.columns((1.2, 2.8))
+with col_ft1:
+    st.link_button("💛 دعم الأرشيف / Support Archive ⵣ", gumroad_link, use_container_width=True)
+with col_ft2:
     with st.form("newsletter_form", clear_on_submit=True):
-        col_nl1, col_nl2 = st.columns((3, 1))
-        with col_nl1:
-            sub_email = st.text_input("Email Address / البريد الإلكتروني:", placeholder="researcher@university.edu", label_visibility="collapsed")
-        with col_nl2:
-            sub_btn = st.form_submit_button("Subscribe / اشترك ⵣ", use_container_width=True)
-        if sub_btn and sub_email:
-            ok, status = save_newsletter_subscriber(sub_email, lang_code)
-            if status == "invalid":
-                st.error("Please enter a valid email address / يرجى إدخال بريد إلكتروني صحيح.")
-            elif status == "exists":
-                st.info("✅ You are already subscribed! / أنت مشترك بالفعل في النشرة.")
-            else:
-                st.success("🎉 Subscribed successfully! Tanemmirt! / تم اشتراكك بنجاح، شكراً لك!")
-
+        c_n1, c_n2 = st.columns((3, 1.3))
+        with c_n1:
