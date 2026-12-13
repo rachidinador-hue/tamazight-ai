@@ -997,7 +997,7 @@ elif section == T["nav"][9]:
 st.divider()
 col_ft1, col_ft2 = st.columns((1.1, 2.9))
 with col_ft1:
-col_ft1, col_ft2 = st.columns((1.1, 2.9))
+    col_ft1, col_ft2 = st.columns((1.1, 2.9))
 with col_ft1:
     st.link_button(T["support_btn"], gumroad_link, use_container_width=True)
 with col_ft2:
