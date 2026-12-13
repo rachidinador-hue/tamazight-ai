@@ -1,4 +1,4 @@
-name: Autonomous Greater Rif Archive Sync
+Name: Autonomous Greater Rif Archive Sync
 
 on:
   schedule:
@@ -57,7 +57,7 @@ jobs:
               "generationConfig": {"temperature": 0.3, "responseMimeType": "application/json"},
           }
 
-          models = ("gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3.5-flash-lite")
+          models = ("gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash")
           body = None
           last_err = None
           for mdl in models:
