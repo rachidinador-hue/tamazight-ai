@@ -3,6 +3,7 @@ import streamlit.components.v1 as components
 import folium
 from streamlit_folium import st_folium
 from gtts import gTTS
+from PIL import Image, ImageDraw, ImageFont
 import requests
 import io
 import html
@@ -754,6 +755,77 @@ def run_knowledge_cycle(topic_str, count_val, auto_commit_flag, lang_display_nam
     _, p_mode = save_json_list(PENDING_FILE, pending, "Queue pending autonomous entries", get_secret)
     return len(new_items), p_mode, new_items
 
+def build_identity_card_image(title_text, subtitle_text):
+    w, h = 1080, 900
+    img = Image.new("RGB", (w, h), (15, 23, 42))
+    px = img.load()
+    for y in range(h):
+        ty = y / max(1, h - 1)
+        for x in range(w):
+            tx = x / max(1, w - 1)
+            r = int(15 * (1 - ty) + 30 * ty * (1 - tx) + 15 * tx * ty)
+            g = int(23 * (1 - ty) + 58 * ty * (1 - tx) + 118 * tx * ty)
+            b = int(42 * (1 - ty) + 138 * ty * (1 - tx) + 110 * tx * ty)
+            px[x, y] = (min(255, r), min(255, g), min(255, b))
+
+    draw = ImageDraw.Draw(img)
+    draw.rectangle([0, h - 18, w, h], fill=(217, 119, 6))
+
+    font_paths = (
+        "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Bold.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSansTifinagh-Regular.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    )
+    title_font = ImageFont.load_default()
+    sub_font = ImageFont.load_default()
+    for p in font_paths:
+        if os.path.exists(p):
+            try:
+                title_font = ImageFont.truetype(p, 52)
+                sub_font = ImageFont.truetype(p, 32)
+                break
+            except Exception:
+                continue
+
+    def wrap_lines(text_val, font_obj, max_w):
+        words = str(text_val or "").split()
+        if not words:
+            return []
+        lines, cur = [], ""
+        for word in words:
+            cand = f"{cur} {word}".strip()
+            bbox = draw.textbbox((0, 0), cand, font=font_obj)
+            if (bbox[2] - bbox[0]) <= max_w:
+                cur = cand
+            else:
+                if cur:
+                    lines.append(cur)
+                cur = word
+        if cur:
+            lines.append(cur)
+        return lines
+
+    y_cur = 140
+    for line in wrap_lines(title_text, title_font, w - 140):
+        bbox = draw.textbbox((0, 0), line, font=title_font)
+        lw = bbox[2] - bbox[0]
+        lh = bbox[3] - bbox[1]
+        draw.text(((w - lw) // 2, y_cur), line, fill=(255, 255, 255), font=title_font)
+        y_cur += lh + 18
+
+    y_cur += 32
+    for line in wrap_lines(subtitle_text, sub_font, w - 160):
+        bbox = draw.textbbox((0, 0), line, font=sub_font)
+        lw = bbox[2] - bbox[0]
+        lh = bbox[3] - bbox[1]
+        draw.text(((w - lw) // 2, y_cur), line, fill=(226, 232, 240), font=sub_font)
+        y_cur += lh + 14
+
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    buf.seek(0)
+    return buf
+
 FULL_KB = load_full_kb()
 amz_year, amz_month = get_amazigh_calendar()
 persist_ok, persist_label = check_persistence_status(get_secret)
@@ -766,25 +838,45 @@ gumroad_link = f"https://{gm_user}.{gm_domain}/l/{gm_slug}"
 site_host = "tamazight-rif.streamlit" + ".app"
 site_url = f"https://{site_host}"
 
-def render_mini_share(item_title):
-    safe_txt = requests.utils.quote(f"{item_title} | Greater Rif & Amazigh Portal ⵣ {site_url}")
+def render_mini_share(item_title, prefix_label="", subtitle_override="", key_suffix=""):
+    lang_curr = st.session_state.get("selected_lang", "ar")
+    t_curr = UI.get(lang_curr, UI["ar"])
+    sub_curr = subtitle_override or t_curr["sub"]
+    full_label = f"{prefix_label}: {item_title}" if prefix_label else item_title
+    safe_txt = requests.utils.quote(f"{full_label} | Greater Rif & Amazigh Portal ⵣ {site_url}")
     fb_u = "https://www.facebook" + f".com/sharer/sharer.php?u={site_url}"
+    ig_u = "https://www.instagram" + ".com/"
     tt_u = "https://www.tiktok" + ".com/upload"
     wa_u = "https://api.whatsapp" + f".com/send?text={safe_txt}"
     x_u = "https://twitter" + f".com/intent/tweet?text={safe_txt}"
     svg_fb = '<svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>'
+    svg_ig = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.5" fill="white" stroke="none"/></svg>'
     svg_tt = '<svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>'
     svg_wa = '<svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>'
     svg_x = '<svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M4 4l11.733 16h4.267l-11.733 -16zM4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772"/></svg>'
+    lbl_html = (
+        f'<span style="font-size:0.82rem; font-weight:700; color:#334155;">{sanitize_text(prefix_label, 80)}</span>'
+        if prefix_label else ""
+    )
     st.markdown(
-        f'<div style="display:flex; align-items:center; gap:6px; margin-top:6px;">'
+        f'<div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-top:6px;">'
+        f'{lbl_html}'
         f'<a href="{fb_u}" target="_blank" rel="noopener noreferrer" title="Facebook" style="background:#1877f2; padding:5px; border-radius:50%; display:inline-flex;">{svg_fb}</a>'
+        f'<a href="{ig_u}" target="_blank" rel="noopener noreferrer" title="Instagram" style="background:#e1306c; padding:5px; border-radius:50%; display:inline-flex;">{svg_ig}</a>'
         f'<a href="{tt_u}" target="_blank" rel="noopener noreferrer" title="TikTok" style="background:#0f172a; padding:5px; border-radius:50%; display:inline-flex;">{svg_tt}</a>'
         f'<a href="{wa_u}" target="_blank" rel="noopener noreferrer" title="WhatsApp" style="background:#25d366; padding:5px; border-radius:50%; display:inline-flex;">{svg_wa}</a>'
         f'<a href="{x_u}" target="_blank" rel="noopener noreferrer" title="X" style="background:#000000; padding:5px; border-radius:50%; display:inline-flex;">{svg_x}</a>'
         f'</div>',
         unsafe_allow_html=True
     )
+    card_key = f"id_card_{abs(hash((full_label, sub_curr, lang_curr, key_suffix)))}"
+    if st.button("🪪", key=f"toggle_{card_key}", help="Carte d'identité"):
+        st.session_state[card_key] = not st.session_state.get(card_key, False)
+    if st.session_state.get(card_key, False):
+        buf = build_identity_card_image(full_label, sub_curr)
+        st.image(buf, caption=full_label, use_container_width=True)
+        buf.seek(0)
+        st.download_button("⬇️ PNG", data=buf, file_name=f"carte_{lang_curr}.png", mime="image/png", key=f"dl_{card_key}")
 
 col_top1, col_top2, col_top3 = st.columns((2.5, 1, 1.3))
 with col_top1:
@@ -808,6 +900,7 @@ st.markdown(
     f'<div class="hero-sub">{T["sub"]}</div></div>',
     unsafe_allow_html=True
 )
+render_mini_share(T["hero"], prefix_label="🌐", subtitle_override=T["sub"], key_suffix="hero_full")
 
 if "nav_index" not in st.session_state:
     st.session_state.nav_index = 0
@@ -877,6 +970,7 @@ section = st.radio(
     label_visibility="collapsed"
 )
 st.session_state.nav_index = T["nav"].index(section)
+render_mini_share(section, prefix_label="📌", subtitle_override=T["sub"], key_suffix=f"sec_{st.session_state.nav_index}")
 
 st.markdown('<div id="archive-content"></div>', unsafe_allow_html=True)
 st.divider()
@@ -892,7 +986,7 @@ if section == T["nav"][0]:
             f'<span class="tifinagh-badge">{art["tifinagh"]}</span><br>{trans_art}</div>',
             unsafe_allow_html=True
         )
-        render_mini_share(art["title"])
+        render_mini_share(art["title"], subtitle_override=art["tarifit"], key_suffix=f"spot_{focus_key}")
         st.divider()
 
     st.subheader(f"{T['nav'][0]} ({len(FULL_KB)})")
@@ -967,7 +1061,7 @@ if section == T["nav"][0]:
     st_folium(m, width=None, height=480, returned_objects=list())
     st.divider()
 
-    for site in filtered_kb:
+    for idx, site in enumerate(filtered_kb):
         loc_title, loc_fact, loc_sources = localize_site_entry(
             site.get("title", ""),
             site.get("fact", ""),
@@ -999,7 +1093,7 @@ if section == T["nav"][0]:
                 f'</div>',
                 unsafe_allow_html=True
             )
-            render_mini_share(loc_title)
+            render_mini_share(loc_title, subtitle_override=loc_fact, key_suffix=f"kb_{idx}")
 
 elif section == T["nav"][1]:
     st.subheader(f"{T['nav'][1]} ({T['name']})")
@@ -1053,7 +1147,7 @@ elif section == T["nav"][2]:
                 res_txt = ask_gemini(audit_prompt, api_key)
                 if res_txt:
                     st.markdown(f'<div class="reading-card">{res_txt}</div>', unsafe_allow_html=True)
-                    render_mini_share("Academic Fact-Check Report")
+                    render_mini_share("Academic Fact-Check Report", subtitle_override=res_txt[:240], key_suffix="audit")
                     st.download_button("📥 TXT", data=res_txt, file_name="Rif_Fact_Check_Rebuttal.txt")
 
 elif section == T["nav"][3]:
@@ -1080,6 +1174,7 @@ elif section == T["nav"][3]:
                 res_txt = ask_gemini(doc_prompt, api_key)
                 if res_txt:
                     st.markdown(f'<div class="reading-card">{res_txt}</div>', unsafe_allow_html=True)
+                    render_mini_share(subject_input.strip(), subtitle_override=dossier_type, key_suffix="dossier")
                     st.download_button("📥 Download Official Dossier (.txt)", data=res_txt, file_name=f"Amazigh_Rif_Dossier_{datetime.now().strftime('%Y%m%d')}.txt")
 
 elif section == T["nav"][4]:
@@ -1099,6 +1194,7 @@ elif section == T["nav"][4]:
                 res_txt = ask_gemini(v_prompt, api_key)
                 if res_txt:
                     st.markdown(f'<div class="reading-card">{res_txt}</div>', unsafe_allow_html=True)
+                    render_mini_share(vid_topic.strip(), subtitle_override=vid_duration, key_suffix="video")
                     audio_fp = text_to_audio(res_txt, T["tts"])
                     if audio_fp:
                         st.audio(audio_fp, format="audio/mp3")
@@ -1110,14 +1206,14 @@ elif section == T["nav"][5]:
         raw_text = f"**{m['myth']}**\n\n{m['fact']}\n\n*Sources: {m['sources']}*"
         translated = translate_ui_block(raw_text, T["name"], api_key) if lang_code != "en" else raw_text
         st.markdown(f'<div class="reading-card"><span class="tifinagh-badge">{m["tifinagh"]}</span><br>{translated}</div>', unsafe_allow_html=True)
-        render_mini_share(m["myth"])
+        render_mini_share(m["myth"], subtitle_override=m["fact"][:240], key_suffix=f"myth_{idx}")
         st.download_button("📥 TXT", data=f"{m['tifinagh']}\n\n{translated}", file_name=f"Rif_Fact_{idx+1}.txt", key=f"dl_m_{idx}")
 
 elif section == T["nav"][6]:
     st.subheader(f"{T['nav'][6]}")
-    for c in ACADEMIC_CITATIONS:
+    for idx, c in enumerate(ACADEMIC_CITATIONS):
         st.markdown(f'<div class="reading-card"><b>📚 {c["topic"]}</b><br><br><b>APA 7th:</b> {c["apa"]}</div>', unsafe_allow_html=True)
-        render_mini_share(c["topic"])
+        render_mini_share(c["topic"], subtitle_override=c["apa"][:240], key_suffix=f"apa_{idx}")
         with st.expander("BibTeX Format"):
             st.code(c["bibtex"], language="bibtex")
 
@@ -1146,6 +1242,7 @@ elif section == T["nav"][7]:
         if "quiz_data" in st.session_state:
             qd = st.session_state.quiz_data
             st.markdown(f'<div class="reading-card"><h4>❓ {sanitize_text(qd["question"], 500)}</h4></div>', unsafe_allow_html=True)
+            render_mini_share(qd["question"], subtitle_override=qd["explanation"][:240], key_suffix="quiz_q")
             choice = st.radio("?", qd["options"], key="quiz_radio", label_visibility="collapsed")
             btn_chk = T.get("quiz_verify_btn", "Verify Answer")
             if st.button(f"{btn_chk} ⵣ"):
@@ -1156,11 +1253,11 @@ elif section == T["nav"][7]:
 
 elif section == T["nav"][8]:
     st.subheader(f"{T['nav'][8]} ({T['name']})")
-    for item in COSMIC_TIMELINE:
+    for idx, item in enumerate(COSMIC_TIMELINE):
         raw_text = f"**{item['era']} — {item['title']}**\n\n{item['detail']}"
         translated = translate_ui_block(raw_text, T["name"], api_key) if lang_code != "en" else raw_text
         st.markdown(f'<div class="reading-card"><span class="tifinagh-badge">{item["tifinagh"]}</span><br>{translated}</div>', unsafe_allow_html=True)
-        render_mini_share(f"{item['era']}: {item['title']}")
+        render_mini_share(f"{item['era']}: {item['title']}", subtitle_override=item["detail"][:240], key_suffix=f"time_{idx}")
 
 elif section == T["nav"][9]:
     today = datetime.now().strftime("%Y-%m-%d")
@@ -1171,7 +1268,7 @@ elif section == T["nav"][9]:
         daily = generate_daily_briefing(today, T["name"], api_key)
         if daily:
             st.markdown(f'<div class="reading-card">{daily}</div>', unsafe_allow_html=True)
-            render_mini_share(f"Daily Rif & Amazigh Briefing ({today})")
+            render_mini_share(f"Daily Rif & Amazigh Briefing ({today})", subtitle_override=daily[:240], key_suffix="briefing")
     st.divider()
     st.subheader("🌐 Tifinagh / Tarifit")
     if api_key:
@@ -1184,6 +1281,7 @@ elif section == T["nav"][9]:
             )
             if res_txt:
                 st.markdown(f'<div class="reading-card">{res_txt}</div>', unsafe_allow_html=True)
+                render_mini_share(txt.strip()[:120], subtitle_override=res_txt[:240], key_suffix="tr_res")
     c_t1, c_t2 = st.columns(2)
     with c_t1:
         t_in = st.text_area("ⵣ → ABC", height=80, max_chars=1000)
@@ -1289,6 +1387,8 @@ elif section == T["nav"][10]:
             )
 
 st.divider()
+render_mini_share(T["hero"], prefix_label="🌐", subtitle_override=T["sub"], key_suffix="footer_full")
+
 col_ft1, col_ft2 = st.columns((1.1, 2.9))
 with col_ft1:
     st.link_button(T["support_btn"], gumroad_link, use_container_width=True)
