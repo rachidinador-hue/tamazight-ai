@@ -6,13 +6,11 @@ import urllib.error
 import urllib.request
 from typing import Any, Dict, List, Optional, Tuple
 
-# النطاق الجغرافي المعتمد للريف الكبير وشمال المغرب
 LAT_MIN = 33.40
 LAT_MAX = 36.00
 LON_MIN = -6.50
 LON_MAX = -1.00
 
-# ترتيب الحقول العشرة الإلزامية لكل إدخال
 REQUIRED_FIELDS: List[str] = [
     "title",
     "tifinagh",
@@ -26,7 +24,6 @@ REQUIRED_FIELDS: List[str] = [
     "date_added",
 ]
 
-# إحداثيات مرجعية دقيقة لبعض المواقع الشهيرة في الريف الكبير لضبط الدقة عند التطابق
 KNOWN_RIF_COORDINATES: Dict[str, Tuple[float, float]] = {
     "badis": (35.1667, -4.2833),
     "bades": (35.1667, -4.2833),
@@ -69,7 +66,6 @@ def _resolve_coordinates(entry: Dict[str, Any]) -> Tuple[float, float]:
     lat = _parse_float(entry.get("lat"))
     lon = _parse_float(entry.get("lon"))
 
-    # تصحيح في حال تم عكس خط العرض وخط الطول
     if lat is not None and lon is not None:
         if -7.0 <= lat <= 0.0 and 33.0 <= lon <= 36.5:
             lat, lon = lon, lat
@@ -95,9 +91,6 @@ def _clean_text(val: Any, fallback: str) -> str:
 def normalize_entry(
     raw_entry: Dict[str, Any], default_topic: str = "Greater Rif Heritage"
 ) -> Dict[str, Any]:
-    """
-    توحيد أي إدخال جديد ليحتوي على الحقول الـ 10 بنفس الترتيب وبإحداثيات دقيقة ضمن الريف الكبير.
-    """
     entry = raw_entry if isinstance(raw_entry, dict) else {}
     today_str = datetime.date.today().isoformat()
 
@@ -143,9 +136,6 @@ def normalize_entry(
 def normalize_archive_list(
     entries: List[Dict[str, Any]], default_topic: str = "Greater Rif Heritage"
 ) -> List[Dict[str, Any]]:
-    """
-    توحيد قائمة كاملة من السجلات وإزالة التكرار المعتمد على العنوان والإحداثيات.
-    """
     normalized_list: List[Dict[str, Any]] = []
     seen_keys = set()
 
@@ -170,10 +160,6 @@ def merge_and_save_archive(
     json_path: str = "archive_data.json",
     default_topic: str = "Greater Rif Heritage",
 ) -> Tuple[List[Dict[str, Any]], int]:
-    """
-    دمج السجلات الجديدة الموحّدة مع الأرشيف الحالي، وتحديث الملف المحلي إذا أمكن،
-    وإرجاع القائمة الموحّدة وعدد الإضافات الفعلية.
-    """
     base_clean = normalize_archive_list(existing_entries or [], default_topic=default_topic)
     existing_titles = {e["title"].strip().lower() for e in base_clean}
 
@@ -202,9 +188,6 @@ def merge_and_save_archive(
 
 
 def _extract_json_array(raw_text: str) -> List[Dict[str, Any]]:
-    """
-    استخراج قائمة JSON من نص استجابة Gemini حتى لو كانت محاطة بعلامات ```json أو نص إضافي.
-    """
     if not raw_text:
         return []
 
@@ -242,12 +225,9 @@ def _call_gemini_generate_entries(
     api_key: Optional[str] = None,
     model: str = "gemini-2.5-flash",
 ) -> List[Dict[str, Any]]:
-    """
-    استدعاء Gemini REST API لتوليد N إدخالات موثقة ضمن الريف الكبير وشمال المغرب.
-    """
     key = (api_key or os.environ.get("GEMINI_API_KEY") or "").strip()
     if not key:
-        raise ValueError("GEMINI_API_KEY غير متوفر في البيئة أو المعطيات.")
+        raise ValueError("GEMINI_API_KEY غير متوفر في البيئة أو إعدادات Secrets.")
 
     safe_count = max(1, min(10, int(count)))
     today_str = datetime.date.today().isoformat()
@@ -272,7 +252,7 @@ Each object in the JSON array MUST contain ONLY these exact 10 keys:
 Return ONLY valid JSON without markdown fences or extra commentary.
 """.strip()
 
-    endpoint = f"[https://generativelanguage.googleapis.com/v1beta/models/](https://generativelanguage.googleapis.com/v1beta/models/){model}:generateContent?key={key}"
+    endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {
@@ -314,10 +294,6 @@ def generate_and_merge_with_gemini(
     api_key: Optional[str] = None,
     model: str = "gemini-2.5-flash",
 ) -> Tuple[List[Dict[str, Any]], int]:
-    """
-    توليد إدخالات جديدة عبر Gemini API وتمريرها مباشرة عبر merge_and_save_archive
-    لتوحيد الحقول الـ 10 وضبط الإحداثيات ومنع التكرار وحفظ الأرشيف.
-    """
     if existing_entries is not None:
         current_entries = existing_entries
     elif os.path.exists(json_path):
