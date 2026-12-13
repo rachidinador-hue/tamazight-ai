@@ -11,25 +11,46 @@ if not api_key:
 
 client = genai.Client(api_key=api_key)
 
-# 1. تصفح الكتب والمخطوطات المفتوحة في Internet Archive
+# 1. تصفح الكتب والمخطوطات المفتوحة في Internet Archive عبر مكتبة requests
 books_found = []
 try:
-    query_terms = ["Rif Berber archaeology", "Tarifit Berber", "Taforalt", "Nekor Rif", "Libyco-Berber inscriptions", "Mauretania Tingitana"]
+    query_terms = [
+        "Rif Berber archaeology",
+        "Tarifit Berber",
+        "Taforalt",
+        "Nekor Rif",
+        "Libyco-Berber inscriptions",
+        "Mauretania Tingitana"
+    ]
     chosen_q = random.choice(query_terms)
-    ia_url = f"https://archive.org{requests.utils.quote(chosen_q)}&fl[]=title,creator,year,identifier&rows=3&output=json"
-    r_ia = requests.get(ia_url, timeout=10)
+    ia_url = "https://archive.org"
+    ia_params = {
+        "q": chosen_q,
+        "fl[]": ["title", "creator", "year", "identifier"],
+        "rows": 3,
+        "output": "json"
+    }
+    r_ia = requests.get(ia_url, params=ia_params, timeout=10)
     if r_ia.status_code == 200:
         docs = r_ia.json().get("response", {}).get("docs", [])
         for d in docs:
-            books_found.append(f"Book/Archive: {d.get('title')} by {d.get('creator', 'Unknown')} ({d.get('year', 'N/A')}) - https://archive.org{d.get('identifier')}")
+            ident = d.get("identifier", "")
+            books_found.append(
+                f"Book/Archive: {d.get('title')} by {d.get('creator', 'Unknown')} ({d.get('year', 'N/A')}) - https://archive.org{ident}"
+            )
 except Exception:
     pass
 
-# 2. تصفح الأبحاث الأكاديمية المحكمة في OpenAlex
+# 2. تصفح الأبحاث الأكاديمية المحكمة في OpenAlex عبر مكتبة requests
 papers_found = []
 try:
     oa_url = "https://openalex.org"
-    r_oa = requests.get(oa_url, timeout=10)
+    oa_params = {
+        "search": "Rif Amazigh archaeology OR Tarifit",
+        "per-page": 4,
+        "sort": "publication_year:desc"
+    }
+    r_oa = requests.get(oa_url, params=oa_params, timeout=10)
     if r_oa.status_code == 200:
         for w in r_oa.json().get("results", []):
             if w.get("title"):
