@@ -2,6 +2,8 @@ import datetime
 import json
 import os
 import re
+import urllib.error
+import urllib.request
 from typing import Any, Dict, List, Optional, Tuple
 
 # النطاق الجغرافي المعتمد للريف الكبير وشمال المغرب
@@ -67,12 +69,11 @@ def _resolve_coordinates(entry: Dict[str, Any]) -> Tuple[float, float]:
     lat = _parse_float(entry.get("lat"))
     lon = _parse_float(entry.get("lon"))
 
-    # تصحيح في حال تم عكس خط العرض وخط الطول (مثلاً lon موجبة قريبة من 35 وlat سالبة قريبة من -3)
+    # تصحيح في حال تم عكس خط العرض وخط الطول
     if lat is not None and lon is not None:
         if -7.0 <= lat <= 0.0 and 33.0 <= lon <= 36.5:
             lat, lon = lon, lat
 
-    # إذا كانت إحدى القيمتين مفقودة أو غير صالحة، نضع نقطة افتراضية داخل الريف الأوسط/الشرقي
     if lat is None:
         lat = 35.1500
     if lon is None:
@@ -91,7 +92,9 @@ def _clean_text(val: Any, fallback: str) -> str:
     return text if text else fallback
 
 
-def normalize_entry(raw_entry: Dict[str, Any], default_topic: str = "Greater Rif Heritage") -> Dict[str, Any]:
+def normalize_entry(
+    raw_entry: Dict[str, Any], default_topic: str = "Greater Rif Heritage"
+) -> Dict[str, Any]:
     """
     توحيد أي إدخال جديد ليحتوي على الحقول الـ 10 بنفس الترتيب وبإحداثيات دقيقة ضمن الريف الكبير.
     """
@@ -120,11 +123,10 @@ def normalize_entry(raw_entry: Dict[str, Any], default_topic: str = "Greater Rif
     lat, lon = _resolve_coordinates(entry)
     date_added = _clean_text(entry.get("date_added"), today_str)
 
-    # التحقق من صيغة التاريخ YYYY-MM-DD
     if not re.match(r"^\d{4}-\d{2}-\d{2}$", date_added):
         date_added = today_str
 
-    ordered_entry: Dict[str, Any] = {
+    return {
         "title": title,
         "tifinagh": tifinagh,
         "category": category,
@@ -136,12 +138,13 @@ def normalize_entry(raw_entry: Dict[str, Any], default_topic: str = "Greater Rif
         "lon": lon,
         "date_added": date_added,
     }
-    return ordered_entry
 
 
-def normalize_archive_list(entries: List[Dict[str, Any]], default_topic: str = "Greater Rif Heritage") -> List[Dict[str, Any]]:
+def normalize_archive_list(
+    entries: List[Dict[str, Any]], default_topic: str = "Greater Rif Heritage"
+) -> List[Dict[str, Any]]:
     """
-    توحيد قائمة كاملة من السجلات وإزالة التكرار المعتمد على العنوان أو الإحداثيات المتطابقة جداً.
+    توحيد قائمة كاملة من السجلات وإزالة التكرار المعتمد على العنوان والإحداثيات.
     """
     normalized_list: List[Dict[str, Any]] = []
     seen_keys = set()
@@ -168,7 +171,8 @@ def merge_and_save_archive(
     default_topic: str = "Greater Rif Heritage",
 ) -> Tuple[List[Dict[str, Any]], int]:
     """
-    دمج السجلات الجديدة الموحّدة مع الأرشيف الحالي، وتحديث الملف المحلي إذا أمكن، وإرجاع القائمة الموحّدة وعدد الإضافات الفعلية.
+    دمج السجلات الجديدة الموحّدة مع الأرشيف الحالي، وتحديث الملف المحلي إذا أمكن،
+    وإرجاع القائمة الموحّدة وعدد الإضافات الفعلية.
     """
     base_clean = normalize_archive_list(existing_entries or [], default_topic=default_topic)
     existing_titles = {e["title"].strip().lower() for e in base_clean}
@@ -192,7 +196,150 @@ def merge_and_save_archive(
         with open(json_path, "w", encoding="utf-8") as f:
             json.dump(final_clean, f, ensure_ascii=False, indent=2)
     except OSError:
-        # في بيئات القراءة فقط أو عند الاعتماد على مزامنة GitHub المباشرة يتم تمرير القائمة الموحّدة مباشرة
         pass
 
     return final_clean, added_count
+
+
+def _extract_json_array(raw_text: str) -> List[Dict[str, Any]]:
+    """
+    استخراج قائمة JSON من نص استجابة Gemini حتى لو كانت محاطة بعلامات ```json أو نص إضافي.
+    """
+    if not raw_text:
+        return []
+
+    cleaned = raw_text.strip()
+    cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\s*```$", "", cleaned)
+
+    try:
+        parsed = json.loads(cleaned)
+        if isinstance(parsed, list):
+            return [item for item in parsed if isinstance(item, dict)]
+        if isinstance(parsed, dict):
+            for key in ("entries", "items", "sites", "data", "results"):
+                if isinstance(parsed.get(key), list):
+                    return [item for item in parsed[key] if isinstance(item, dict)]
+            return [parsed]
+    except json.JSONDecodeError:
+        pass
+
+    match = re.search(r"\[[\s\S]*\]", cleaned)
+    if match:
+        try:
+            parsed_arr = json.loads(match.group(0))
+            if isinstance(parsed_arr, list):
+                return [item for item in parsed_arr if isinstance(item, dict)]
+        except json.JSONDecodeError:
+            pass
+
+    return []
+
+
+def _call_gemini_generate_entries(
+    topic: str,
+    count: int = 1,
+    api_key: Optional[str] = None,
+    model: str = "gemini-2.5-flash",
+) -> List[Dict[str, Any]]:
+    """
+    استدعاء Gemini REST API لتوليد N إدخالات موثقة ضمن الريف الكبير وشمال المغرب.
+    """
+    key = (api_key or os.environ.get("GEMINI_API_KEY") or "").strip()
+    if not key:
+        raise ValueError("GEMINI_API_KEY غير متوفر في البيئة أو المعطيات.")
+
+    safe_count = max(1, min(10, int(count)))
+    today_str = datetime.date.today().isoformat()
+
+    prompt = f"""
+Generate a JSON array of exactly {safe_count} distinct historical, archaeological, or cultural heritage entries
+strictly located in the Greater Rif and Northern Morocco (latitude between 33.40 and 36.00, longitude between -6.50 and -1.00).
+Focus topic: {topic}.
+
+Each object in the JSON array MUST contain ONLY these exact 10 keys:
+- "title": string (clear place/heritage name)
+- "tifinagh": string (Neo-Tifinagh script)
+- "category": string (e.g. "coastal_settlement", "fortress", "archaeological_site", "cultural_heritage")
+- "img_query": string (concise English search query for landscape/heritage photography)
+- "fact": string (accurate, concise factual summary in English)
+- "tarifit": string (Tarifit Amazigh summary in Latin script)
+- "sources": string (credible historical or scholarly sources)
+- "lat": number (float between 33.40 and 36.00)
+- "lon": number (float between -6.50 and -1.00)
+- "date_added": string ("{today_str}")
+
+Return ONLY valid JSON without markdown fences or extra commentary.
+""".strip()
+
+    endpoint = f"[https://generativelanguage.googleapis.com/v1beta/models/](https://generativelanguage.googleapis.com/v1beta/models/){model}:generateContent?key={key}"
+    payload = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {
+            "temperature": 0.3,
+            "responseMimeType": "application/json",
+        },
+    }
+
+    req = urllib.request.Request(
+        endpoint,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+
+    try:
+        with urllib.request.urlopen(req, timeout=45) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        err_detail = exc.read().decode("utf-8", errors="ignore")
+        raise RuntimeError(f"فشل طلب Gemini API ({exc.code}): {err_detail}") from exc
+    except urllib.error.URLError as exc:
+        raise RuntimeError(f"تعذر الاتصال بـ Gemini API: {exc.reason}") from exc
+
+    candidates = body.get("candidates") or []
+    if not candidates:
+        return []
+
+    parts = ((candidates[0].get("content") or {}).get("parts")) or []
+    combined_text = "\n".join(str(p.get("text", "")) for p in parts if isinstance(p, dict))
+    return _extract_json_array(combined_text)
+
+
+def generate_and_merge_with_gemini(
+    topic: str = "Greater Rif, Amejjaou, Oued Kert, Mauri Kingdoms & Zenata",
+    count: int = 1,
+    existing_entries: Optional[List[Dict[str, Any]]] = None,
+    json_path: str = "archive_data.json",
+    api_key: Optional[str] = None,
+    model: str = "gemini-2.5-flash",
+) -> Tuple[List[Dict[str, Any]], int]:
+    """
+    توليد إدخالات جديدة عبر Gemini API وتمريرها مباشرة عبر merge_and_save_archive
+    لتوحيد الحقول الـ 10 وضبط الإحداثيات ومنع التكرار وحفظ الأرشيف.
+    """
+    if existing_entries is not None:
+        current_entries = existing_entries
+    elif os.path.exists(json_path):
+        try:
+            with open(json_path, "r", encoding="utf-8") as f:
+                loaded = json.load(f)
+                current_entries = loaded if isinstance(loaded, list) else []
+        except (OSError, json.JSONDecodeError):
+            current_entries = []
+    else:
+        current_entries = []
+
+    raw_generated = _call_gemini_generate_entries(
+        topic=topic,
+        count=count,
+        api_key=api_key,
+        model=model,
+    )
+
+    return merge_and_save_archive(
+        existing_entries=current_entries,
+        new_entries=raw_generated,
+        json_path=json_path,
+        default_topic=topic,
+    )
