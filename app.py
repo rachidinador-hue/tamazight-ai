@@ -26,7 +26,6 @@ def get_amazigh_calendar():
         10: "Ktuber (ⴽⵟⵓⴱⵕ)", 11: "Nuwanbir (ⵏⵓⵡⴰⵏⴱⵉⵔ)", 12: "Dujanbir (ⴷⵓⵊⴰⵏⴱⵉⵔ)"
     }
     return amazigh_year, month_names.get(now.month, "Yennayer")
-
 UI = {
     "ar": {
         "name": "العربية", "tts": "ar", "dir": "rtl",
@@ -170,7 +169,6 @@ UI["en"] = {
     "map_sat": "High-Precision Satellite",
     "map_str": "Street & Terrain"
 }
-
 UI["es"] = {
     "name": "Español (ONU / UNESCO)", "tts": "es", "dir": "ltr",
     "hero": "ⵣ Portal Global de la Identidad Amazigh, los Mauros y el Gran Rif",
@@ -304,140 +302,30 @@ border_side = "right" if is_rtl else "left"
 font_host = "fonts.googleapis" + ".com"
 font_url = f"https://{font_host}/css2?family=Cairo:wght@400;600;700;900&family=Inter:wght@400;600;700&display=swap"
 
-st.markdown(f"""
-<div id="top-anchor"></div>
-<style>
-    @import url('{font_url}');
-    html, body, [class*="css"] {{
-        font-family: 'Cairo', 'Inter', sans-serif;
-        direction: {T['dir']};
-        text-align: {align};
-        scroll-behavior: smooth;
-    }}
-    .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {{
-        background-color: #f8fafc !important;
-        color: #0f172a !important;
-    }}
-    p, span, label, h1, h2, h3, h4, li, div {{
-        color: #0f172a;
-    }}
-    input, textarea, select, [data-baseweb="input"], [data-baseweb="textarea"], [data-baseweb="select"] > div {{
-        background-color: #ffffff !important;
-        color: #0f172a !important;
-        border: 1px solid #94a3b8 !important;
-        border-radius: 10px !important;
-    }}
-    div[data-baseweb="popover"], ul[role="listbox"], li[role="option"], li[role="option"] * {{
-        background-color: #ffffff !important;
-        color: #0f172a !important;
-    }}
-    li[role="option"]:hover, li[role="option"]:hover * {{
-        background-color: #e0f2fe !important;
-        color: #0369a1 !important;
-    }}
-    div[data-testid="stRadio"] {{
-        position: sticky !important;
-        top: 2.8rem !important;
-        z-index: 999 !important;
-        background-color: rgba(248, 250, 252, 0.96) !important;
-        backdrop-filter: blur(8px) !important;
-        padding: 8px 4px !important;
-        border-bottom: 2px solid #d97706 !important;
-    }}
-    .stButton > button, .stDownloadButton > button {{
-        background-color: #1d4ed8 !important;
-        color: #ffffff !important;
-        border: none !important;
-        border-radius: 10px !important;
-        font-weight: bold !important;
-    }}
-    .stButton > button *, .stDownloadButton > button * {{
-        color: #ffffff !important;
-    }}
-    .hero-box {{
-        background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0f766e 100%);
-        padding: 2rem 1.5rem;
-        border-radius: 18px;
-        text-align: center;
-        margin-bottom: 1.2rem;
-        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.15);
-        border-bottom: 5px solid #d97706;
-    }}
-    .hero-title {{
-        font-size: 1.85rem;
-        font-weight: 900;
-        margin-bottom: 0.5rem;
-        color: #ffffff !important;
-    }}
-    .hero-sub {{
-        font-size: 1.05rem;
-        color: #e2e8f0 !important;
-        max-width: 820px;
-        margin: 0 auto;
-    }}
-    .reading-card {{
-        background: #ffffff;
-        border: 1px solid #cbd5e1;
-        border-{border_side}: 6px solid #0284c7;
-        padding: 1.35rem;
-        border-radius: 12px;
-        margin-bottom: 1rem;
-        line-height: 1.85;
-        font-size: 1.05rem;
-        color: #0f172a !important;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.04);
-    }}
-    .tifinagh-badge {{
-        background: #fef3c7;
-        color: #92400e !important;
-        border: 1px solid #f59e0b;
-        padding: 3px 12px;
-        border-radius: 20px;
-        font-weight: bold;
-        display: inline-block;
-        margin-bottom: 8px;
-        font-size: 0.92rem;
-    }}
-    .cat-badge {{
-        background: #e0f2fe;
-        color: #0369a1 !important;
-        border: 1px solid #38bdf8;
-        padding: 3px 12px;
-        border-radius: 20px;
-        font-weight: bold;
-        display: inline-block;
-        margin-bottom: 8px;
-        margin-left: 6px;
-        margin-right: 6px;
-        font-size: 0.88rem;
-    }}
-    div[role="radiogroup"] label {{
-        background: #ffffff !important;
-        border: 1px solid #cbd5e1 !important;
-        padding: 6px 12px !important;
-        border-radius: 10px !important;
-        margin: 3px !important;
-    }}
-    div[role="radiogroup"] label:has(input:checked) {{
-        background: #eff6ff !important;
-        border: 2px solid #1d4ed8 !important;
-    }}
-    .back-to-top {{
-        position: fixed;
-        bottom: 85px;
-        {align}: 18px;
-        background: #d97706;
-        color: #ffffff !important;
-        padding: 8px 14px;
-        border-radius: 50px;
-        font-weight: 900;
-        text-decoration: none;
-        z-index: 1000;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.25);
-    }}
-</style>
-<a href="#top-anchor" class="back-to-top">⬆️ Top</a>
-""", unsafe_allow_html=True)
+css_lines = (
+    '<div id="top-anchor"></div><style>',
+    f"@import url('{font_url}');",
+    f"html, body, [class*='css'] {{ font-family: 'Cairo', 'Inter', sans-serif; direction: {T['dir']}; text-align: {align}; scroll-behavior: smooth; }}",
+    ".stApp, [data-testid='stAppViewContainer'], [data-testid='stHeader'] { background-color: #f8fafc !important; color: #0f172a !important; }",
+    "p, span, label, h1, h2, h3, h4, li, div { color: #0f172a; }",
+    "input, textarea, select, [data-baseweb='input'], [data-baseweb='textarea'], [data-baseweb='select'] > div { background-color: #ffffff !important; color: #0f172a !important; border: 1px solid #94a3b8 !important; border-radius: 10px !important; }",
+    "div[data-baseweb='popover'], ul[role='listbox'], li[role='option'], li[role='option'] * { background-color: #ffffff !important; color: #0f172a !important; }",
+    "li[role='option']:hover, li[role='option']:hover * { background-color: #e0f2fe !important; color: #0369a1 !important; }",
+    "div[data-testid='stRadio'] { position: sticky !important; top: 2.8rem !important; z-index: 999 !important; background-color: rgba(248, 250, 252, 0.96) !important; backdrop-filter: blur(8px) !important; padding: 8px 4px !important; border-bottom: 2px solid #d97706 !important; }",
+    ".stButton > button, .stDownloadButton > button { background-color: #1d4ed8 !important; color: #ffffff !important; border: none !important; border-radius: 10px !important; font-weight: bold !important; }",
+    ".stButton > button *, .stDownloadButton > button * { color: #ffffff !important; }",
+    ".hero-box { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0f766e 100%); padding: 2rem 1.5rem; border-radius: 18px; text-align: center; margin-bottom: 1.2rem; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.15); border-bottom: 5px solid #d97706; }",
+    ".hero-title { font-size: 1.85rem; font-weight: 900; margin-bottom: 0.5rem; color: #ffffff !important; }",
+    ".hero-sub { font-size: 1.05rem; color: #e2e8f0 !important; max-width: 820px; margin: 0 auto; }",
+    f".reading-card {{ background: #ffffff; border: 1px solid #cbd5e1; border-{border_side}: 6px solid #0284c7; padding: 1.35rem; border-radius: 12px; margin-bottom: 1rem; line-height: 1.85; font-size: 1.05rem; color: #0f172a !important; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }}",
+    ".tifinagh-badge { background: #fef3c7; color: #92400e !important; border: 1px solid #f59e0b; padding: 3px 12px; border-radius: 20px; font-weight: bold; display: inline-block; margin-bottom: 8px; font-size: 0.92rem; }",
+    ".cat-badge { background: #e0f2fe; color: #0369a1 !important; border: 1px solid #38bdf8; padding: 3px 12px; border-radius: 20px; font-weight: bold; display: inline-block; margin-bottom: 8px; margin-left: 6px; margin-right: 6px; font-size: 0.88rem; }",
+    "div[role='radiogroup'] label { background: #ffffff !important; border: 1px solid #cbd5e1 !important; padding: 6px 12px !important; border-radius: 10px !important; margin: 3px !important; }",
+    "div[role='radiogroup'] label:has(input:checked) { background: #eff6ff !important; border: 2px solid #1d4ed8 !important; }",
+    f".back-to-top {{ position: fixed; bottom: 85px; {align}: 18px; background: #d97706; color: #ffffff !important; padding: 8px 14px; border-radius: 50px; font-weight: 900; text-decoration: none; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }}",
+    f'</style><a href="#top-anchor" class="back-to-top">⬆️ Top</a>'
+)
+st.markdown("\n".join(css_lines), unsafe_allow_html=True)
 TIFINAGH_TO_LATIN = {
     'ⴰ': 'a', 'ⴱ': 'b', 'ⴳ': 'g', 'ⴳⵯ': 'gʷ', 'ⴷ': 'd', 'ⴹ': 'ḍ',
     'ⴻ': 'e', 'ⴼ': 'f', 'ⴽ': 'k', 'ⴽⵯ': 'kʷ', 'ⵀ': 'h', 'ⵃ': 'ḥ',
@@ -620,6 +508,11 @@ def text_to_audio(text_content, tts_lang):
         tts = gTTS(text=clean, lang=tts_lang, slow=False)
         fp = io.BytesIO()
         tts.write_to_fp(fp)
+        fp.seek(0)
+        return fp
+    except Exception:
+        return None
+
 @st.cache_data(ttl=86400, show_spinner=False)
 def translate_ui_block(text_block, target_lang_name, _api_key):
     if not _api_key or target_lang_name.startswith("English"):
