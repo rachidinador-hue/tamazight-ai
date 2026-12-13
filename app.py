@@ -113,7 +113,7 @@ UI = {
         "adm_run_lbl": "توليد وتحديث المعرفة",
     },
     "zgh": {
-        "name": "ⵜⴰⵎⴰⵣⵉⵖⵜ (Tifinagh / Tarifit)",
+        "name": "Tamazight (Tarifit)",
         "tts": "fr",
         "dir": "ltr",
         "menu_lbl": "☰ Umuɣ Agejdan",
@@ -121,7 +121,7 @@ UI = {
         "clear_spot": "Sken Akk",
         "hero": "ⵣ ⵜⴰⵡⵡⵓⵔⵜ ⵜⴰⵎⴰⴹⵍⴰⵏⵜ ⵏ ⵜⵎⴰⴳⵉⵜ ⴷ ⵓⵎⵣⵔⵓⵢ ⵏ ⴰⵔⵔⵉⴼ ⴷ ⵉⵎⵓⵔⵉⵢⵏ",
         "sub": "Aɣrab ussnan d udiblumasi i uḥraz n tmagit n Imaziɣen zdat n timura d tuddsiwin timaḍlanin",
-        "support_btn": "💛 ⵜⴰⵡⵉⵣⴰ (Support)",
+        "support_btn": "💛 Support",
         "nl_ph": "📬 Email n tenɣmist",
         "nl_btn": "Jerred",
         "s1_t": "🏛️ 175,000 Iseggusa",
@@ -504,10 +504,11 @@ css_lines = (
     "div[data-baseweb='popover'], ul[role='listbox'], li[role='option'], li[role='option'] * { background-color: #ffffff !important; color: #0f172a !important; }",
     "li[role='option']:hover, li[role='option']:hover * { background-color: #e0f2fe !important; color: #0369a1 !important; }",
     "[data-testid='stVerticalBlock']:has(.sticky-nav-marker) { position: sticky !important; top: 2.5rem !important; z-index: 999 !important; background-color: rgba(248, 250, 252, 0.98) !important; backdrop-filter: blur(8px) !important; padding: 6px 4px !important; border-bottom: 2px solid #d97706 !important; }",
-    ".stButton > button, .stDownloadButton > button, .stLinkButton > a { background-color: #1d4ed8 !important; color: #ffffff !important; border: none !important; border-radius: 10px !important; font-weight: 700 !important; min-height: 52px !important; width: 100% !important; display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; line-height: 1.25 !important; }",
-    ".stLinkButton > a { background-color: #ffffff !important; color: #0f172a !important; border: 1px solid #94a3b8 !important; }",
+    ".stButton > button, .stDownloadButton > button { background-color: #1d4ed8 !important; color: #ffffff !important; border: none !important; border-radius: 10px !important; font-weight: 700 !important; min-height: 52px !important; width: 100% !important; display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; line-height: 1.25 !important; }",
+    ".stLinkButton > a { background-color: #ffffff !important; color: #0f172a !important; border: 1px solid #94a3b8 !important; border-radius: 10px !important; font-weight: 700 !important; min-height: 52px !important; width: 100% !important; display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; line-height: 1.25 !important; }",
     ".stLinkButton > a * { color: #0f172a !important; }",
     ".stButton > button *, .stDownloadButton > button * { color: #ffffff !important; }",
+    ".png-toggle-btn .stButton > button { min-height: 36px !important; height: 36px !important; padding: 0 12px !important; width: auto !important; min-width: 72px !important; background-color: #0f172a !important; font-size: 0.82rem !important; }",
     ".hero-box { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0f766e 100%); padding: 1.5rem 1.25rem; border-radius: 16px; text-align: center; margin-bottom: 0.85rem; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14); border-bottom: 5px solid #d97706; }",
     ".hero-title { font-size: 1.65rem; font-weight: 900; margin-bottom: 0.4rem; color: #ffffff !important; line-height: 1.3; }",
     ".hero-sub { font-size: 0.98rem; color: #e2e8f0 !important; max-width: 820px; margin: 0 auto; line-height: 1.5; }",
@@ -516,7 +517,7 @@ css_lines = (
     ".tifinagh-badge { background: #fef3c7; color: #92400e !important; border: 1px solid #f59e0b; padding: 3px 12px; border-radius: 20px; font-weight: bold; display: inline-block; margin-bottom: 8px; font-size: 0.9rem; }",
     ".cat-badge { background: #e0f2fe; color: #0369a1 !important; border: 1px solid #38bdf8; padding: 3px 12px; border-radius: 20px; font-weight: bold; display: inline-block; margin-bottom: 8px; margin-left: 6px; margin-right: 6px; font-size: 0.86rem; }",
     ".back-to-top { position: fixed; top: auto !important; bottom: 18px !important; right: 16px !important; left: auto !important; background: rgba(217, 119, 6, 0.94); color: #ffffff !important; padding: 6px 11px; border-radius: 50px; font-weight: 800; font-size: 0.8rem; text-decoration: none; z-index: 1000; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22); }",
-    "@media (max-width: 768px) { .main .block-container { padding-bottom: 6.5rem !important; padding-left: 0.85rem !important; padding-right: 0.85rem !important; } .hero-box { padding: 1.15rem 0.95rem; border-radius: 14px; } .hero-title { font-size: 1.28rem; } .hero-sub { font-size: 0.88rem; } .stButton > button, .stDownloadButton > button, .stLinkButton > a { min-height: 48px !important; font-size: 0.88rem !important; } .back-to-top { bottom: 62px !important; right: 10px !important; padding: 5px 9px !important; font-size: 0.75rem !important; opacity: 0.94; } }",
+    "@media (max-width: 768px) { .main .block-container { padding-bottom: 6.5rem !important; padding-left: 0.85rem !important; padding-right: 0.85rem !important; } .hero-box { padding: 1.15rem 0.95rem; border-radius: 14px; } .hero-title { font-size: 1.28rem; } .hero-sub { font-size: 0.88rem; } .stButton > button, .stDownloadButton > button, .stLinkButton > a { min-height: 48px !important; font-size: 0.88rem !important; } .png-toggle-btn .stButton > button { min-height: 34px !important; height: 34px !important; font-size: 0.78rem !important; } .back-to-top { bottom: 62px !important; right: 10px !important; padding: 5px 9px !important; font-size: 0.75rem !important; opacity: 0.94; } }",
     '</style><a href="#top-anchor" class="back-to-top">⬆️ Top</a>',
 )
 st.markdown("\n".join(css_lines), unsafe_allow_html=True)
@@ -917,7 +918,6 @@ def run_knowledge_cycle(topic_str, count_val, auto_commit_flag, lang_display_nam
 
 
 def build_identity_card_image(title_text, subtitle_text):
-    # Format social standard uniforme (1200x630) pour un rendu propre sur réseaux sociaux
     w, h = 1200, 630
     img = Image.new("RGB", (w, h), (15, 23, 42))
     px = img.load()
@@ -1047,10 +1047,11 @@ def render_mini_share(item_title, prefix_label="", subtitle_override="", key_suf
     )
     card_key = f"id_card_{abs(hash((full_label, sub_curr, lang_curr, key_suffix)))}"
 
-    col_soc, col_id = st.columns((5.5, 1.2))
+    st.markdown('<div class="png-toggle-btn">', unsafe_allow_html=True)
+    col_soc, col_id = st.columns((4, 1))
     with col_soc:
         st.markdown(
-            f'<div dir="ltr" style="display:flex; align-items:center; flex-wrap:wrap; gap:8px; min-height:38px;">'
+            f'<div dir="ltr" style="display:flex; align-items:center; flex-wrap:wrap; gap:8px; min-height:36px;">'
             f"{lbl_html}"
             f'<a href="{fb_u}" target="_blank" rel="noopener noreferrer" title="Facebook" style="background:#1877f2; {btn_style}">{svg_fb}</a>'
             f'<a href="{ig_u}" target="_blank" rel="noopener noreferrer" title="Instagram" style="background:#e1306c; {btn_style}">{svg_ig}</a>'
@@ -1061,14 +1062,15 @@ def render_mini_share(item_title, prefix_label="", subtitle_override="", key_suf
             unsafe_allow_html=True,
         )
     with col_id:
-        if st.button("🪪 PNG", key=f"toggle_{card_key}", help="Carte visuelle uniforme pour partage social", use_container_width=True):
+        if st.button("🪪 PNG", key=f"toggle_{card_key}", help="Carte visuelle 1200x630"):
             st.session_state[card_key] = not st.session_state.get(card_key, False)
+    st.markdown("</div>", unsafe_allow_html=True)
 
     if st.session_state.get(card_key, False):
         buf = build_identity_card_image(full_label, sub_curr)
         st.image(buf, caption=full_label, use_container_width=True)
         buf.seek(0)
-        st.download_button("⬇️ Télécharger Visuel Social (1200×630)", data=buf, file_name=f"partage_{lang_curr}.png", mime="image/png", key=f"dl_{card_key}", use_container_width=True)
+        st.download_button("⬇️ PNG (1200×630)", data=buf, file_name=f"partage_{lang_curr}.png", mime="image/png", key=f"dl_{card_key}")
 
 
 if "nav_index" not in st.session_state:
@@ -1084,7 +1086,6 @@ if "auto_cycle_minutes" not in st.session_state:
 if "last_auto_cycle_time" not in st.session_state:
     st.session_state.last_auto_cycle_time = time.time()
 
-# Ligne 1 : Navigation + Langue côte à côte
 with st.container():
     st.markdown('<div class="sticky-nav-marker"></div>', unsafe_allow_html=True)
     col_menu, col_lang = st.columns((2.2, 1.3))
@@ -1108,6 +1109,7 @@ with st.container():
             options=list(UI.keys()),
             format_func=lambda k: UI[k]["name"],
             index=list(UI.keys()).index(lang_code),
+            key="top_lang_select",
             label_visibility="collapsed",
         )
         if chosen != st.session_state.selected_lang:
@@ -1117,7 +1119,6 @@ with st.container():
 
 section = T["nav"][st.session_state.nav_index]
 
-# Ligne 2 : Bannière principale + partage
 st.markdown(
     f'<div class="hero-box"><div class="hero-title">{T["hero"]}</div>'
     f'<div class="hero-sub">{T["sub"]}</div></div>',
@@ -1125,7 +1126,6 @@ st.markdown(
 )
 render_mini_share(T["hero"], prefix_label="🌐", subtitle_override=T["sub"], key_suffix="hero_full")
 
-# Ligne 3 : Calendrier amazigh + bouton de soutien juste sous la bannière
 col_cal, col_sup = st.columns((2.2, 1.3))
 with col_cal:
     st.markdown(f'<div class="cal-bar-box">📅 Assegwas Amaziɣ: {amz_year} | {amz_month}</div>', unsafe_allow_html=True)
