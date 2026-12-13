@@ -1,4 +1,4 @@
-Name: Autonomous Greater Rif Archive Sync
+name: Autonomous Greater Rif Archive Sync
 
 on:
   schedule:
