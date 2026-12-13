@@ -80,7 +80,15 @@ UI = {
         },
         "map_layer": "نوع الخريطة:",
         "map_sat": "قمر اصطناعي عالي الدقة",
-        "map_str": "خريطة التضاريس والطرق"
+        "map_str": "خريطة التضاريس والطرق",
+        "audit_label": "الصق الادعاء أو النص المراد فحصه وتدقيقه:",
+        "audit_btn": "تدقيق وتفكيك المغالطات ⵣ",
+        "quiz_gen_btn": "توليد سؤال تحدٍ جديد",
+        "quiz_verify_btn": "تحقق من الإجابة",
+        "tr_btn": "ترجمة",
+        "adm_topic_lbl": "موضوع التوسع المعرفي",
+        "adm_auto_lbl": "نشر تلقائي فوري",
+        "adm_run_lbl": "توليد وتحديث المعرفة"
     }
 }
 
@@ -120,7 +128,15 @@ UI["zgh"] = {
     },
     "map_layer": "Takarḍa:",
     "map_sat": "Satellite (Tiwlafin n igenni)",
-    "map_str": "Ibridan d idurar"
+    "map_str": "Ibridan d idurar",
+    "audit_label": "Sers aḍris neɣ amennu i tebɣiḍ ad tesɣamsed:",
+    "audit_btn": "Sɣams d uɣal i tkerkas ⵣ",
+    "quiz_gen_btn": "Sker aseqsi amaynu",
+    "quiz_verify_btn": "Senqed tiririt",
+    "tr_btn": "Suɣel",
+    "adm_topic_lbl": "Asentel n ussemɣer n tussna",
+    "adm_auto_lbl": "Fsar awurman srid",
+    "adm_run_lbl": "Sker d uqqen tussna"
 }
 
 UI["fr"] = {
@@ -159,7 +175,15 @@ UI["fr"] = {
     },
     "map_layer": "Fond de carte :",
     "map_sat": "Satellite Haute Précision",
-    "map_str": "Carte Topographique"
+    "map_str": "Carte Topographique",
+    "audit_label": "Collez l'affirmation ou le texte à analyser et vérifier :",
+    "audit_btn": "Auditer et démonter les distorsions ⵣ",
+    "quiz_gen_btn": "Générer une nouvelle question",
+    "quiz_verify_btn": "Vérifier la réponse",
+    "tr_btn": "Traduire",
+    "adm_topic_lbl": "Thème d'expansion des connaissances",
+    "adm_auto_lbl": "Publication automatique immédiate",
+    "adm_run_lbl": "Générer et mettre à jour les connaissances"
 }
 
 UI["en"] = {
@@ -198,7 +222,15 @@ UI["en"] = {
     },
     "map_layer": "Map Layer:",
     "map_sat": "High-Precision Satellite",
-    "map_str": "Street & Terrain"
+    "map_str": "Street & Terrain",
+    "audit_label": "Paste claim or text to audit:",
+    "audit_btn": "Audit & Dismantle Distortions ⵣ",
+    "quiz_gen_btn": "Generate New Challenge Question",
+    "quiz_verify_btn": "Verify Answer",
+    "tr_btn": "Translate",
+    "adm_topic_lbl": "Knowledge Expansion Topic",
+    "adm_auto_lbl": "Auto-Publish Immediately",
+    "adm_run_lbl": "Generate & Update Knowledge"
 }
 
 UI["es"] = {
@@ -237,7 +269,15 @@ UI["es"] = {
     },
     "map_layer": "Capa del mapa:",
     "map_sat": "Satélite de Alta Precisión",
-    "map_str": "Mapa Topográfico"
+    "map_str": "Mapa Topográfico",
+    "audit_label": "Pegue la afirmación o el texto para auditar:",
+    "audit_btn": "Auditar y desmontar distorsiones ⵣ",
+    "quiz_gen_btn": "Generar nueva pregunta",
+    "quiz_verify_btn": "Verificar respuesta",
+    "tr_btn": "Traducir",
+    "adm_topic_lbl": "Tema de expansión del conocimiento",
+    "adm_auto_lbl": "Publicación automática inmediata",
+    "adm_run_lbl": "Generar y actualizar conocimiento"
 }
 
 UI["nl"] = {
@@ -276,7 +316,15 @@ UI["nl"] = {
     },
     "map_layer": "Kaartlaag:",
     "map_sat": "Satellietbeeld",
-    "map_str": "Terreinkaart"
+    "map_str": "Terreinkaart",
+    "audit_label": "Plak de bewering of tekst om te controleren:",
+    "audit_btn": "Controleer en weerleg verdraaiingen ⵣ",
+    "quiz_gen_btn": "Nieuwe uitdagingsvraag genereren",
+    "quiz_verify_btn": "Antwoord controleren",
+    "tr_btn": "Vertalen",
+    "adm_topic_lbl": "Onderwerp voor kennisuitbreiding",
+    "adm_auto_lbl": "Direct automatisch publiceren",
+    "adm_run_lbl": "Kennis genereren en bijwerken"
 }
 
 UI["de"] = {
@@ -315,7 +363,15 @@ UI["de"] = {
     },
     "map_layer": "Kartenebene:",
     "map_sat": "Satellitenansicht",
-    "map_str": "Geländekarte"
+    "map_str": "Geländekarte",
+    "audit_label": "Behauptung oder Text zur Prüfung einfügen:",
+    "audit_btn": "Prüfen und Verzerrungen widerlegen ⵣ",
+    "quiz_gen_btn": "Neue Quizfrage generieren",
+    "quiz_verify_btn": "Antwort überprüfen",
+    "tr_btn": "Übersetzen",
+    "adm_topic_lbl": "Thema zur Wissenserweiterung",
+    "adm_auto_lbl": "Sofort automatisch veröffentlichen",
+    "adm_run_lbl": "Wissen generieren und aktualisieren"
 }
 
 def detect_browser_lang():
@@ -609,10 +665,10 @@ def translate_ui_block(text_block, target_lang_name, _api_key):
     if not _api_key or not text_block:
         return text_block
     res_txt = ask_gemini(
-        f"Translate the following text accurately into {target_lang_name}. Keep Tifinagh script intact and preserve academic accuracy:\n\n{text_block}",
+        f"Translate the following paragraph into {target_lang_name}. Return ONLY the translated paragraph with no explanations or notes. Keep Tifinagh script intact:\n\n{text_block}",
         _api_key
     )
-    return res_txt if res_txt else text_block
+    return res_txt.strip() if res_txt and res_txt.strip() else text_block
 
 @st.cache_data(ttl=86400, show_spinner=False)
 def localize_site_entry(title_str, fact_str, sources_str, target_lang_code, target_lang_name, _api_key):
@@ -967,8 +1023,8 @@ elif section == T["nav"][1]:
 elif section == T["nav"][2]:
     st.subheader(f"{T['nav'][2]} ({T['name']})")
     if api_key:
-        suspect_text = st.text_area(translate_ui_block("Paste claim or text to audit:", T["name"], api_key) if lang_code != "en" else "Paste claim or text to audit:", height=130, max_chars=2000)
-        btn_audit = translate_ui_block("Audit & Dismantle Distortions ⵣ", T["name"], api_key) if lang_code != "en" else "Audit & Dismantle Distortions ⵣ"
+        suspect_text = st.text_area(T.get("audit_label", "Paste claim or text to audit:"), height=130, max_chars=2000)
+        btn_audit = T.get("audit_btn", "Audit & Dismantle Distortions ⵣ")
         if st.button(btn_audit) and suspect_text.strip():
             with st.spinner("..."):
                 audit_prompt = (
@@ -1048,7 +1104,7 @@ elif section == T["nav"][6]:
 elif section == T["nav"][7]:
     st.subheader(f"{T['nav'][7]} ({T['name']})")
     if api_key:
-        btn_q = translate_ui_block("Generate New Challenge Question", T["name"], api_key) if lang_code != "en" else "Generate New Challenge Question"
+        btn_q = T.get("quiz_gen_btn", "Generate New Challenge Question")
         if st.button(f"🎲 {btn_q}") or "quiz_data" not in st.session_state:
             with st.spinner("..."):
                 q_prompt = (
@@ -1071,7 +1127,7 @@ elif section == T["nav"][7]:
             qd = st.session_state.quiz_data
             st.markdown(f'<div class="reading-card"><h4>❓ {sanitize_text(qd["question"], 500)}</h4></div>', unsafe_allow_html=True)
             choice = st.radio("?", qd["options"], key="quiz_radio", label_visibility="collapsed")
-            btn_chk = translate_ui_block("Verify Answer", T["name"], api_key) if lang_code != "en" else "Verify Answer"
+            btn_chk = T.get("quiz_verify_btn", "Verify Answer")
             if st.button(f"{btn_chk} ⵣ"):
                 if choice == qd["answer"]:
                     st.success(f"✅ {qd['explanation']}")
@@ -1100,7 +1156,7 @@ elif section == T["nav"][9]:
     st.subheader("🌐 Tifinagh / Tarifit")
     if api_key:
         txt = st.text_area("...", height=90, max_chars=1500, label_visibility="collapsed")
-        btn_tr = translate_ui_block("Translate", T["name"], api_key) if lang_code != "en" else "Translate"
+        btn_tr = T.get("tr_btn", "Translate")
         if st.button(f"{btn_tr} ⵣ") and txt.strip():
             res_txt = ask_gemini(
                 f"Translate accurately into: 1. Tarifit (Rifian Amazigh Latin), 2. Standard Tifinagh (IRCAM), 3. {T['name']}, 4. Arabic, 5. English:\n\n{txt.strip()}",
@@ -1128,9 +1184,8 @@ elif section == T["nav"][10]:
     if not api_key:
         st.warning("GEMINI_API_KEY missing.")
     else:
-        lbl_topic = translate_ui_block("Knowledge Expansion Topic", T["name"], api_key) if lang_code != "en" else "Knowledge Expansion Topic"
         auto_topic = st.text_input(
-            lbl_topic,
+            T.get("adm_topic_lbl", "Knowledge Expansion Topic"),
             value="Greater Rif, Amejjaou, Oued Kert, Mauri Kingdoms & Zenata Heritage",
             max_chars=200
         )
@@ -1138,11 +1193,9 @@ elif section == T["nav"][10]:
         with col_a1:
             gen_count = st.selectbox("N", (1, 2, 3), index=1)
         with col_a2:
-            lbl_auto = translate_ui_block("Auto-Publish Immediately", T["name"], api_key) if lang_code != "en" else "Auto-Publish Immediately"
-            auto_commit = st.checkbox(lbl_auto, value=True)
+            auto_commit = st.checkbox(T.get("adm_auto_lbl", "Auto-Publish Immediately"), value=True)
         with col_a3:
-            lbl_run = translate_ui_block("Generate & Update Knowledge", T["name"], api_key) if lang_code != "en" else "Generate & Update Knowledge"
-            run_gen = st.button(f"🚀 {lbl_run}", use_container_width=True)
+            run_gen = st.button(f"🚀 {T.get('adm_run_lbl', 'Generate & Update Knowledge')}", use_container_width=True)
 
         col_c1, col_c2 = st.columns((2, 1))
         with col_c1:
@@ -1160,6 +1213,10 @@ elif section == T["nav"][10]:
             )
         st.session_state.auto_cycle_active = ac_toggle
         st.session_state.auto_cycle_minutes = int(ac_mins)
+
+        if st.session_state.auto_cycle_active:
+            rem_sec = max(0, int((max(5, int(st.session_state.auto_cycle_minutes)) * 60) - (time.time() - float(st.session_state.last_auto_cycle_time))))
+            st.caption(f"⏱️ الدورة التلقائية القادمة خلال ~{rem_sec // 60} دقيقة و {rem_sec % 60} ثانية (طالما الجلسة مفتوحة).")
 
         if run_gen:
             with st.spinner("..."):
