@@ -907,4 +907,12 @@ x_share = f"https://{x_host}/intent/tweet?text=Greater%20Rif%20%26%20Amazigh%20G
 
 col_sup1, col_sup2 = st.columns((1, 1))
 with col_sup1:
-    st.markdown(
+st.markdown(
+    """
+    <hr style="border: 0.5px solid #e0e0e0; margin-top: 2rem;">
+    <div style="text-align: center; color: #666; font-size: 0.9rem; padding: 1rem;">
+        بوابة الهوية الأمازيغية وتاريخ الريف • جميع الحقوق محفوظة © 2026
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
