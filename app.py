@@ -763,7 +763,7 @@ BASE_KB = (
     {"category": "zenata", "title": "Oued Kert Estuary & Mauri Tumuli", "img_query": "Rif valley Morocco", "fact": "Indigenous Mauri megalithic tumuli along Oued Kert.", "sources": "Youssef Bokbot", "lat": 35.1667, "lon": -3.5500, "date_added": "2026-01-01"},
     {"category": "cave", "title": "Tafoughalt / Taforalt Cave", "img_query": "Taforalt", "fact": "15,000-year-old ancient DNA confirming direct indigenous continuity.", "sources": "Science (2018)", "lat": 34.8167, "lon": -2.4167, "date_added": "2026-01-01"},
     {"category": "fortress", "title": "Rusaddir & Tazuda Fortress (Gourougou)", "img_query": "Melilla la Vieja", "fact": "Independent Mauri urban centers and mountain fortress minting native coinage.", "sources": "INSAP Reports", "lat": 35.2923, "lon": -2.9381, "date_added": "2026-01-01"},
-    {"category": "capital", "title": "Ajdir & Emirate of Nekor (Al Hoceima)", "img_query": "Al Hoceima bay", "tifinagh": "", "fact": "Emirate of Nekor (710 CE) and Ajdir, capital of the Confederal Republic of the Rif (1921).", "sources": "Al-Bakri (1068)", "lat": 35.1972, "lon": -3.8614, "date_added": "2026-01-01"},
+    {"category": "capital", "title": "Ajdir & Emirate of Nekor (Al Hoceima)", "img_query": "Al Hoceima bay", "fact": "Emirate of Nekor (710 CE) and Ajdir, capital of the Confederal Republic of the Rif (1921).", "sources": "Al-Bakri (1068)", "lat": 35.1972, "lon": -3.8614, "date_added": "2026-01-01"},
     {"category": "capital", "title": "Lixus (Larache) — Ancient Mauri Port", "img_query": "Lixus Morocco", "fact": "Major Mauri royal city and Atlantic port of King Juba II with monumental Amazigh temples.", "sources": "INSAP / Tarradell", "lat": 35.1997, "lon": -6.1106, "date_added": "2026-01-01"},
     {"category": "zenata", "title": "Ghomara & Western Rif Mountains", "img_query": "Chefchaouen Rif", "fact": "Ancient Amazigh confederation spanning the western Rif mountains.", "sources": "Ibn Khaldun", "lat": 35.1688, "lon": -5.2636, "date_added": "2026-01-01"},
     {"category": "capital", "title": "Tingis (Tangier) & Achakar Caves", "img_query": "Caves of Hercules Tangier", "fact": "Capital of Mauretania Tingitana and western boundary of the Rifian-Mauri sphere.", "sources": "INSAP / Jodin (1958)", "lat": 35.7747, "lon": -5.9781, "date_added": "2026-01-01"},
@@ -1758,6 +1758,7 @@ elif section == T["nav"][10]:
             )
 
 st.divider()
+st.markdown(f"**{sanitize_text(T['hero'], 200)}**")
 render_mini_share(T["hero"], subtitle_override=T["sub"], key_suffix="footer_full")
 
 col_ft1, col_ft2 = st.columns((1.1, 2.9))
