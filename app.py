@@ -422,7 +422,8 @@ css_lines = (
     ".cat-badge { background: #e0f2fe; color: #0369a1 !important; border: 1px solid #38bdf8; padding: 3px 12px; border-radius: 20px; font-weight: bold; display: inline-block; margin-bottom: 8px; margin-left: 6px; margin-right: 6px; font-size: 0.88rem; }",
     "div[role='radiogroup'] label { background: #ffffff !important; border: 1px solid #cbd5e1 !important; padding: 6px 12px !important; border-radius: 10px !important; margin: 3px !important; }",
     "div[role='radiogroup'] label:has(input:checked) { background: #eff6ff !important; border: 2px solid #1d4ed8 !important; }",
-    f".back-to-top {{ position: fixed; top: 42%; {align}: 10px; background: rgba(217, 119, 6, 0.92); color: #ffffff !important; padding: 6px 10px; border-radius: 50px; font-weight: 800; font-size: 0.8rem; text-decoration: none; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }}",
+    ".back-to-top { position: fixed; top: auto !important; bottom: 84px !important; right: 14px !important; left: auto !important; background: rgba(217, 119, 6, 0.92); color: #ffffff !important; padding: 6px 10px; border-radius: 50px; font-weight: 800; font-size: 0.8rem; text-decoration: none; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }",
+    "@media (max-width: 768px) { .back-to-top { bottom: 92px !important; right: 10px !important; padding: 5px 9px !important; font-size: 0.75rem !important; opacity: 0.92; } }",
     '</style><a href="#top-anchor" class="back-to-top">⬆️ Top</a>'
 )
 st.markdown("\n".join(css_lines), unsafe_allow_html=True)
@@ -559,7 +560,7 @@ def ask_gemini(prompt_text, _api_key):
         return None
     safe_prompt = prompt_text[:18000]
     client = genai.Client(api_key=_api_key)
-    for mdl in ("gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3.5-flash-lite"):
+    for mdl in ("gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash"):
         try:
             res = client.models.generate_content(
                 model=mdl,
@@ -571,6 +572,23 @@ def ask_gemini(prompt_text, _api_key):
         except Exception:
             continue
     return None
+
+def load_publish_log_safe(path=PUBLISH_LOG_FILE):
+    try:
+        data = load_json_list(path, get_secret)
+        if isinstance(data, list):
+            return [x for x in data if isinstance(x, dict)]
+    except Exception:
+        pass
+    if os.path.exists(path):
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                raw = json.load(f)
+            if isinstance(raw, list):
+                return [x for x in raw if isinstance(x, dict)]
+        except Exception:
+            return []
+    return []
 
 def save_newsletter_subscriber(email_addr, pref_lang):
     email_clean = email_addr.strip().lower()[:150]
@@ -1255,12 +1273,18 @@ elif section == T["nav"][10]:
                         save_json_list(PENDING_FILE, pending_list, "Discard pending entry", get_secret)
 
         st.divider()
-        recent_logs = list(reversed(load_json_list(PUBLISH_LOG_FILE, get_secret)[-10:]))
+        recent_logs = list(reversed(load_publish_log_safe(PUBLISH_LOG_FILE)[-10:]))
+        if not recent_logs:
+            st.info("Aucun journal de publication disponible pour le moment.")
         for lg in recent_logs:
+            log_ts = lg.get("timestamp") or lg.get("date") or ""
+            log_title = lg.get("title") or lg.get("entry") or "Entrée"
+            log_channel = lg.get("channel") or lg.get("source") or "auto"
+            log_detail = lg.get("pack") or lg.get("details") or ""
             st.markdown(
-                f'<div class="reading-card"><b>🕒 {sanitize_text(lg.get("timestamp", ""), 40)}</b> | '
-                f'<b>{sanitize_text(lg.get("title", ""), 200)}</b> ({sanitize_text(lg.get("channel", ""), 60)})<br>'
-                f'<small>{sanitize_text(lg.get("pack", ""), 600)}</small></div>',
+                f'<div class="reading-card"><b>🕒 {sanitize_text(str(log_ts), 40)}</b> | '
+                f'<b>{sanitize_text(str(log_title), 200)}</b> ({sanitize_text(str(log_channel), 60)})<br>'
+                f'<small>{sanitize_text(str(log_detail), 600)}</small></div>',
                 unsafe_allow_html=True
             )
 
