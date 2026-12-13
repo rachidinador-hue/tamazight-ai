@@ -908,3 +908,39 @@ x_share = f"https://{x_host}/intent/tweet?text=Greater%20Rif%20%26%20Amazigh%20G
 col_sup1, col_sup2 = st.columns((1, 1))
 with col_sup1:
     with st.container(border=True):
+        st.markdown("#### 💎 ساهم في استمرار الأرشيف وتطوير الذكاء الاصطناعي الأمازيغي")
+        st.write("Support independent Rifian & Amazigh historical research, open-access digital preservation, and multilingual AI.")
+        st.link_button("💛 Support Now / ادعم المشروع الآن ⵣ", gumroad_link, use_container_width=True)
+
+with col_sup2:
+    with st.container(border=True):
+        st.markdown("#### 📢 انشر البوابة على فيسبوك، تيكتوك، واتساب، وإكس")
+        st.code(site_url, language=None)
+        b1, b2, b3, b4 = st.columns(4)
+        with b1:
+            st.link_button("📘 FB", fb_share, use_container_width=True)
+        with b2:
+            st.link_button("🎵 TT", tt_share, use_container_width=True)
+        with b3:
+            st.link_button("📲 WA", wa_share, use_container_width=True)
+        with b4:
+            st.link_button("𝕏 X", x_share, use_container_width=True)
+
+with st.container(border=True):
+    st.markdown("#### 🔔 اشترك في النشرة الإخبارية والبحثية الذكية (تُنتَج وتُوزَّع بالذكاء الاصطناعي)")
+    st.write("Subscribe to receive AI-curated archaeological discoveries, Rifian heritage briefings, and digital archive updates.")
+    with st.form("newsletter_form", clear_on_submit=True):
+        col_nl1, col_nl2 = st.columns((3, 1))
+        with col_nl1:
+            sub_email = st.text_input("Email Address / البريد الإلكتروني:", placeholder="researcher@university.edu", label_visibility="collapsed")
+        with col_nl2:
+            sub_btn = st.form_submit_button("Subscribe / اشترك ⵣ", use_container_width=True)
+        if sub_btn and sub_email:
+            ok, status = save_newsletter_subscriber(sub_email, lang_code)
+            if status == "invalid":
+                st.error("Please enter a valid email address / يرجى إدخال بريد إلكتروني صحيح.")
+            elif status == "exists":
+                st.info("✅ You are already subscribed! / أنت مشترك بالفعل في النشرة.")
+            else:
+                st.success("🎉 Subscribed successfully! Tanemmirt! / تم اشتراكك بنجاح، شكراً لك!")
+
