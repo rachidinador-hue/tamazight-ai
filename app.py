@@ -1,4 +1,5 @@
 import streamlit as st
+import streamlit.components.v1 as components
 import folium
 from streamlit_folium import st_folium
 from gtts import gTTS
@@ -14,6 +15,27 @@ st.set_page_config(
     page_title="Greater Rif & Amazigh Global Portal | ⵜⴰⵏⴰⵢⴰ ⵜⴰⵎⵓⵟⵟⵓⵏⵜ",
     page_icon="ⵣ",
     layout="wide"
+)
+
+components.html(
+    """<script>
+    if (!window.sessionStorage.getItem('rif_top_scrolled')) {
+        window.sessionStorage.setItem('rif_top_scrolled', '1');
+        const scrollTopFn = () => {
+            try {
+                window.parent.scrollTo(0, 0);
+                const appContainer = window.parent.document.querySelector('[data-testid="stAppViewContainer"]');
+                if (appContainer) appContainer.scrollTo(0, 0);
+                const mainSec = window.parent.document.querySelector('section.main');
+                if (mainSec) mainSec.scrollTo(0, 0);
+            } catch (e) {}
+        };
+        setTimeout(scrollTopFn, 50);
+        setTimeout(scrollTopFn, 250);
+        setTimeout(scrollTopFn, 600);
+    }
+    </script>""",
+    height=0
 )
 
 def get_amazigh_calendar():
@@ -537,9 +559,10 @@ def load_full_kb():
                 dynamic_items = json.load(f)
                 if isinstance(dynamic_items, list):
                     for d in dynamic_items:
-                        if "category" not in d:
-                            d["category"] = "zenata"
-                    combined.extend(dynamic_items)
+                        if isinstance(d, dict) and "lat" in d and "lon" in d:
+                            if "category" not in d:
+                                d["category"] = "zenata"
+                            combined.append(d)
         except Exception:
             pass
     return combined
