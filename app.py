@@ -30,7 +30,7 @@ from autonomous_engine import (
 )
 
 st.set_page_config(
-    page_title="Greater Rif & Amazigh Global Portal | ⵜⴰⵏⴰⵢⴰ ⵜⴰⵎⵓⵟⵟⵓⵏⵜ",
+    page_title="Greater Rif & Amazigh Global Portal",
     page_icon="ⵣ",
     layout="wide",
 )
@@ -70,13 +70,13 @@ UI = {
         "nl_ph": "📬 بريدك الإلكتروني للنشرة",
         "nl_btn": "اشتراك",
         "s1_t": "🏛️ 175,000 سنة",
-        "s1_d": "إفري ن عمار (أفسو) — اضغط للعرض",
+        "s1_d": "إفري ن عمار (أفسو)",
         "s2_t": "🧬 15,000 سنة",
-        "s2_d": "تافوغالت (الحمض النووي) — اضغط للعرض",
+        "s2_d": "تافوغالت (الحمض النووي)",
         "s3_t": "🌾 7,600 سنة",
-        "s3_d": "إفري أودادان وقلعة أمجاو — اضغط للعرض",
+        "s3_d": "إفري أودادان وأمجاو",
         "s4_t": "موقعاً موثقاً",
-        "s4_d": "الخريطة والأرشيف الكامل — اضغط للعرض",
+        "s4_d": "الخريطة والأرشيف",
         "nav": (
             "🗺️ خريطة القمر الاصطناعي والصور",
             "🤖 المدافع الأكاديمي (صوت ونص)",
@@ -127,11 +127,11 @@ UI = {
         "s1_t": "🏛️ 175,000 Iseggusa",
         "s1_d": "Ifri n Ɛemmar (Afsu)",
         "s2_t": "🧬 15,000 Iseggusa",
-        "s2_d": "Tafuɣalt — Aẓuṛ ajini amaziɣ",
+        "s2_d": "Tafuɣalt — Aẓuṛ ajini",
         "s3_t": "🌾 7,600 Iseggusa",
-        "s3_d": "Ifri Udadane d Taɣremt n Amjaw",
+        "s3_d": "Ifri Udadane & Amjaw",
         "s4_t": "Imukan",
-        "s4_d": "Takarḍa d uɣrab akk",
+        "s4_d": "Takarḍa d uɣrab",
         "nav": (
             "🗺️ Takarḍa d Tiwlafin n Arrif",
             "🤖 Amstan Ussnan (Awal d Tira)",
@@ -180,13 +180,13 @@ UI = {
         "nl_ph": "📬 Votre e-mail (Bulletin)",
         "nl_btn": "S'inscrire",
         "s1_t": "🏛️ 175 000 Ans",
-        "s1_d": "Ifri n'Ammar (Afsou) — Voir",
+        "s1_d": "Ifri n'Ammar (Afsou)",
         "s2_t": "🧬 15 000 Ans",
-        "s2_d": "Tafoughalt (ADN Amazigh) — Voir",
+        "s2_d": "Tafoughalt (ADN Amazigh)",
         "s3_t": "🌾 7 600 Ans",
-        "s3_d": "Ifri Oudadane & Amejjaou — Voir",
+        "s3_d": "Ifri Oudadane & Amejjaou",
         "s4_t": "Sites Documentés",
-        "s4_d": "Carte & Archive complète — Voir",
+        "s4_d": "Carte & Archive",
         "nav": (
             "🗺️ Carte Satellite & Archive Photo",
             "🤖 Défenseur Académique (Audio + Texte)",
@@ -235,13 +235,13 @@ UI = {
         "nl_ph": "📬 Your Email (Bulletin)",
         "nl_btn": "Subscribe",
         "s1_t": "🏛️ 175,000 Years",
-        "s1_d": "Ifri n'Ammar (Afsou) — Explore",
+        "s1_d": "Ifri n'Ammar (Afsou)",
         "s2_t": "🧬 15,000 Years",
-        "s2_d": "Tafoughalt Ancient DNA — Explore",
+        "s2_d": "Tafoughalt Ancient DNA",
         "s3_t": "🌾 7,600 Years",
-        "s3_d": "Ifri Oudadane & Amejjaou — Explore",
+        "s3_d": "Ifri Oudadane & Amejjaou",
         "s4_t": "Verified Sites",
-        "s4_d": "Full Satellite Map & Archive",
+        "s4_d": "Map & Archive",
         "nav": (
             "🗺️ Satellite Map & Photo Archive",
             "🤖 AI Academic Defender (Audio + Text)",
@@ -290,13 +290,13 @@ UI = {
         "nl_ph": "📬 Tu correo (Boletín)",
         "nl_btn": "Suscribirse",
         "s1_t": "🏛️ 175.000 Años",
-        "s1_d": "Ifri n'Ammar (Afsou) — Ver",
+        "s1_d": "Ifri n'Ammar (Afsou)",
         "s2_t": "🧬 15.000 Años",
-        "s2_d": "Tafoughalt (ADN Amazigh) — Ver",
+        "s2_d": "Tafoughalt (ADN Amazigh)",
         "s3_t": "🌾 7.600 Años",
-        "s3_d": "Ifri Oudadane y Amejjaou — Ver",
+        "s3_d": "Ifri Oudadane y Amejjaou",
         "s4_t": "Sitios Documentados",
-        "s4_d": "Mapa y Archivo completo — Ver",
+        "s4_d": "Mapa y Archivo",
         "nav": (
             "🗺️ Mapa Satelital y Archivo Fotográfico",
             "🤖 Defensor Académico (Audio + Texto)",
@@ -345,13 +345,13 @@ UI = {
         "nl_ph": "📬 Uw e-mail (Bulletin)",
         "nl_btn": "Inschrijven",
         "s1_t": "🏛️ 175.000 Jaar",
-        "s1_d": "Ifri n'Ammar (Afsou) — Bekijk",
+        "s1_d": "Ifri n'Ammar (Afsou)",
         "s2_t": "🧬 15.000 Jaar",
-        "s2_d": "Tafoughalt DNA — Bekijk",
+        "s2_d": "Tafoughalt DNA",
         "s3_t": "🌾 7.600 Jaar",
-        "s3_d": "Ifri Oudadane & Amejjaou — Bekijk",
+        "s3_d": "Ifri Oudadane & Amejjaou",
         "s4_t": "Gedocumenteerde Locaties",
-        "s4_d": "Volledige Kaart & Archief",
+        "s4_d": "Kaart & Archief",
         "nav": (
             "🗺️ Satellietkaart & Fotoarchief",
             "🤖 Academische Verdediger (Audio + Tekst)",
@@ -400,13 +400,13 @@ UI = {
         "nl_ph": "📬 Ihre E-Mail (Bulletin)",
         "nl_btn": "Abonnieren",
         "s1_t": "🏛️ 175.000 Jahre",
-        "s1_d": "Ifri n'Ammar (Afsou) — Ansehen",
+        "s1_d": "Ifri n'Ammar (Afsou)",
         "s2_t": "🧬 15.000 Jahre",
-        "s2_d": "Tafoughalt DNA — Ansehen",
+        "s2_d": "Tafoughalt DNA",
         "s3_t": "🌾 7.600 Jahre",
-        "s3_d": "Ifri Oudadane & Amejjaou — Ansehen",
+        "s3_d": "Ifri Oudadane & Amejjaou",
         "s4_t": "Dokumentierte Stätten",
-        "s4_d": "Vollständige Karte & Archiv",
+        "s4_d": "Karte & Archiv",
         "nav": (
             "🗺️ Satellitenkarte & Fotoarchiv",
             "🤖 Akademischer Verteidiger (Audio + Text)",
@@ -498,22 +498,25 @@ css_lines = (
     f"html, body, [class*='css'] {{ font-family: 'Cairo', 'Inter', sans-serif; direction: {T['dir']}; text-align: {align}; scroll-behavior: smooth; }}",
     ".stApp, [data-testid='stAppViewContainer'], [data-testid='stHeader'] { background-color: #f8fafc !important; color: #0f172a !important; }",
     "p, span, label, h1, h2, h3, h4, li, div { color: #0f172a; }",
-    "input, textarea, select, [data-baseweb='input'], [data-baseweb='textarea'], [data-baseweb='select'] > div { background-color: #ffffff !important; color: #0f172a !important; border: 1px solid #94a3b8 !important; border-radius: 10px !important; }",
+    "input, textarea, select, [data-baseweb='input'], [data-baseweb='textarea'], [data-baseweb='select'] > div { background-color: #ffffff !important; color: #0f172a !important; border: 1px solid #94a3b8 !important; border-radius: 10px !important; min-height: 44px !important; }",
     "input::placeholder, textarea::placeholder { color: #64748b !important; opacity: 1 !important; font-size: 0.88rem !important; }",
     "[data-testid='InputInstructions'], [data-testid='stForm'] [data-testid='stCaptionContainer'], [data-testid='stForm'] small { display: none !important; }",
     "div[data-baseweb='popover'], ul[role='listbox'], li[role='option'], li[role='option'] * { background-color: #ffffff !important; color: #0f172a !important; }",
     "li[role='option']:hover, li[role='option']:hover * { background-color: #e0f2fe !important; color: #0369a1 !important; }",
-    "[data-testid='stVerticalBlock']:has(.sticky-nav-marker) { position: sticky !important; top: 2.5rem !important; z-index: 999 !important; background-color: rgba(248, 250, 252, 0.97) !important; backdrop-filter: blur(8px) !important; padding: 6px 4px !important; border-bottom: 2px solid #d97706 !important; }",
-    ".stButton > button, .stDownloadButton > button { background-color: #1d4ed8 !important; color: #ffffff !important; border: none !important; border-radius: 10px !important; font-weight: bold !important; }",
+    "[data-testid='stVerticalBlock']:has(.sticky-nav-marker) { position: sticky !important; top: 2.5rem !important; z-index: 999 !important; background-color: rgba(248, 250, 252, 0.98) !important; backdrop-filter: blur(8px) !important; padding: 6px 4px !important; border-bottom: 2px solid #d97706 !important; }",
+    ".stButton > button, .stDownloadButton > button, .stLinkButton > a { background-color: #1d4ed8 !important; color: #ffffff !important; border: none !important; border-radius: 10px !important; font-weight: 700 !important; min-height: 52px !important; width: 100% !important; display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; line-height: 1.25 !important; }",
+    ".stLinkButton > a { background-color: #ffffff !important; color: #0f172a !important; border: 1px solid #94a3b8 !important; }",
+    ".stLinkButton > a * { color: #0f172a !important; }",
     ".stButton > button *, .stDownloadButton > button * { color: #ffffff !important; }",
-    ".hero-box { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0f766e 100%); padding: 1.8rem 1.4rem; border-radius: 18px; text-align: center; margin-bottom: 1rem; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.15); border-bottom: 5px solid #d97706; }",
-    ".hero-title { font-size: 1.75rem; font-weight: 900; margin-bottom: 0.45rem; color: #ffffff !important; }",
-    ".hero-sub { font-size: 1.02rem; color: #e2e8f0 !important; max-width: 820px; margin: 0 auto; }",
-    f".reading-card {{ background: #ffffff; border: 1px solid #cbd5e1; border-{border_side}: 6px solid #0284c7; padding: 1.35rem; border-radius: 12px; margin-bottom: 1rem; line-height: 1.85; font-size: 1.05rem; color: #0f172a !important; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }}",
-    ".tifinagh-badge { background: #fef3c7; color: #92400e !important; border: 1px solid #f59e0b; padding: 3px 12px; border-radius: 20px; font-weight: bold; display: inline-block; margin-bottom: 8px; font-size: 0.92rem; }",
-    ".cat-badge { background: #e0f2fe; color: #0369a1 !important; border: 1px solid #38bdf8; padding: 3px 12px; border-radius: 20px; font-weight: bold; display: inline-block; margin-bottom: 8px; margin-left: 6px; margin-right: 6px; font-size: 0.88rem; }",
+    ".hero-box { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0f766e 100%); padding: 1.5rem 1.25rem; border-radius: 16px; text-align: center; margin-bottom: 0.85rem; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14); border-bottom: 5px solid #d97706; }",
+    ".hero-title { font-size: 1.65rem; font-weight: 900; margin-bottom: 0.4rem; color: #ffffff !important; line-height: 1.3; }",
+    ".hero-sub { font-size: 0.98rem; color: #e2e8f0 !important; max-width: 820px; margin: 0 auto; line-height: 1.5; }",
+    f".reading-card {{ background: #ffffff; border: 1px solid #cbd5e1; border-{border_side}: 6px solid #0284c7; padding: 1.25rem; border-radius: 12px; margin-bottom: 0.9rem; line-height: 1.8; font-size: 1.02rem; color: #0f172a !important; box-shadow: 0 2px 10px rgba(0,0,0,0.04); text-align: {align}; }}",
+    ".cal-bar-box { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0 14px; min-height: 52px; display: flex; align-items: center; justify-content: flex-start; font-weight: 700; }",
+    ".tifinagh-badge { background: #fef3c7; color: #92400e !important; border: 1px solid #f59e0b; padding: 3px 12px; border-radius: 20px; font-weight: bold; display: inline-block; margin-bottom: 8px; font-size: 0.9rem; }",
+    ".cat-badge { background: #e0f2fe; color: #0369a1 !important; border: 1px solid #38bdf8; padding: 3px 12px; border-radius: 20px; font-weight: bold; display: inline-block; margin-bottom: 8px; margin-left: 6px; margin-right: 6px; font-size: 0.86rem; }",
     ".back-to-top { position: fixed; top: auto !important; bottom: 18px !important; right: 16px !important; left: auto !important; background: rgba(217, 119, 6, 0.94); color: #ffffff !important; padding: 6px 11px; border-radius: 50px; font-weight: 800; font-size: 0.8rem; text-decoration: none; z-index: 1000; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22); }",
-    "@media (max-width: 768px) { .main .block-container { padding-bottom: 6.5rem !important; padding-left: 0.85rem !important; padding-right: 0.85rem !important; } .hero-box { padding: 1.2rem 1rem; border-radius: 14px; } .hero-title { font-size: 1.32rem; } .hero-sub { font-size: 0.9rem; } .back-to-top { bottom: 62px !important; right: 10px !important; padding: 5px 9px !important; font-size: 0.75rem !important; opacity: 0.94; } }",
+    "@media (max-width: 768px) { .main .block-container { padding-bottom: 6.5rem !important; padding-left: 0.85rem !important; padding-right: 0.85rem !important; } .hero-box { padding: 1.15rem 0.95rem; border-radius: 14px; } .hero-title { font-size: 1.28rem; } .hero-sub { font-size: 0.88rem; } .stButton > button, .stDownloadButton > button, .stLinkButton > a { min-height: 48px !important; font-size: 0.88rem !important; } .back-to-top { bottom: 62px !important; right: 10px !important; padding: 5px 9px !important; font-size: 0.75rem !important; opacity: 0.94; } }",
     '</style><a href="#top-anchor" class="back-to-top">⬆️ Top</a>',
 )
 st.markdown("\n".join(css_lines), unsafe_allow_html=True)
@@ -914,7 +917,8 @@ def run_knowledge_cycle(topic_str, count_val, auto_commit_flag, lang_display_nam
 
 
 def build_identity_card_image(title_text, subtitle_text):
-    w, h = 1080, 900
+    # Format social standard uniforme (1200x630) pour un rendu propre sur réseaux sociaux
+    w, h = 1200, 630
     img = Image.new("RGB", (w, h), (15, 23, 42))
     px = img.load()
     for y in range(h):
@@ -927,7 +931,7 @@ def build_identity_card_image(title_text, subtitle_text):
             px[x, y] = (min(255, r), min(255, g), min(255, b))
 
     draw = ImageDraw.Draw(img)
-    draw.rectangle([0, h - 18, w, h], fill=(217, 119, 6))
+    draw.rectangle([0, h - 16, w, h], fill=(217, 119, 6))
 
     font_paths = (
         "/usr/share/fonts/truetype/noto/NotoSansTifinagh-Regular.ttf",
@@ -940,9 +944,9 @@ def build_identity_card_image(title_text, subtitle_text):
     for p in font_paths:
         if os.path.exists(p):
             try:
-                emblem_font = ImageFont.truetype(p, 76)
-                title_font = ImageFont.truetype(p, 48)
-                sub_font = ImageFont.truetype(p, 30)
+                emblem_font = ImageFont.truetype(p, 58)
+                title_font = ImageFont.truetype(p, 38)
+                sub_font = ImageFont.truetype(p, 24)
                 break
             except Exception:
                 continue
@@ -963,30 +967,30 @@ def build_identity_card_image(title_text, subtitle_text):
                 cur = word
         if cur:
             lines.append(cur)
-        return lines
+        return lines[:4]
 
     emblem_str = "ⵣ"
     eb = draw.textbbox((0, 0), emblem_str, font=emblem_font)
     ew = eb[2] - eb[0]
     eh = eb[3] - eb[1]
-    y_pos = 95
+    y_pos = 64
     draw.text(((w - ew) // 2, y_pos), emblem_str, fill=(251, 191, 36), font=emblem_font)
-    y_pos += eh + 24
+    y_pos += eh + 18
 
     for line in wrap_lines(title_text, title_font, w - 140):
         bbox = draw.textbbox((0, 0), line, font=title_font)
         lw = bbox[2] - bbox[0]
         lh = bbox[3] - bbox[1]
         draw.text(((w - lw) // 2, y_pos), line, fill=(255, 255, 255), font=title_font)
-        y_pos += lh + 16
+        y_pos += lh + 12
 
-    y_pos += 26
+    y_pos += 16
     for line in wrap_lines(subtitle_text, sub_font, w - 160):
         bbox = draw.textbbox((0, 0), line, font=sub_font)
         lw = bbox[2] - bbox[0]
         lh = bbox[3] - bbox[1]
         draw.text(((w - lw) // 2, y_pos), line, fill=(226, 232, 240), font=sub_font)
-        y_pos += lh + 12
+        y_pos += lh + 10
 
     buf = io.BytesIO()
     img.save(buf, format="PNG")
@@ -1034,34 +1038,37 @@ def render_mini_share(item_title, prefix_label="", subtitle_override="", key_suf
     )
 
     btn_style = (
-        "width:26px; height:26px; border-radius:50%; display:inline-flex; "
+        "width:32px; height:32px; border-radius:50%; display:inline-flex; "
         "align-items:center; justify-content:center; flex-shrink:0; text-decoration:none;"
     )
     lbl_html = (
-        f'<span style="font-size:0.82rem; font-weight:700; color:#334155;">{sanitize_text(prefix_label, 80)}</span>'
+        f'<span style="font-size:0.84rem; font-weight:700; color:#334155;">{sanitize_text(prefix_label, 80)}</span>'
         if prefix_label else ""
     )
-
-    st.markdown(
-        f'<div dir="ltr" style="display:flex; align-items:center; flex-wrap:wrap; gap:7px; margin-top:6px;">'
-        f"{lbl_html}"
-        f'<a href="{fb_u}" target="_blank" rel="noopener noreferrer" title="Facebook" style="background:#1877f2; {btn_style}">{svg_fb}</a>'
-        f'<a href="{ig_u}" target="_blank" rel="noopener noreferrer" title="Instagram" style="background:#e1306c; {btn_style}">{svg_ig}</a>'
-        f'<a href="{tt_u}" target="_blank" rel="noopener noreferrer" title="TikTok" style="background:#0f172a; {btn_style}">{svg_tt}</a>'
-        f'<a href="{wa_u}" target="_blank" rel="noopener noreferrer" title="WhatsApp" style="background:#25d366; {btn_style}">{svg_wa}</a>'
-        f'<a href="{x_u}" target="_blank" rel="noopener noreferrer" title="X" style="background:#000000; {btn_style}">{svg_x}</a>'
-        f"</div>",
-        unsafe_allow_html=True,
-    )
-
     card_key = f"id_card_{abs(hash((full_label, sub_curr, lang_curr, key_suffix)))}"
-    if st.button("🪪", key=f"toggle_{card_key}", help="Carte d'identité"):
-        st.session_state[card_key] = not st.session_state.get(card_key, False)
+
+    col_soc, col_id = st.columns((5.5, 1.2))
+    with col_soc:
+        st.markdown(
+            f'<div dir="ltr" style="display:flex; align-items:center; flex-wrap:wrap; gap:8px; min-height:38px;">'
+            f"{lbl_html}"
+            f'<a href="{fb_u}" target="_blank" rel="noopener noreferrer" title="Facebook" style="background:#1877f2; {btn_style}">{svg_fb}</a>'
+            f'<a href="{ig_u}" target="_blank" rel="noopener noreferrer" title="Instagram" style="background:#e1306c; {btn_style}">{svg_ig}</a>'
+            f'<a href="{tt_u}" target="_blank" rel="noopener noreferrer" title="TikTok" style="background:#0f172a; {btn_style}">{svg_tt}</a>'
+            f'<a href="{wa_u}" target="_blank" rel="noopener noreferrer" title="WhatsApp" style="background:#25d366; {btn_style}">{svg_wa}</a>'
+            f'<a href="{x_u}" target="_blank" rel="noopener noreferrer" title="X" style="background:#000000; {btn_style}">{svg_x}</a>'
+            f"</div>",
+            unsafe_allow_html=True,
+        )
+    with col_id:
+        if st.button("🪪 PNG", key=f"toggle_{card_key}", help="Carte visuelle uniforme pour partage social", use_container_width=True):
+            st.session_state[card_key] = not st.session_state.get(card_key, False)
+
     if st.session_state.get(card_key, False):
         buf = build_identity_card_image(full_label, sub_curr)
         st.image(buf, caption=full_label, use_container_width=True)
         buf.seek(0)
-        st.download_button("⬇️ PNG", data=buf, file_name=f"carte_{lang_curr}.png", mime="image/png", key=f"dl_{card_key}")
+        st.download_button("⬇️ Télécharger Visuel Social (1200×630)", data=buf, file_name=f"partage_{lang_curr}.png", mime="image/png", key=f"dl_{card_key}", use_container_width=True)
 
 
 if "nav_index" not in st.session_state:
@@ -1077,10 +1084,10 @@ if "auto_cycle_minutes" not in st.session_state:
 if "last_auto_cycle_time" not in st.session_state:
     st.session_state.last_auto_cycle_time = time.time()
 
-# Ligne 1 : Navigation à gauche + Sélecteur de langue à droite
+# Ligne 1 : Navigation + Langue côte à côte
 with st.container():
     st.markdown('<div class="sticky-nav-marker"></div>', unsafe_allow_html=True)
-    col_menu, col_lang = st.columns((2.4, 1.3))
+    col_menu, col_lang = st.columns((2.2, 1.3))
     with col_menu:
         selected_nav_menu = st.selectbox(
             T["menu_lbl"],
@@ -1119,9 +1126,9 @@ st.markdown(
 render_mini_share(T["hero"], prefix_label="🌐", subtitle_override=T["sub"], key_suffix="hero_full")
 
 # Ligne 3 : Calendrier amazigh + bouton de soutien juste sous la bannière
-col_cal, col_sup = st.columns((2.5, 1.2))
+col_cal, col_sup = st.columns((2.2, 1.3))
 with col_cal:
-    st.markdown(f"📅 **Assegwas Amaziɣ: {amz_year}** | **{amz_month}**")
+    st.markdown(f'<div class="cal-bar-box">📅 Assegwas Amaziɣ: {amz_year} | {amz_month}</div>', unsafe_allow_html=True)
 with col_sup:
     st.link_button(T["support_btn"], gumroad_link, use_container_width=True)
 
@@ -1182,7 +1189,7 @@ if section == T["nav"][0]:
     if focus_key in SPOTLIGHT_ARTICLES:
         art = SPOTLIGHT_ARTICLES[focus_key]
         spot_title, spot_html = render_spotlight_localized(focus_key, lang_code, T["name"], api_key)
-        col_sp_head, col_sp_btn = st.columns((4, 1))
+        col_sp_head, col_sp_btn = st.columns((3.5, 1.2))
         with col_sp_head:
             st.markdown(f"**{T['spotlight_badge']} — {sanitize_text(spot_title, 180)}**")
         with col_sp_btn:
@@ -1207,7 +1214,7 @@ if section == T["nav"][0]:
     rev_cats = {v: k for k, v in T["cats"].items()}
     selected_cat_key = rev_cats.get(selected_cat_label, "all")
 
-    col_s1, col_s2 = st.columns((4, 1))
+    col_s1, col_s2 = st.columns((3.5, 1.2))
     with col_s1:
         search_kb = st.text_input(T["search_ph"], value=st.session_state.map_focus, max_chars=120)
     with col_s2:
