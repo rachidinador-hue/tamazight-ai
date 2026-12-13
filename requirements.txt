@@ -1,3 +1,5 @@
 streamlit
-pydeck
+folium
+streamlit-folium
+gTTS
 google-genai
