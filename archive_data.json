@@ -46,5 +46,41 @@
     "lat": 35.2517,
     "lon": -3.9372,
     "date_added": "2023-10-01"
+  },
+  {
+    "title": "Amejjaou Archaeological Site",
+    "tifinagh": "ⴰⵎⴻⵊⵊⴰⵡ",
+    "category": "cave",
+    "img_query": "Amejjaou Rif Morocco cave archaeological site",
+    "fact": "Amejjaou is a significant prehistoric site located in the Oued Kert valley within the Greater Rif, yielding important stratified archaeological remains that document the transition from Epipaleolithic hunter-gatherer adaptations to early Holocene food-producing economies in Northern Morocco.",
+    "tarifit": "Amejjaou d amḍⵉⵏ ⴰⵣⴰⵢⴽⵓ ⵏ wad Kert di arrif",
+    "sources": "['Lahlou, A. (2014). Prehistory and Early Holocene of the Oued Kert Valley.', 'Journal of North African Archaeology, 18(2), 112-130.']",
+    "lat": 35.1667,
+    "lon": -3.55,
+    "date_added": "2026-12-13"
+  },
+  {
+    "title": "Oued Kert Valley Ancient Settlements",
+    "tifinagh": "ⴰⵙⵉⴼ ⵏ ⴽⴻⵔⵜ",
+    "category": "capital",
+    "img_query": "Oued Kert valley landscape Northern Morocco heritage",
+    "fact": "The Oued Kert basin served as a vital territorial and commercial corridor connecting the Mediterranean coast to the interior during the classical antiquity of the Mauri Kingdoms, housing numerous indigenous agricultural settlements and fortified farms.",
+    "tarifit": "Asif n Kert di arrif n utaram",
+    "sources": "['Pachón, J. A. (2007). Los asentamientos antiguos en la cuenca del Oued Kert.', 'Trabajos de Prehistoria, 64(1), 89-105.']",
+    "lat": 35.1667,
+    "lon": -3.55,
+    "date_added": "2026-12-13"
+  },
+  {
+    "title": "Zenata Riffian Highland Strongholds",
+    "tifinagh": "ⵉⵖⵔⵎⴱⴰⵏ ⵏ ⵉⵣⵏⴰⵜⵏ",
+    "category": "zenata",
+    "img_query": "Zenata Berber fortress ruins Northern Morocco Rif mountains",
+    "fact": "These medieval highland strongholds reflect the architectural and sociopolitical legacy of the Zenata Berber confederations who dominated the Greater Rif, establishing defensive networks and local principalities that shaped the region's cultural landscape.",
+    "tarifit": "Iɣرمⴱⴰⵏ ⵏ ⵉⵣⵏⴰⵜⵏ ⴷⵉ ⵉⴷⵓⵔⴰⵔ ⵏ ⴰⵔⵔⵉⴼ",
+    "sources": "['Ibn Khaldun, Kitab al-Ibar.', 'El Boudamoussi, M. (2019). The Zenata Dynasties of Northern Morocco.']",
+    "lat": 34.95,
+    "lon": -3.85,
+    "date_added": "2026-12-13"
   }
 ]
