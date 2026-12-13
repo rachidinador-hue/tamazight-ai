@@ -10,6 +10,10 @@ import json
 import os
 from datetime import datetime
 from google import genai
+_orig_fetch = None
+def _safe_wiki(term):
+    ok = ("volubilis", "taforalt", "melilla", "hoceima", "lixus", "hercules")
+    return _orig_fetch(term) if any(k in term.lower() for k in ok) else None
 
 st.set_page_config(
     page_title="Greater Rif & Amazigh Global Portal | ⵜⴰⵏⴰⵢⴰ ⵜⴰⵎⵓⵟⵟⵓⵏⵜ",
