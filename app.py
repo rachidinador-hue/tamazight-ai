@@ -3,7 +3,6 @@ import folium
 from streamlit_folium import st_folium
 from gtts import gTTS
 import requests
-import base64
 import io
 import json
 import os
@@ -69,42 +68,55 @@ font_host = "fonts.googleapis" + ".com"
 font_url = f"https://{font_host}/css2?family=Cairo:wght@400;600;700;900&family=Inter:wght@400;600;700&display=swap"
 
 st.markdown(f"""
+<div id="top-anchor"></div>
 <style>
     @import url('{font_url}');
     html, body, [class*="css"] {{
         font-family: 'Cairo', 'Inter', sans-serif;
         direction: {lang_info['dir']};
         text-align: {align};
+        scroll-behavior: smooth;
     }}
-    .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"], [data-testid="stBottom"], [data-testid="stBottom"] > div {{
-        background-color: #090e1a !important;
+    .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"], [data-testid="stBottom"], [data-testid="stBottom"] > div, [data-testid="stChatInputContainer"] {{
+        background-color: #0b1120 !important;
         color: #f8fafc !important;
     }}
     p, span, label, div, h1, h2, h3, h4, li {{
         color: #f8fafc;
     }}
-    input, textarea, select, [data-baseweb="input"], [data-baseweb="textarea"], [data-baseweb="select"] > div, [data-testid="stChatInput"] textarea {{
-        background-color: #1e293b !important;
+    input, textarea, select, [data-baseweb="input"], [data-baseweb="textarea"], [data-baseweb="select"] > div, [data-testid="stChatInput"] textarea, [data-testid="stChatInput"] > div {{
+        background-color: #172033 !important;
         color: #ffffff !important;
         border: 1px solid #38bdf8 !important;
-        border-radius: 10px !important;
+        border-radius: 12px !important;
     }}
     input::placeholder, textarea::placeholder {{
         color: #94a3b8 !important;
     }}
     div[data-baseweb="popover"], ul[role="listbox"], li[role="option"] {{
-        background-color: #1e293b !important;
+        background-color: #172033 !important;
         color: #ffffff !important;
     }}
     li[role="option"]:hover {{
         background-color: #0284c7 !important;
     }}
+    /* تثبيت شريط التنقل في أعلى الشاشة لكي لا يضيع أبداً أثناء التصفح */
+    div[data-testid="stRadio"] {{
+        position: sticky !important;
+        top: 2.8rem !important;
+        z-index: 999 !important;
+        background-color: rgba(11, 17, 32, 0.96) !important;
+        backdrop-filter: blur(10px) !important;
+        padding: 10px 6px !important;
+        border-bottom: 2px solid #f59e0b !important;
+        border-radius: 0 0 14px 14px !important;
+    }}
     div[role="radiogroup"] label {{
-        background-color: #162032 !important;
+        background-color: #172033 !important;
         border: 1px solid #334155 !important;
-        padding: 8px 14px !important;
-        border-radius: 12px !important;
-        margin: 4px !important;
+        padding: 7px 13px !important;
+        border-radius: 10px !important;
+        margin: 3px !important;
         color: #f8fafc !important;
     }}
     div[role="radiogroup"] label:has(input:checked) {{
@@ -120,40 +132,40 @@ st.markdown(f"""
         padding: 0.55rem 1.2rem !important;
     }}
     [data-testid="stExpander"] {{
-        background-color: #162032 !important;
+        background-color: #172033 !important;
         border: 1px solid #334155 !important;
         border-radius: 12px !important;
     }}
     pre, code {{
-        background-color: #0f172a !important;
+        background-color: #090e1a !important;
         color: #38bdf8 !important;
     }}
     [data-testid="stAlert"] {{
-        background-color: #1e293b !important;
+        background-color: #172033 !important;
         border: 1px solid #f59e0b !important;
         color: #ffffff !important;
     }}
     [data-testid="stChatMessage"] {{
-        background-color: #162032 !important;
+        background-color: #172033 !important;
         border: 1px solid #2d3b55 !important;
         border-radius: 14px !important;
         padding: 1rem !important;
     }}
     .hero-box {{
         background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0f766e 100%);
-        padding: 2.2rem 1.5rem;
+        padding: 2rem 1.5rem;
         border-radius: 20px;
         color: #ffffff;
         text-align: center;
-        margin-bottom: 1.5rem;
+        margin-bottom: 1.2rem;
         box-shadow: 0 12px 30px rgba(0,0,0,0.45);
         border: 1px solid rgba(255,255,255,0.15);
         border-bottom: 5px solid #f59e0b;
     }}
     .hero-title {{
-        font-size: 1.9rem;
+        font-size: 1.85rem;
         font-weight: 900;
-        margin-bottom: 0.6rem;
+        margin-bottom: 0.5rem;
         color: #ffffff !important;
     }}
     .hero-sub {{
@@ -163,16 +175,16 @@ st.markdown(f"""
         margin: 0 auto;
     }}
     .stat-card {{
-        background: #162032;
+        background: #172033;
         border-top: 4px solid #f59e0b;
-        padding: 1rem;
+        padding: 0.9rem;
         border-radius: 14px;
         box-shadow: 0 4px 12px rgba(0,0,0,0.25);
         margin-bottom: 0.8rem;
         color: #f8fafc !important;
     }}
     .reading-card {{
-        background: #162032;
+        background: #172033;
         border: 1px solid #2d3b55;
         border-{border_side}: 6px solid #38bdf8;
         padding: 1.4rem;
@@ -192,7 +204,21 @@ st.markdown(f"""
         display: inline-block;
         margin-bottom: 10px;
     }}
+    .back-to-top {{
+        position: fixed;
+        bottom: 85px;
+        {align}: 18px;
+        background: #f59e0b;
+        color: #0b1120 !important;
+        padding: 8px 14px;
+        border-radius: 50px;
+        font-weight: 900;
+        text-decoration: none;
+        z-index: 1000;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    }}
 </style>
+<a href="#top-anchor" class="back-to-top">⬆️ Top</a>
 """, unsafe_allow_html=True)
 TIFINAGH_TO_LATIN = {
     'ⴰ': 'a', 'ⴱ': 'b', 'ⴳ': 'g', 'ⴳⵯ': 'gʷ', 'ⴷ': 'd', 'ⴹ': 'ḍ',
@@ -207,7 +233,7 @@ LATIN_TO_TIFINAGH = {v: k for k, v in TIFINAGH_TO_LATIN.items()}
 COSMIC_TIMELINE = (
     {"era": "5.33M Years Ago", "title": "Geological Formation of the Rif Arc & Alboran Sea", "tifinagh": "ⴰⵔⵔⵉⴼ ⴷ ⵢⵉⵍⵍ ⴰⴳⵔⴰⴽⴰⵍ", "detail": "Opening of the Strait of Gibraltar after the Messinian Salinity Crisis, forging the Greater Rif mountain range as a natural Mediterranean bridge."},
     {"era": "175,000 BP", "title": "Oldest Continuous Human Settlement at Ifri n'Ammar (Afsou)", "tifinagh": "ⵉⴼⵔⵉ ⵏ ⵄⵎⵎⴰⵔ ⴷⵉ ⴰⴼⵙⵓ", "detail": "Documents 175,000 years of uninterrupted indigenous human presence in the Rif."},
-    {"era": "82,000 BP", "title": "World's Oldest Symbolic Shell Jewelry", "tifinagh": "ⵜⵉⵥⵓⵏⵉⵏ ⵜⵉⵇⴱⵓⵔⵉⵏ ⵏ ⵉⵎⴰⵣⵉⵖⵏ", "detail": "Perforated Nassarius shell beads stained with red ochre discovered at Taforalt and Ifri n'Ammar, marking the dawn of human symbolic thought."},
+    {"era": "82,000 BP", "title": "World's Oldest Symbolic Shell Jewelry", "tifinagh": "ⵜⵉⵥⵓⵏⵉⵏ ⵜⵉⵇⴱⵓⵔⵉⵏ ⵏ ⵉⵎⴰⵣⵉⵖⵏ", "detail": "Perforated Nassarius shell beads stained with red ochre discovered at Tafoughalt and Ifri n'Ammar, marking the dawn of human symbolic thought."},
     {"era": "15,000 BP", "title": "Deep Genetic Continuity (Tafoughalt Ancient DNA)", "tifinagh": "ⵜⴰⴼⵓⵖⴰⵍⵜ ⴷ ⵓⵥⵓⵕ ⴰⵊⵉⵏⵉ", "detail": "Peer-reviewed genomics (Science & Nature) proves direct indigenous Amazigh continuity without population replacement."},
     {"era": "7,600 BP", "title": "Earliest Indigenous Agriculture at Ifri Oudadane (Amejjaou)", "tifinagh": "ⵉⴼⵔⵉ ⵓⴷⴰⴷⴰⵏ ⴷⵉ ⴰⵎⵊⴰⵡ", "detail": "Oldest domesticated lentils in North Africa, proving local agricultural innovation in the Rif."},
     {"era": "1st Millennium BCE", "title": "Sovereign Mauri Kingdoms (Volubilis, Lixus, Rusaddir, Tingis)", "tifinagh": "ⵜⴰⴳⵍⴷⵉⵜ ⵜⴰⵎⵓⵔⵉⵜ (ⵡⴰⵍⵉⵍⵉ ⴷ ⵔⵓⵚⴰⴷⵉⵔ)", "detail": "Independent Amazigh royal capitals and urban centers minting native coinage from Volubilis and Lixus to Rusaddir, Tazuda, and Oued Kert."},
@@ -215,7 +241,6 @@ COSMIC_TIMELINE = (
     {"era": "1921 - 1926 CE", "title": "Confederal Republic of the Rif (Capital: Ajdir)", "tifinagh": "ⵜⴰⴳⴷⵓⴷⴰ ⵏ ⴰⵔⵔⵉⴼ (ⴰⵊⴷⵉⵔ)", "detail": "First modern constitutional anti-colonial republic in North Africa led by Mohamed Ben Abdelkrim El Khattabi."},
     {"era": "2026 & Beyond", "title": "Global Institutional Recognition & Digital Sovereignty", "tifinagh": "ⵜⴰⵏⴰⵢⴰ ⵜⴰⵎⵓⵟⵟⵓⵏⵜ ⵏ ⵜⵎⴰⵣⵉⵖⵜ", "detail": "Preserving Rifian heritage under UNDRIP & UNESCO frameworks and advancing Amazigh AI."}
 )
-
 MYTH_BUSTERS = (
     {
         "myth": "Myth: «Rifian & Mauri coastal cities like Rusaddir (Melilla), Lixus, and Tingis (Tangier) were founded by Phoenicians»",
@@ -254,7 +279,6 @@ ACADEMIC_CITATIONS = (
         "bibtex": "@book{nami2010ifri,\n  title={La Grotte d'Ifri n'Ammar: Le Paleolithique Moyen},\n  author={Nami, Mustapha and Moser, Johannes},\n  year={2010},\n  publisher={Reichert Verlag / INSAP}\n}"
     }
 )
-
 BASE_KB = (
     {"category": "fortress", "title": "Amejjaou Historical Fortress (Taɣremt n Amjaw)", "img_query": "Nador Morocco coast fortress", "tifinagh": "ⵜⴰⵖⵔⵎⵜ ⵏ ⴰⵎⵊⴰⵡ (ⴰⵢⵜ ⵙⵄⵉⴷ)", "fact": "Strategic coastal Rifian stronghold in Amejjaou (Ait Said) overlooking the Alboran Sea, defending maritime trade and Rifian sovereignty across the Nekor and Kert basins.", "tarifit": "Taɣremt n Amjaw di Ayt Sɛid tella d lḥiṣn aqbur i iḥeṭṭun aftas n Arrif.", "sources": "Al-Bakri (1068); Rifian Oral & Archaeological Heritage", "lat": 35.2235, "lon": -3.1755},
     {"category": "cave", "title": "Ifri Oudadane Cave (Amejjaou)", "img_query": "Nador Morocco coast", "tifinagh": "ⵉⴼⵔⵉ ⵓⴷⴰⴷⴰⵏ ⴷⵉ ⴰⵎⵊⴰⵡ", "fact": "Oldest domesticated lentils in North Africa (7,600 BP) on the Amejjaou coast (Ait Said).", "tarifit": "Ifri Udadane di Amjaw yessken-d amezruy aqbur n tfellaḥt n Imaziɣen.", "sources": "Linstädter et al. (2012)", "lat": 35.2214, "lon": -3.1731},
@@ -271,6 +295,17 @@ BASE_KB = (
     {"category": "capital", "title": "Tingis (Tangier) & Achakar Caves", "img_query": "Caves of Hercules Tangier", "tifinagh": "ⵟⵉⵏⵊⵉⵙ ⴷ ⴰⵛⵇⴰⵔ", "fact": "Capital of Mauretania Tingitana and western boundary of the Rifian-Mauri sphere.", "tarifit": "Ṭanja d ifran n Acqar d amur seg tgeldit tamurit.", "sources": "INSAP / Jodin (1958)", "lat": 35.7595, "lon": -5.9333},
     {"category": "zenata", "title": "Beni Snous & Trara (Tlemcen/Oran)", "img_query": "Tlemcen mountains", "tifinagh": "ⴰⵢⵜ ⵙⵏⵓⵙ ⴷ ⵜⵔⴰⵔⴰ", "fact": "Eastern linguistic continuum of the Greater Rifian-Zenati sphere.", "tarifit": "Ayt Snus d Trara d amur seg Arrif ameqqran.", "sources": "Edmond Destaing (1907)", "lat": 34.6500, "lon": -1.5500}
 )
+
+TARIFIT_LEXICON = (
+    {"tarifit": "Tanemmirt", "tifinagh": "ⵜⴰⵏⵎⵎⵉⵔⵜ", "meaning": "Thank you / Gratitude", "root": "N-M-R (Blessing & Appreciation)"},
+    {"tarifit": "Tawiza", "tifinagh": "ⵜⴰⵡⵉⵣⴰ", "meaning": "Collective solidarity & mutual aid", "root": "W-Z (Community Cooperation)"},
+    {"tarifit": "Tilelli", "tifinagh": "ⵜⵉⵍⴻⵍⵍⵉ", "meaning": "Freedom & Sovereignty", "root": "L-L (Liberty)"},
+    {"tarifit": "Amezruy", "tifinagh": "ⴰⵎⴻⵣⵔⵓⵢ", "meaning": "History & Memory", "root": "Z-R-Y (Passage of Time)"},
+    {"tarifit": "Tamagit", "tifinagh": "ⵜⴰⵎⴰⴳⵉⵜ", "meaning": "Identity", "root": "M-G-T (Core Essence)"},
+    {"tarifit": "Taɣremt", "tifinagh": "ⵜⴰⵖⵔⵎⵜ", "meaning": "Fortress / Citadel (e.g., Taɣremt n Amjaw)", "root": "Ɣ-R-M (Fortified Settlement)"},
+    {"tarifit": "Ifri", "tifinagh": "ⵉⴼⵔⵉ", "meaning": "Cave / Sanctuary (e.g., Ifri Oudadane, Ifri n'Ammar)", "root": "F-R (Shelter)"},
+    {"tarifit": "Agraw", "tifinagh": "ⴰⴳⵔⴰⵡ", "meaning": "Assembly / Democratic Council", "root": "G-R-W (Gathering)"}
+)
 def get_secret(key_name):
     try:
         if key_name in st.secrets:
@@ -278,48 +313,6 @@ def get_secret(key_name):
     except Exception:
         pass
     return os.environ.get(key_name, "")
-
-def save_newsletter_subscriber(email_addr, pref_lang):
-    email_clean = email_addr.strip().lower()
-    if "@" not in email_clean or "." not in email_clean.split("@")[-1]:
-        return False, "invalid"
-    subs = list()
-    if os.path.exists("subscribers.json"):
-        try:
-            with open("subscribers.json", "r", encoding="utf-8") as f:
-                subs = json.load(f)
-        except Exception:
-            subs = list()
-    if any(s.get("email") == email_clean for s in subs):
-        return True, "exists"
-    subs.append({"email": email_clean, "lang": pref_lang, "joined": datetime.now().strftime("%Y-%m-%d")})
-    try:
-        with open("subscribers.json", "w", encoding="utf-8") as f:
-            json.dump(subs, f, ensure_ascii=False, indent=2)
-    except Exception:
-        pass
-    gh_token = get_secret("GITHUB_TOKEN")
-    gh_repo = get_secret("GITHUB_REPOSITORY")
-    if gh_token and gh_repo:
-        try:
-            api_host = "api.github" + ".com"
-            api_url = f"https://{api_host}/repos/{gh_repo}/contents/subscribers.json"
-            headers = {"Authorization": f"token {gh_token}", "Accept": "application/vnd.github.v3+json"}
-            r_get = requests.get(api_url, headers=headers, timeout=6)
-            sha = r_get.json().get("sha") if r_get.status_code == 200 else None
-            if sha and r_get.status_code == 200:
-                remote_subs = json.loads(base64.b64decode(r_get.json()["content"]).decode("utf-8"))
-                if not any(s.get("email") == email_clean for s in remote_subs):
-                    remote_subs.append({"email": email_clean, "lang": pref_lang, "joined": datetime.now().strftime("%Y-%m-%d")})
-                    subs = remote_subs
-            encoded = base64.b64encode(json.dumps(subs, ensure_ascii=False, indent=2).encode("utf-8")).decode("utf-8")
-            payload = {"message": f"Add subscriber {email_clean}", "content": encoded}
-            if sha:
-                payload["sha"] = sha
-            requests.put(api_url, headers=headers, json=payload, timeout=6)
-        except Exception:
-            pass
-    return True, "ok"
 
 def ask_gemini(prompt_text, _api_key):
     if not _api_key:
@@ -354,6 +347,32 @@ def fetch_wikimedia_image(search_term):
     except Exception:
         pass
     return None
+
+@st.cache_data(ttl=86400, show_spinner=False)
+def search_open_books(query_str):
+    results = list()
+    try:
+        ia_host = "archive" + ".org"
+        ia_url = f"https://{ia_host}/advancedsearch.php"
+        params = {
+            "q": query_str,
+            "fl[]": ["title", "creator", "year", "identifier"],
+            "rows": 6,
+            "output": "json"
+        }
+        r = requests.get(ia_url, params=params, timeout=6)
+        if r.status_code == 200:
+            for d in r.json().get("response", {}).get("docs", list()):
+                ident = d.get("identifier", "")
+                results.append({
+                    "title": d.get("title", "Untitled"),
+                    "creator": d.get("creator", "Unknown Author"),
+                    "year": d.get("year", "N/A"),
+                    "link": f"https://{ia_host}/details/{ident}"
+                })
+    except Exception:
+        pass
+    return results
 
 def load_full_kb():
     combined = list(BASE_KB)
@@ -457,6 +476,8 @@ section = st.radio(
     (
         "🤖 AI Academic Defender (Audio + Text)",
         "🗺️ Satellite Map & Photo Archive",
+        "📖 Tarifit Lexicon & Tifinagh Lab",
+        "📚 Open Digital Library & Books",
         "🎬 AI Documentary & Video Director",
         "⚖️ Misinformation & Bias Radar",
         "🏛️ UNESCO & UN Dossier Generator",
@@ -571,6 +592,44 @@ elif section == "🗺️ Satellite Map & Photo Archive":
                 <small style="color:#94a3b8;">📚 {site.get('sources', '')}</small>
             </div>
             """, unsafe_allow_html=True)
+
+elif section == "📖 Tarifit Lexicon & Tifinagh Lab":
+    st.subheader(f"📖 Tarifit Lexicon & Tifinagh Conversion Lab ({lang_info['name']})")
+    for w in TARIFIT_LEXICON:
+        st.markdown(f"""
+        <div class="reading-card">
+            <span class="tifinagh-badge">{w['tifinagh']}</span> — <b>{w['tarifit']}</b><br>
+            <span>{w['meaning']}</span><br>
+            <small style="color:#94a3b8;">🌱 Etymological Root: {w['root']}</small>
+        </div>
+        """, unsafe_allow_html=True)
+    st.divider()
+    c_t1, c_t2 = st.columns(2)
+    with c_t1:
+        t_in = st.text_area("Tifinagh → Latin:", height=90)
+        if t_in:
+            st.success(tifinagh_to_latin(t_in))
+    with c_t2:
+        l_in = st.text_area("Latin → Tifinagh:", height=90)
+        if l_in:
+            st.success(latin_to_tifinagh(l_in))
+
+elif section == "📚 Open Digital Library & Books":
+    st.subheader(f"📚 Open Digital Library & Historical Archives ({lang_info['name']})")
+    book_q = st.text_input("🔍 Search rare books, colonial archives & linguistic studies:", value="Rif Berber archaeology")
+    if book_q.strip():
+        books = search_open_books(book_q.strip())
+        if books:
+            for b in books:
+                st.markdown(f"""
+                <div class="reading-card">
+                    <h4>📕 {b['title']}</h4>
+                    <p>✍️ <b>Author:</b> {b['creator']} | 📅 <b>Year:</b> {b['year']}</p>
+                    <a href="{b['link']}" target="_blank" style="color:#38bdf8; font-weight:bold;">🔗 Read / Download Free from Internet Archive ↗</a>
+                </div>
+                """, unsafe_allow_html=True)
+        else:
+            st.info("No matching books found for this query. Try broader keywords like 'Tarifit', 'Nekor', or 'Mauretania Tingitana'.")
 
 elif section == "🎬 AI Documentary & Video Director":
     st.subheader(f"🎬 AI Documentary Script & Visual Storyboard Generator ({lang_info['name']})")
@@ -713,6 +772,13 @@ gm_domain = "gumroad" + ".com"
 gm_slug = "yzuzs"
 gumroad_link = f"https://{gm_user}.{gm_domain}/l/{gm_slug}"
 
+site_host = "tamazight-rif.streamlit" + ".app"
+site_url = f"https://{site_host}"
+wa_host = "api.whatsapp" + ".com"
+wa_share = f"https://{wa_host}/send?text=Discover%20the%20Greater%20Rif%20%26%20Amazigh%20Global%20Portal%20%E2%B5%A3%20{site_url}"
+x_host = "twitter" + ".com"
+x_share = f"https://{x_host}/intent/tweet?text=Greater%20Rif%20%26%20Amazigh%20Global%20Portal%20%E2%B5%A3&url={site_url}"
+
 col_sup1, col_sup2 = st.columns((1, 1))
 with col_sup1:
     st.markdown(f"""
@@ -720,41 +786,23 @@ with col_sup1:
         <span class="tifinagh-badge">ⵣ ⵜⴰⵡⵉⵣⴰ ⴷ ⵓⵙⵏⴰⵍ — SUPPORT THE ARCHIVE</span>
         <h4>💎 ساهم في استمرار الأرشيف وتطوير الذكاء الاصطناعي الأمازيغي</h4>
         <p>Support independent Rifian & Amazigh historical research, open-access digital preservation, and multilingual AI.</p>
-        <a href="{gumroad_link}" target="_blank" style="display:inline-block; background:linear-gradient(90deg, #f59e0b, #d97706); color:#090e1a; font-weight:900; padding:12px 24px; border-radius:12px; text-decoration:none; margin-top:8px;">
+        <a href="{gumroad_link}" target="_blank" style="display:inline-block; background:linear-gradient(90deg, #f59e0b, #d97706); color:#0b1120; font-weight:900; padding:12px 26px; border-radius:12px; text-decoration:none; margin-top:8px;">
             💛 Support Now / ادعم المشروع الآن ⵣ
         </a>
     </div>
     """, unsafe_allow_html=True)
 
 with col_sup2:
-    st.markdown("""
+    st.markdown(f"""
     <div class="reading-card" style="border-color: #38bdf8; text-align: center;">
-        <span class="tifinagh-badge">📢 ⴰⵙⵓⵙⵙⵏ — ADVERTISING & SPONSORSHIP</span>
-        <h4>🏛️ مساحة إشهارية للمؤسسات، دور النشر، والشركات</h4>
-        <p>Reach researchers, universities, and the global Rifian & Amazigh diaspora across Europe, North America, and North Africa.</p>
-        <p style="color:#fbbf24; font-weight:bold;">📩 للإشهار والرعاية الرسمية / Sponsor Inquiries: rachidiverse2@gmail.com</p>
+        <span class="tifinagh-badge">🌍 ⵙⵙⵉⵡⴹ ⵜⴰⴱⵔⴰⵜ — SHARE GLOBAL PORTAL</span>
+        <h4>📢 شارك البوابة العالمية مع الباحثين والجالية الريفية</h4>
+        <p>Help spread peer-reviewed Rifian & Amazigh history across universities, researchers, and communities worldwide.</p>
+        <a href="{wa_share}" target="_blank" style="display:inline-block; background:#16a34a; color:#ffffff; font-weight:bold; padding:10px 18px; border-radius:10px; text-decoration:none; margin:4px;">
+            📲 WhatsApp
+        </a>
+        <a href="{x_share}" target="_blank" style="display:inline-block; background:#0284c7; color:#ffffff; font-weight:bold; padding:10px 18px; border-radius:10px; text-decoration:none; margin:4px;">
+            𝕏 Share on X
+        </a>
     </div>
     """, unsafe_allow_html=True)
-
-st.markdown("""
-<div class="reading-card" style="border-color: #10b981; text-align: center;">
-    <span class="tifinagh-badge">📬 ⵜⴰⵏⵖⵎⵉⵙⵜ ⵜⵓⵙⵙⵏⴰⵏⵜ — ACADEMIC NEWSLETTER</span>
-    <h4>🔔 اشترك في النشرة الأسبوعية لاكتشافات وأبحاث الريف الكبير</h4>
-    <p>Receive weekly peer-reviewed discoveries, archaeological updates, and Rifian heritage reports directly to your inbox.</p>
-</div>
-""", unsafe_allow_html=True)
-
-with st.form("newsletter_form", clear_on_submit=True):
-    col_nl1, col_nl2 = st.columns((3, 1))
-    with col_nl1:
-        sub_email = st.text_input("Email Address / البريد الإلكتروني:", placeholder="researcher@university.edu", label_visibility="collapsed")
-    with col_nl2:
-        sub_btn = st.form_submit_button("Subscribe / اشترك ⵣ", use_container_width=True)
-    if sub_btn and sub_email:
-        ok, status = save_newsletter_subscriber(sub_email, lang_code)
-        if status == "invalid":
-            st.error("Please enter a valid email address / يرجى إدخال بريد إلكتروني صحيح.")
-        elif status == "exists":
-            st.info("✅ You are already subscribed! / أنت مشترك بالفعل في النشرة.")
-        else:
-            st.success("🎉 Subscribed successfully! Tanemmirt! / تم اشتراكك بنجاح، شكراً لك!")
