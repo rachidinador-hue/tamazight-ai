@@ -2,7 +2,7 @@
   {
     "title": "Bades (Badis) / باديس",
     "tifinagh": "ⵠⴰⴷⵉⵙ",
-    "category": "coastal_settlement",
+    "category": "zenata",
     "img_query": "Badis coastal fortress Rif Morocco Mediterranean landscape",
     "fact": "Bades is a historic Amazigh coastal settlement and former port in the central Rif, known for its strategic bay, maritime trade routes, and historical fortifications along the Mediterranean coast.",
     "tarifit": "Bades d taɣzut n imaziɣen ɣef yiri n yilel agrakal deg Arrif",
@@ -34,5 +34,17 @@
     "lat": 35.1667,
     "lon": -3.55,
     "date_added": "2026-12-13"
+  },
+  {
+    "title": "Al Hoceima",
+    "tifinagh": "ⵍⵃⵓⵙⵉⵎⴰ",
+    "category": "capital",
+    "img_query": "Al Hoceima Rif Morocco",
+    "fact": "Al Hoceima is a major coastal city in the heart of the Rif region, known for its strong Amazigh identity, stunning Mediterranean beaches, and the historic legacy of the Rif Republic led by Abd el-Krim el-Khattabi.",
+    "tarifit": "ⵍⵃⵓⵙⵉⵎⴰ",
+    "sources": "['Encyclopaedia of Islam', 'History of the Rif']",
+    "lat": 35.2517,
+    "lon": -3.9372,
+    "date_added": "2023-10-01"
   }
 ]
