@@ -503,7 +503,7 @@ css_lines = (
     "[data-testid='InputInstructions'], [data-testid='stForm'] [data-testid='stCaptionContainer'], [data-testid='stForm'] small { display: none !important; }",
     "div[data-baseweb='popover'], ul[role='listbox'], li[role='option'], li[role='option'] * { background-color: #ffffff !important; color: #0f172a !important; }",
     "li[role='option']:hover, li[role='option']:hover * { background-color: #e0f2fe !important; color: #0369a1 !important; }",
-    "div[data-testid='stRadio'] { position: sticky !important; top: 2.8rem !important; z-index: 999 !important; background-color: rgba(248, 250, 252, 0.96) !important; backdrop-filter: blur(8px) !important; padding: 8px 4px !important; border-bottom: 2px solid #d97706 !important; }",
+    "[data-testid='stVerticalBlock']:has(.sticky-nav-marker) { position: sticky !important; top: 2.5rem !important; z-index: 999 !important; background-color: rgba(248, 250, 252, 0.97) !important; backdrop-filter: blur(8px) !important; padding: 6px 4px !important; border-bottom: 2px solid #d97706 !important; }",
     ".stButton > button, .stDownloadButton > button { background-color: #1d4ed8 !important; color: #ffffff !important; border: none !important; border-radius: 10px !important; font-weight: bold !important; }",
     ".stButton > button *, .stDownloadButton > button * { color: #ffffff !important; }",
     ".hero-box { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0f766e 100%); padding: 2rem 1.5rem; border-radius: 18px; text-align: center; margin-bottom: 1.2rem; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.15); border-bottom: 5px solid #d97706; }",
@@ -512,8 +512,6 @@ css_lines = (
     f".reading-card {{ background: #ffffff; border: 1px solid #cbd5e1; border-{border_side}: 6px solid #0284c7; padding: 1.35rem; border-radius: 12px; margin-bottom: 1rem; line-height: 1.85; font-size: 1.05rem; color: #0f172a !important; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }}",
     ".tifinagh-badge { background: #fef3c7; color: #92400e !important; border: 1px solid #f59e0b; padding: 3px 12px; border-radius: 20px; font-weight: bold; display: inline-block; margin-bottom: 8px; font-size: 0.92rem; }",
     ".cat-badge { background: #e0f2fe; color: #0369a1 !important; border: 1px solid #38bdf8; padding: 3px 12px; border-radius: 20px; font-weight: bold; display: inline-block; margin-bottom: 8px; margin-left: 6px; margin-right: 6px; font-size: 0.88rem; }",
-    "div[role='radiogroup'] label { background: #ffffff !important; border: 1px solid #cbd5e1 !important; padding: 6px 12px !important; border-radius: 10px !important; margin: 3px !important; }",
-    "div[role='radiogroup'] label:has(input:checked) { background: #eff6ff !important; border: 2px solid #1d4ed8 !important; }",
     ".back-to-top { position: fixed; top: auto !important; bottom: 18px !important; right: 16px !important; left: auto !important; background: rgba(217, 119, 6, 0.94); color: #ffffff !important; padding: 6px 11px; border-radius: 50px; font-weight: 800; font-size: 0.8rem; text-decoration: none; z-index: 1000; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22); }",
     "@media (max-width: 768px) { .main .block-container { padding-bottom: 6.5rem !important; padding-left: 0.85rem !important; padding-right: 0.85rem !important; } .back-to-top { bottom: 62px !important; right: 10px !important; padding: 5px 9px !important; font-size: 0.75rem !important; opacity: 0.94; } }",
     '</style><a href="#top-anchor" class="back-to-top">⬆️ Top</a>',
@@ -1079,40 +1077,44 @@ if "auto_cycle_minutes" not in st.session_state:
 if "last_auto_cycle_time" not in st.session_state:
     st.session_state.last_auto_cycle_time = time.time()
 
-# Menu déroulant en haut à gauche + calendrier, soutien et sélecteur de langue
-col_menu, col_cal, col_sup, col_lang = st.columns((1.7, 1.6, 1.0, 1.2))
-with col_menu:
-    selected_nav_menu = st.selectbox(
-        T["menu_lbl"],
-        options=list(T["nav"]),
-        index=st.session_state.nav_index,
-        key="top_left_nav_select",
-        label_visibility="collapsed",
-    )
-    menu_idx = list(T["nav"]).index(selected_nav_menu)
-    if menu_idx != st.session_state.nav_index:
-        st.session_state.nav_index = menu_idx
-        st.session_state.scroll_target = "content"
-        st.rerun()
+# Barre supérieure collante unique en haut : menu déroulant à gauche + calendrier, soutien et langue
+with st.container():
+    st.markdown('<div class="sticky-nav-marker"></div>', unsafe_allow_html=True)
+    col_menu, col_cal, col_sup, col_lang = st.columns((1.8, 1.5, 1.0, 1.2))
+    with col_menu:
+        selected_nav_menu = st.selectbox(
+            T["menu_lbl"],
+            options=list(T["nav"]),
+            index=st.session_state.nav_index,
+            key="top_left_nav_select",
+            label_visibility="collapsed",
+        )
+        menu_idx = list(T["nav"]).index(selected_nav_menu)
+        if menu_idx != st.session_state.nav_index:
+            st.session_state.nav_index = menu_idx
+            st.session_state.scroll_target = "content"
+            st.rerun()
 
-with col_cal:
-    st.markdown(f"📅 **Assegwas Amaziɣ: {amz_year}** | **{amz_month}**")
+    with col_cal:
+        st.markdown(f"📅 **Assegwas Amaziɣ: {amz_year}** | **{amz_month}**")
 
-with col_sup:
-    st.link_button(T["support_btn"], gumroad_link, use_container_width=True)
+    with col_sup:
+        st.link_button(T["support_btn"], gumroad_link, use_container_width=True)
 
-with col_lang:
-    chosen = st.selectbox(
-        "🌍 Language",
-        options=list(UI.keys()),
-        format_func=lambda k: UI[k]["name"],
-        index=list(UI.keys()).index(lang_code),
-        label_visibility="collapsed",
-    )
-    if chosen != st.session_state.selected_lang:
-        st.session_state.selected_lang = chosen
-        set_query_lang(chosen)
-        st.rerun()
+    with col_lang:
+        chosen = st.selectbox(
+            "🌍 Language",
+            options=list(UI.keys()),
+            format_func=lambda k: UI[k]["name"],
+            index=list(UI.keys()).index(lang_code),
+            label_visibility="collapsed",
+        )
+        if chosen != st.session_state.selected_lang:
+            st.session_state.selected_lang = chosen
+            set_query_lang(chosen)
+            st.rerun()
+
+section = T["nav"][st.session_state.nav_index]
 
 st.markdown(
     f'<div class="hero-box"><div class="hero-title">{T["hero"]}</div>'
@@ -1168,14 +1170,6 @@ with c4:
         st.session_state.scroll_target = "content"
         st.rerun()
 
-section = st.radio(
-    "🧭 Navigation",
-    T["nav"],
-    index=st.session_state.nav_index,
-    horizontal=True,
-    label_visibility="collapsed",
-)
-st.session_state.nav_index = T["nav"].index(section)
 render_mini_share(section, prefix_label="📌", subtitle_override=T["sub"], key_suffix=f"sec_{st.session_state.nav_index}")
 
 st.markdown('<div id="archive-content"></div>', unsafe_allow_html=True)
@@ -1204,7 +1198,7 @@ if section == T["nav"][0]:
     st.subheader(f"{T['nav'][0]} ({len(FULL_KB)})")
     col_m1, col_m2 = st.columns((1, 1))
     with col_m1:
-        map_style = st.radio(T["map_layer"], (T["map_sat"], T["map_str"]), horizontal=True)
+        map_style = st.selectbox(T["map_layer"], (T["map_sat"], T["map_str"]))
     with col_m2:
         cat_options = (T["cat_all"],) + tuple(T["cats"].values())
         selected_cat_label = st.selectbox(T["cat_filter"], cat_options)
@@ -1456,7 +1450,7 @@ elif section == T["nav"][7]:
             qd = st.session_state.quiz_data
             st.markdown(f'<div class="reading-card"><h4>❓ {sanitize_text(qd["question"], 500)}</h4></div>', unsafe_allow_html=True)
             render_mini_share(qd["question"], subtitle_override=qd["explanation"][:240], key_suffix="quiz_q")
-            choice = st.radio("?", qd["options"], key="quiz_radio", label_visibility="collapsed")
+            choice = st.selectbox("?", qd["options"], key="quiz_select", label_visibility="collapsed")
             btn_chk = T.get("quiz_verify_btn", "Verify Answer")
             if st.button(f"{btn_chk} ⵣ"):
                 if choice == qd["answer"]:
