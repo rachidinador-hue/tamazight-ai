@@ -8,6 +8,7 @@ import io
 import html
 import json
 import os
+import time
 from datetime import datetime
 from google import genai
 from autonomous_engine import (
@@ -22,6 +23,7 @@ from autonomous_engine import (
     commit_archive_entries,
     generate_publish_pack,
     append_publish_log,
+    normalize_entry,
 )
 
 st.set_page_config(
@@ -465,20 +467,20 @@ SPOTLIGHT_ARTICLES = {
 }
 
 BASE_KB = (
-    {"category": "fortress", "title": "Amejjaou Historical Fortress (Taɣremt n Amjaw)", "img_query": "Nador Morocco coast fortress", "tifinagh": "ⵜⴰⵖⵔⵎⵜ ⵏ ⴰⵎⵊⴰⵡ (ⴰⵢⵜ ⵙⵄⵉⴷ)", "fact": "Strategic coastal Rifian stronghold in Amejjaou (Ait Said) overlooking the Alboran Sea, defending maritime trade and Rifian sovereignty across the Nekor and Kert basins.", "tarifit": "Taɣremt n Amjaw di Ayt Sɛid tella d lḥiṣn aqbur i iḥeṭṭun aftas n Arrif.", "sources": "Al-Bakri (1068); Rifian Oral & Archaeological Heritage", "lat": 35.2235, "lon": -3.1755},
-    {"category": "cave", "title": "Ifri Oudadane Cave (Amejjaou)", "img_query": "Nador Morocco coast", "tifinagh": "ⵉⴼⵔⵉ ⵓⴷⴰⴷⴰⵏ ⴷⵉ ⴰⵎⵊⴰⵡ", "fact": "Oldest domesticated lentils in North Africa (7,600 BP) on the Amejjaou coast (Ait Said).", "tarifit": "Ifri Udadane di Amjaw yessken-d amezruy aqbur n tfellaḥt n Imaziɣen.", "sources": "Linstädter et al. (2012)", "lat": 35.2214, "lon": -3.1731},
-    {"category": "capital", "title": "Volubilis (Walili) — Royal Capital of the Mauri", "img_query": "Volubilis Morocco", "tifinagh": "ⵡⴰⵍⵉⵍⵉ — ⵜⴰⵎⴰⵥⵓⵏⵜ ⵏ ⵉⵎⵓⵔⵉⵢⵏ", "fact": "Founded by indigenous Mauri (Amazigh) in the 3rd century BCE; royal capital of Kings Juba II and Ptolemy with Libyco-Berber inscriptions.", "tarifit": "Walili tella d tamaẓunt n tgeldit tamurit n Imaziɣen.", "sources": "INSAP / Jodin (1987)", "lat": 34.0726, "lon": -5.5542},
-    {"category": "zenata", "title": "Meknes & Fez Corridor (Meknassa Zenata)", "img_query": "Meknes Morocco", "tifinagh": "ⵉⵎⴽⵏⴰⵙⵏ ⴷ ⵉⵣⵏⴰⵜⵏ", "fact": "Named after the Zenata Amazigh confederation of Meknassa, historically linked to the Rifian-Zenati continuum through Taza.", "tarifit": "Meknas teṭṭef isem-is seg teqbilt n Imeknasen n Iznaten.", "sources": "Ibn Khaldun", "lat": 33.8935, "lon": -5.5473},
-    {"category": "capital", "title": "Heartland of the Mauri (Central Rif & Mauretania Tingitana)", "img_query": "Rif mountains Morocco", "tifinagh": "ⵜⴰⵎⵓⵔⵜ ⵏ ⵉⵎⵓⵔⵉⵢⵏ (ⴰⵔⵔⵉⴼ)", "fact": "The central Rif is the ancestral cradle of the Mauri (Imuriyen), the indigenous Amazigh people of Mauretania Tingitana.", "tarifit": "Alemmas n Arrif d aẓuṛ n Imuriyen (Mauri).", "sources": "Strabo; Gabriel Camps", "lat": 35.0167, "lon": -3.8667},
-    {"category": "cave", "title": "Ifri n'Ammar Cave (Afsou)", "img_query": "Rif mountains Morocco", "tifinagh": "ⵉⴼⵔⵉ ⵏ ⵄⵎⵎⴰⵔ ⴷⵉ ⴰⴼⵙⵓ", "fact": "175,000 years of continuous human occupation & 82,000 BP shell beads in Afsou.", "tarifit": "Ifri n Ɛemmar di Afsu seg 175,000 n iseggusa.", "sources": "INSAP / DAI", "lat": 34.7836, "lon": -3.0219},
-    {"category": "zenata", "title": "Oued Kert Estuary & Mauri Tumuli", "img_query": "Rif valley Morocco", "tifinagh": "ⴰⵙⵉⴼ ⵏ ⴽⵔⵜ", "fact": "Indigenous Mauri megalithic tumuli along Oued Kert.", "tarifit": "Iɣzar n Kert d isemḍal n Imuriyen.", "sources": "Youssef Bokbot", "lat": 35.2189, "lon": -3.1536},
-    {"category": "cave", "title": "Tafoughalt / Taforalt Cave (Grotte des Pigeons)", "img_query": "Taforalt", "tifinagh": "ⵜⴰⴼⵓⵖⴰⵍⵜ", "fact": "15,000-year-old ancient DNA confirming direct indigenous continuity.", "tarifit": "Tafuɣalt di Ayt Iznassen tessken-d aẓuṛ ajini aqbur.", "sources": "Science (2018)", "lat": 34.8058, "lon": -2.4086},
-    {"category": "fortress", "title": "Rusaddir & Tazuda Fortress (Gourougou)", "img_query": "Melilla la Vieja", "tifinagh": "ⵔⵓⵚⴰⴷⵉⵔ ⴷ ⵜⴰⵣⵓⴷⴰ", "fact": "Independent Mauri urban centers and mountain fortress minting native coinage.", "tarifit": "Ruṣadir d Tazuda di Gurgur llan d tiɣermiwin n tgeldit tamurit.", "sources": "INSAP Reports", "lat": 35.2923, "lon": -2.9381},
-    {"category": "capital", "title": "Ajdir & Emirate of Nekor (Al Hoceima)", "img_query": "Al Hoceima bay", "tifinagh": "ⴰⵊⴷⵉⵔ ⴷ ⵜⴰⴳⵍⴷⵉⵜ ⵏ ⵏⴽⵓⵔ", "fact": "Emirate of Nekor (710 CE) and Ajdir, capital of the Confederal Republic of the Rif (1921).", "tarifit": "Ajdir d Nkur d tiɣermiwin n tmunent n Arrif.", "sources": "Al-Bakri (1068)", "lat": 35.1972, "lon": -3.8614},
-    {"category": "capital", "title": "Lixus (Larache) — Ancient Mauri Port", "img_query": "Lixus Morocco", "tifinagh": "ⵍⵉⴽⵙⵓⵙ (ⵉⵎⵓⵔⵉⵢⵏ)", "fact": "Major Mauri royal city and Atlantic port of King Juba II with monumental Amazigh temples.", "tarifit": "Liksus tella d tamdint tamurit taqburt.", "sources": "INSAP / Tarradell", "lat": 35.1997, "lon": -6.1106},
-    {"category": "zenata", "title": "Ghomara & Western Rif Mountains", "img_query": "Chefchaouen Rif", "tifinagh": "ⵉⵖⵎⴰⵔⵏ ⴷ ⴰⵔⵔⵉⴼ ⴰⵎⴰⵍⵓ", "fact": "Ancient Amazigh confederation spanning the western Rif mountains.", "tarifit": "Iɣmaren d tiqbilin tiqburin n Arrif amalu.", "sources": "Ibn Khaldun", "lat": 35.1688, "lon": -5.2636},
-    {"category": "capital", "title": "Tingis (Tangier) & Achakar Caves", "img_query": "Caves of Hercules Tangier", "tifinagh": "ⵟⵉⵏⵊⵉⵙ ⴷ ⴰⵛⵇⴰⵔ", "fact": "Capital of Mauretania Tingitana and western boundary of the Rifian-Mauri sphere.", "tarifit": "Ṭanja d ifran n Acqar d amur seg tgeldit tamurit.", "sources": "INSAP / Jodin (1958)", "lat": 35.7747, "lon": -5.9781},
-    {"category": "zenata", "title": "Beni Snous & Trara (Tlemcen/Oran)", "img_query": "Tlemcen mountains", "tifinagh": "ⴰⵢⵜ ⵙⵏⵓⵙ ⴷ ⵜⵔⴰⵔⴰ", "fact": "Eastern linguistic continuum of the Greater Rifian-Zenati sphere.", "tarifit": "Ayt Snus d Trara d amur seg Arrif ameqqran.", "sources": "Edmond Destaing (1907)", "lat": 34.6500, "lon": -1.5500}
+    {"category": "fortress", "title": "Amejjaou Historical Fortress (Taɣremt n Amjaw)", "img_query": "Nador Morocco coast fortress", "tifinagh": "ⵜⴰⵖⵔⵎⵜ ⵏ ⴰⵎⵊⴰⵡ (ⴰⵢⵜ ⵙⵄⵉⴷ)", "fact": "Strategic coastal Rifian stronghold in Amejjaou (Ait Said) overlooking the Alboran Sea, defending maritime trade and Rifian sovereignty across the Nekor and Kert basins.", "tarifit": "Taɣremt n Amjaw di Ayt Sɛid tella d lḥiṣn aqbur i iḥeṭṭun aftas n Arrif.", "sources": "Al-Bakri (1068); Rifian Oral & Archaeological Heritage", "lat": 35.0650, "lon": -3.4950, "date_added": "2026-01-01"},
+    {"category": "cave", "title": "Ifri Oudadane Cave (Amejjaou)", "img_query": "Nador Morocco coast", "tifinagh": "ⵉⴼⵔⵉ ⵓⴷⴰⴷⴰⵏ ⴷⵉ ⴰⵎⵊⴰⵡ", "fact": "Oldest domesticated lentils in North Africa (7,600 BP) on the Amejjaou coast (Ait Said).", "tarifit": "Ifri Udadane di Amjaw yessken-d amezruy aqbur n tfellaḥt n Imaziɣen.", "sources": "Linstädter et al. (2012)", "lat": 35.0650, "lon": -3.4950, "date_added": "2026-01-01"},
+    {"category": "capital", "title": "Volubilis (Walili) — Royal Capital of the Mauri", "img_query": "Volubilis Morocco", "tifinagh": "ⵡⴰⵍⵉⵍⵉ — ⵜⴰⵎⴰⵥⵓⵏⵜ ⵏ ⵉⵎⵓⵔⵉⵢⵏ", "fact": "Founded by indigenous Mauri (Amazigh) in the 3rd century BCE; royal capital of Kings Juba II and Ptolemy with Libyco-Berber inscriptions.", "tarifit": "Walili tella d tamaẓunt n tgeldit tamurit n Imaziɣen.", "sources": "INSAP / Jodin (1987)", "lat": 34.0726, "lon": -5.5542, "date_added": "2026-01-01"},
+    {"category": "zenata", "title": "Meknes & Fez Corridor (Meknassa Zenata)", "img_query": "Meknes Morocco", "tifinagh": "ⵉⵎⴽⵏⴰⵙⵏ ⴷ ⵉⵣⵏⴰⵜⵏ", "fact": "Named after the Zenata Amazigh confederation of Meknassa, historically linked to the Rifian-Zenati continuum through Taza.", "tarifit": "Meknas teṭṭef isem-is seg teqbilt n Imeknasen n Iznaten.", "sources": "Ibn Khaldun", "lat": 33.8935, "lon": -5.5473, "date_added": "2026-01-01"},
+    {"category": "capital", "title": "Heartland of the Mauri (Central Rif & Mauretania Tingitana)", "img_query": "Rif mountains Morocco", "tifinagh": "ⵜⴰⵎⵓⵔⵜ ⵏ ⵉⵎⵓⵔⵉⵢⵏ (ⴰⵔⵔⵉⴼ)", "fact": "The central Rif is the ancestral cradle of the Mauri (Imuriyen), the indigenous Amazigh people of Mauretania Tingitana.", "tarifit": "Alemmas n Arrif d aẓuṛ n Imuriyen (Mauri).", "sources": "Strabo; Gabriel Camps", "lat": 35.0167, "lon": -3.8667, "date_added": "2026-01-01"},
+    {"category": "cave", "title": "Ifri n'Ammar Cave (Afsou)", "img_query": "Rif mountains Morocco", "tifinagh": "ⵉⴼⵔⵉ ⵏ ⵄⵎⵎⴰⵔ ⴷⵉ ⴰⴼⵙⵓ", "fact": "175,000 years of continuous human occupation & 82,000 BP shell beads in Afsou.", "tarifit": "Ifri n Ɛemmar di Afsu seg 175,000 n iseggusa.", "sources": "INSAP / DAI", "lat": 34.8667, "lon": -3.6500, "date_added": "2026-01-01"},
+    {"category": "zenata", "title": "Oued Kert Estuary & Mauri Tumuli", "img_query": "Rif valley Morocco", "tifinagh": "ⴰⵙⵉⴼ ⵏ ⴽⵔⵜ", "fact": "Indigenous Mauri megalithic tumuli along Oued Kert.", "tarifit": "Iɣzar n Kert d isemḍal n Imuriyen.", "sources": "Youssef Bokbot", "lat": 35.1667, "lon": -3.5500, "date_added": "2026-01-01"},
+    {"category": "cave", "title": "Tafoughalt / Taforalt Cave (Grotte des Pigeons)", "img_query": "Taforalt", "tifinagh": "ⵜⴰⴼⵓⵖⴰⵍⵜ", "fact": "15,000-year-old ancient DNA confirming direct indigenous continuity.", "tarifit": "Tafuɣalt di Ayt Iznassen tessken-d aẓuṛ ajini aqbur.", "sources": "Science (2018)", "lat": 34.8167, "lon": -2.4167, "date_added": "2026-01-01"},
+    {"category": "fortress", "title": "Rusaddir & Tazuda Fortress (Gourougou)", "img_query": "Melilla la Vieja", "tifinagh": "ⵔⵓⵚⴰⴷⵉⵔ ⴷ ⵜⴰⵣⵓⴷⴰ", "fact": "Independent Mauri urban centers and mountain fortress minting native coinage.", "tarifit": "Ruṣadir d Tazuda di Gurgur llan d tiɣermiwin n tgeldit tamurit.", "sources": "INSAP Reports", "lat": 35.2923, "lon": -2.9381, "date_added": "2026-01-01"},
+    {"category": "capital", "title": "Ajdir & Emirate of Nekor (Al Hoceima)", "img_query": "Al Hoceima bay", "tifinagh": "ⴰⵊⴷⵉⵔ ⴷ ⵜⴰⴳⵍⴷⵉⵜ ⵏ ⵏⴽⵓⵔ", "fact": "Emirate of Nekor (710 CE) and Ajdir, capital of the Confederal Republic of the Rif (1921).", "tarifit": "Ajdir d Nkur d tiɣermiwin n tmunent n Arrif.", "sources": "Al-Bakri (1068)", "lat": 35.1972, "lon": -3.8614, "date_added": "2026-01-01"},
+    {"category": "capital", "title": "Lixus (Larache) — Ancient Mauri Port", "img_query": "Lixus Morocco", "tifinagh": "ⵍⵉⴽⵙⵓⵙ (ⵉⵎⵓⵔⵉⵢⵏ)", "fact": "Major Mauri royal city and Atlantic port of King Juba II with monumental Amazigh temples.", "tarifit": "Liksus tella d tamdint tamurit taqburt.", "sources": "INSAP / Tarradell", "lat": 35.1997, "lon": -6.1106, "date_added": "2026-01-01"},
+    {"category": "zenata", "title": "Ghomara & Western Rif Mountains", "img_query": "Chefchaouen Rif", "tifinagh": "ⵉⵖⵎⴰⵔⵏ ⴷ ⴰⵔⵔⵉⴼ ⴰⵎⴰⵍⵓ", "fact": "Ancient Amazigh confederation spanning the western Rif mountains.", "tarifit": "Iɣmaren d tiqbilin tiqburin n Arrif amalu.", "sources": "Ibn Khaldun", "lat": 35.1688, "lon": -5.2636, "date_added": "2026-01-01"},
+    {"category": "capital", "title": "Tingis (Tangier) & Achakar Caves", "img_query": "Caves of Hercules Tangier", "tifinagh": "ⵟⵉⵏⵊⵉⵙ ⴷ ⴰⵛⵇⴰⵔ", "fact": "Capital of Mauretania Tingitana and western boundary of the Rifian-Mauri sphere.", "tarifit": "Ṭanja d ifran n Acqar d amur seg tgeldit tamurit.", "sources": "INSAP / Jodin (1958)", "lat": 35.7747, "lon": -5.9781, "date_added": "2026-01-01"},
+    {"category": "zenata", "title": "Beni Snous & Trara (Tlemcen/Oran)", "img_query": "Tlemcen mountains", "tifinagh": "ⴰⵢⵜ ⵙⵏⵓⵙ ⴷ ⵜⵔⴰⵔⴰ", "fact": "Eastern linguistic continuum of the Greater Rifian-Zenati sphere.", "tarifit": "Ayt Snus d Trara d amur seg Arrif ameqqran.", "sources": "Edmond Destaing (1907)", "lat": 34.6500, "lon": -1.5500, "date_added": "2026-01-01"}
 )
 
 def sanitize_text(val, max_len=2000):
@@ -499,9 +501,13 @@ def ask_gemini(prompt_text, _api_key):
         return None
     safe_prompt = prompt_text[:18000]
     client = genai.Client(api_key=_api_key)
-    for mdl in ("gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-flash-lite"):
+    for mdl in ("gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3.5-flash-lite"):
         try:
-            res = client.models.generate_content(model=mdl, contents=safe_prompt)
+            res = client.models.generate_content(
+                model=mdl,
+                contents=safe_prompt,
+                config={"temperature": 0.3},
+            )
             if res and res.text:
                 return res.text
         except Exception:
@@ -543,22 +549,23 @@ def fetch_wikimedia_image(search_term):
     return None
 
 def load_full_kb():
-    combined = list(BASE_KB)
+    combined = [normalize_entry(x) for x in BASE_KB]
     dynamic_items = load_json_list(ARCHIVE_FILE, get_secret)
     if isinstance(dynamic_items, list):
         for d in dynamic_items:
-            if isinstance(d, dict) and isinstance(d.get("lat"), (int, float)) and isinstance(d.get("lon"), (int, float)):
+            if isinstance(d, dict):
+                norm_d = normalize_entry(d)
                 combined.append({
-                    "category": d.get("category", "zenata") if d.get("category") in ("fortress", "cave", "capital", "zenata") else "zenata",
-                    "title": sanitize_text(d.get("title", ""), 200),
-                    "img_query": sanitize_text(d.get("img_query", ""), 100),
-                    "tifinagh": sanitize_text(d.get("tifinagh", ""), 200),
-                    "fact": sanitize_text(d.get("fact", ""), 600),
-                    "tarifit": sanitize_text(d.get("tarifit", ""), 400),
-                    "sources": sanitize_text(d.get("sources", ""), 200),
-                    "date_added": sanitize_text(d.get("date_added", ""), 30),
-                    "lat": float(d["lat"]),
-                    "lon": float(d["lon"])
+                    "category": norm_d["category"],
+                    "title": sanitize_text(norm_d["title"], 200),
+                    "img_query": sanitize_text(norm_d["img_query"], 100),
+                    "tifinagh": sanitize_text(norm_d["tifinagh"], 200),
+                    "fact": sanitize_text(norm_d["fact"], 600),
+                    "tarifit": sanitize_text(norm_d["tarifit"], 400),
+                    "sources": sanitize_text(norm_d["sources"], 200),
+                    "date_added": sanitize_text(norm_d["date_added"], 30),
+                    "lat": float(norm_d["lat"]),
+                    "lon": float(norm_d["lon"])
                 })
     return combined
 
@@ -634,6 +641,22 @@ def latin_to_tifinagh(text):
         text = text.replace(l, t)
     return text
 
+def run_knowledge_cycle(topic_str, count_val, auto_commit_flag, lang_display_name, portal_url, current_kb, gemini_key):
+    new_items = generate_new_knowledge(topic_str, count_val, ask_gemini, gemini_key, current_kb)
+    if not new_items:
+        return 0, "none", []
+    if auto_commit_flag:
+        saved_n, sync_mode = commit_archive_entries(new_items, get_secret)
+        for item in new_items:
+            pack = generate_publish_pack(item, lang_display_name, portal_url, ask_gemini, gemini_key)
+            append_publish_log(item["title"], f"auto_{sync_mode}", pack, get_secret)
+            st.session_state["last_publish_pack"] = pack
+        return saved_n, sync_mode, new_items
+    pending = load_json_list(PENDING_FILE, get_secret)
+    pending.extend(new_items)
+    _, p_mode = save_json_list(PENDING_FILE, pending, "Queue pending autonomous entries", get_secret)
+    return len(new_items), p_mode, new_items
+
 FULL_KB = load_full_kb()
 amz_year, amz_month = get_amazigh_calendar()
 persist_ok, persist_label = check_persistence_status(get_secret)
@@ -695,6 +718,33 @@ if "map_focus" not in st.session_state:
     st.session_state.map_focus = ""
 if "scroll_target" not in st.session_state:
     st.session_state.scroll_target = "top"
+if "auto_cycle_active" not in st.session_state:
+    st.session_state.auto_cycle_active = False
+if "auto_cycle_minutes" not in st.session_state:
+    st.session_state.auto_cycle_minutes = 30
+if "last_auto_cycle_time" not in st.session_state:
+    st.session_state.last_auto_cycle_time = time.time()
+
+api_key = get_secret("GEMINI_API_KEY")
+
+if st.session_state.auto_cycle_active and api_key:
+    interval_sec = max(5, int(st.session_state.auto_cycle_minutes)) * 60
+    now_ts = time.time()
+    if (now_ts - float(st.session_state.last_auto_cycle_time)) >= interval_sec:
+        st.session_state.last_auto_cycle_time = now_ts
+        try:
+            run_knowledge_cycle(
+                "Greater Rif, Amejjaou, Oued Kert, Mauri Kingdoms & Zenata Heritage",
+                1,
+                True,
+                T["name"],
+                site_url,
+                FULL_KB,
+                api_key,
+            )
+            FULL_KB = load_full_kb()
+        except Exception:
+            pass
 
 c1, c2, c3, c4 = st.columns(4)
 with c1:
@@ -721,8 +771,6 @@ with c4:
         st.session_state.map_focus = ""
         st.session_state.scroll_target = "content"
         st.rerun()
-
-api_key = get_secret("GEMINI_API_KEY")
 
 section = st.radio(
     "🧭 Navigation",
@@ -1075,23 +1123,34 @@ elif section == T["nav"][10]:
             lbl_run = translate_ui_block("Generate & Update Knowledge", T["name"], api_key) if lang_code != "en" else "Generate & Update Knowledge"
             run_gen = st.button(f"🚀 {lbl_run}", use_container_width=True)
 
+        col_c1, col_c2 = st.columns((2, 1))
+        with col_c1:
+            ac_toggle = st.checkbox(
+                "🔄 وضع التحديث الذاتي المستمر التلقائي (Continuous Auto-Cycle)",
+                value=bool(st.session_state.auto_cycle_active),
+            )
+        with col_c2:
+            ac_mins = st.number_input(
+                "الفاصل الزمني (بالدقائق)",
+                min_value=5,
+                max_value=1440,
+                value=int(st.session_state.auto_cycle_minutes),
+                step=5,
+            )
+        st.session_state.auto_cycle_active = ac_toggle
+        st.session_state.auto_cycle_minutes = int(ac_mins)
+
         if run_gen:
             with st.spinner("..."):
-                new_items = generate_new_knowledge(auto_topic, gen_count, ask_gemini, api_key, FULL_KB)
-            if not new_items:
+                saved_n, sync_mode, generated_raw = run_knowledge_cycle(
+                    auto_topic, gen_count, auto_commit, T["name"], site_url, FULL_KB, api_key
+                )
+            if not generated_raw:
                 st.info("0")
             elif auto_commit:
-                saved_n, sync_mode = commit_archive_entries(new_items, get_secret)
-                for item in new_items:
-                    pack = generate_publish_pack(item, T["name"], site_url, ask_gemini, api_key)
-                    append_publish_log(item["title"], f"auto_{sync_mode}", pack, get_secret)
-                    st.session_state["last_publish_pack"] = pack
                 st.success(f"✅ +{saved_n} ({sync_mode})")
             else:
-                pending = load_json_list(PENDING_FILE, get_secret)
-                pending.extend(new_items)
-                _, p_mode = save_json_list(PENDING_FILE, pending, "Queue pending autonomous entries", get_secret)
-                st.success(f"⏳ +{len(new_items)} ({p_mode})")
+                st.success(f"⏳ +{saved_n} ({sync_mode})")
 
         if "last_publish_pack" in st.session_state:
             st.markdown(f'<div class="reading-card">{sanitize_text(st.session_state["last_publish_pack"], 2000)}</div>', unsafe_allow_html=True)
