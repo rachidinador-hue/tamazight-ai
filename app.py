@@ -997,6 +997,8 @@ elif section == T["nav"][9]:
 st.divider()
 col_ft1, col_ft2 = st.columns((1.1, 2.9))
 with col_ft1:
+col_ft1, col_ft2 = st.columns((1.1, 2.9))
+with col_ft1:
     st.link_button(T["support_btn"], gumroad_link, use_container_width=True)
 with col_ft2:
     with st.form("newsletter_form", clear_on_submit=True):
@@ -1004,3 +1006,25 @@ with col_ft2:
         with c_n1:
             sub_email = st.text_input("Newsletter", placeholder=T["nl_ph"], label_visibility="collapsed")
         with c_n2:
+            sub_btn = st.form_submit_button(T["nl_btn"], use_container_width=True)
+        if sub_btn and sub_email:
+            ok, status = save_newsletter_subscriber(sub_email, lang_code)
+            if status == "invalid":
+                st.error("Invalid email / بريد غير صحيح")
+            elif status == "exists":
+                st.info("✅ Already subscribed / مشترك بالفعل")
+            else:
+                st.success("🎉 Tanemmirt! / تم الاشتراك بنجاح")
+
+if st.session_state.get("scroll_target") == "content":
+    components.html(
+        "<script>setTimeout(function(){var el=window.parent.document.getElementById('archive-content');if(el){el.scrollIntoView({behavior:'smooth'});}}, 250);</script>",
+        height=0
+    )
+    st.session_state.scroll_target = "top"
+else:
+    components.html(
+        "<script>setTimeout(function(){window.parent.scrollTo(0, 0);}, 120);</script>",
+        height=0
+    )
+    
