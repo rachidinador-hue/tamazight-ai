@@ -10,10 +10,19 @@ import json
 import os
 from datetime import datetime
 from google import genai
-_orig_fetch = None
-def _safe_wiki(term):
-    ok = ("volubilis", "taforalt", "melilla", "hoceima", "lixus", "hercules")
-    return _orig_fetch(term) if any(k in term.lower() for k in ok) else None
+from autonomous_engine import (
+    ARCHIVE_FILE,
+    PENDING_FILE,
+    SUBSCRIBERS_FILE,
+    PUBLISH_LOG_FILE,
+    check_persistence_status,
+    load_json_list,
+    save_json_list,
+    generate_new_knowledge,
+    commit_archive_entries,
+    generate_publish_pack,
+    append_publish_log,
+)
 
 st.set_page_config(
     page_title="Greater Rif & Amazigh Global Portal | ⵜⴰⵏⴰⵢⴰ ⵜⴰⵎⵓⵟⵟⵓⵏⵜ",
@@ -54,7 +63,8 @@ UI = {
             "🎓 الاقتباسات الأكاديمية (APA)",
             "🎯 اختبار الذاكرة التفاعلي",
             "🌌 الخط الزمني الحضاري",
-            "🌐 المرصد اليومي والمترجم"
+            "🌐 المرصد اليومي والمترجم",
+            "⚙️ الإدارة والنشر الذاتي (AI)"
         ),
         "chat_ph": "اطرح أي سؤال تاريخي أو أثري حول الريف، قلعة أمجاو، المور، وليلي، ومكناس...",
         "search_ph": "🔍 ابحث في الأرشيف (مثل: قلعة أمجاو، وليلي، المور، مكناس، تافوغالت، نكور)...",
@@ -93,7 +103,8 @@ UI["zgh"] = {
         "🎓 Iɣbula Ussnanen (APA)",
         "🎯 Asekyed n Tussna",
         "🌌 Amezruy Aqbur",
-        "🌐 Asuɣel d Tifinagh"
+        "🌐 Asuɣel d Tifinagh",
+        "⚙️ Asefrek d Ufsar Awurman (AI)"
     ),
     "chat_ph": "Seqsa ɣef umezruy n Arrif, Taɣremt n Amjaw, Imuriyen, Walili...",
     "search_ph": "🔍 Rzu di uɣrab (Amjaw, Walili, Tafuɣalt, Nkur, Meknas)...",
@@ -131,7 +142,8 @@ UI["fr"] = {
         "🎓 Citations Académiques (APA)",
         "🎯 Quiz Interactif du Patrimoine",
         "🌌 Chronologie Civilisationnelle",
-        "🌐 Observatoire & Traducteur"
+        "🌐 Observatoire & Traducteur",
+        "⚙️ Gestion & Publication Autonome (IA)"
     ),
     "chat_ph": "Posez une question sur le Rif, la forteresse d'Amejjaou, les Maures, Volubilis...",
     "search_ph": "🔍 Rechercher un site (ex: Amejjaou, Volubilis, Maures, Nekor)...",
@@ -147,6 +159,7 @@ UI["fr"] = {
     "map_sat": "Satellite Haute Précision",
     "map_str": "Carte Topographique"
 }
+
 UI["en"] = {
     "name": "English (UN Official)", "tts": "en", "dir": "ltr",
     "hero": "ⵣ Global Portal of Amazigh, Mauri & Greater Rif History",
@@ -168,7 +181,8 @@ UI["en"] = {
         "🎓 Academic Citations (APA)",
         "🎯 Interactive Heritage Quiz",
         "🌌 Civilizational Timeline",
-        "🌐 Daily Observatory & Translator"
+        "🌐 Daily Observatory & Translator",
+        "⚙️ Autonomous Management & Publishing (AI)"
     ),
     "chat_ph": "Ask about the Greater Rif, Amejjaou Fortress, Mauri Kingdoms, Volubilis...",
     "search_ph": "🔍 Search archive (e.g., Amejjaou Fortress, Volubilis, Mauri, Nekor)...",
@@ -206,7 +220,8 @@ UI["es"] = {
         "🎓 Citas Académicas (APA)",
         "🎯 Cuestionario Interactivo",
         "🌌 Línea de Tiempo Civilizatoria",
-        "🌐 Observatorio y Traductor"
+        "🌐 Observatorio y Traductor",
+        "⚙️ Gestión y Publicación Autónoma (IA)"
     ),
     "chat_ph": "Pregunte sobre el Gran Rif, Fortaleza de Amejjaou, los Mauros, Volubilis...",
     "search_ph": "🔍 Buscar sitio (ej: Amejjaou, Volubilis, Mauros, Nekor)...",
@@ -222,6 +237,7 @@ UI["es"] = {
     "map_sat": "Satélite de Alta Precisión",
     "map_str": "Mapa Topográfico"
 }
+
 UI["nl"] = {
     "name": "Nederlands", "tts": "nl", "dir": "ltr",
     "hero": "ⵣ Wereldportaal voor Amazigh, Mauri & Geschiedenis van de Grote Rif",
@@ -243,7 +259,8 @@ UI["nl"] = {
         "🎓 Academische Citaties (APA)",
         "🎯 Interactieve Erfgoedquiz",
         "🌌 Tijdlijn van de Beschaving",
-        "🌐 Dagelijks Observatorium & Vertaler"
+        "🌐 Dagelijks Observatorium & Vertaler",
+        "⚙️ Autonoom Beheer & Publicatie (AI)"
     ),
     "chat_ph": "Stel een vraag over de Grote Rif, Fort van Amejjaou, de Mauri, Volubilis...",
     "search_ph": "🔍 Zoek in het archief (bijv. Amejjaou, Volubilis, Mauri, Nekor)...",
@@ -281,7 +298,8 @@ UI["de"] = {
         "🎓 Akademische Zitate (APA)",
         "🎯 Interaktives Kulturerbe-Quiz",
         "🌌 Zivilisations-Zeitleiste",
-        "🌐 Observatorium & Übersetzer"
+        "🌐 Observatorium & Übersetzer",
+        "⚙️ Autonome Verwaltung & Veröffentlichung (KI)"
     ),
     "chat_ph": "Stellen Sie eine Frage über das Große Rif, Festung Amejjaou, die Mauri, Volubilis...",
     "search_ph": "🔍 Archiv durchsuchen (z.B. Amejjaou, Volubilis, Mauri, Nekor)...",
@@ -297,6 +315,7 @@ UI["de"] = {
     "map_sat": "Satellitenansicht",
     "map_str": "Geländekarte"
 }
+
 def detect_browser_lang():
     try:
         headers = st.context.headers
@@ -408,6 +427,7 @@ ACADEMIC_CITATIONS = (
         "bibtex": "@book{nami2010ifri,\n  title={La Grotte d'Ifri n'Ammar: Le Paleolithique Moyen},\n  author={Nami, Mustapha and Moser, Johannes},\n  year={2010},\n  publisher={Reichert Verlag / INSAP}\n}"
     }
 )
+
 SPOTLIGHT_ARTICLES = {
     "Afsou": {
         "tifinagh": "ⵉⴼⵔⵉ ⵏ ⵄⵎⵎⴰⵔ ⴷⵉ ⴰⴼⵙⵓ — 175,000 ⵏ ⵉⵙⴳⴳⵯⴰⵙⵏ",
@@ -449,7 +469,7 @@ BASE_KB = (
     {"category": "cave", "title": "Ifri Oudadane Cave (Amejjaou)", "img_query": "Nador Morocco coast", "tifinagh": "ⵉⴼⵔⵉ ⵓⴷⴰⴷⴰⵏ ⴷⵉ ⴰⵎⵊⴰⵡ", "fact": "Oldest domesticated lentils in North Africa (7,600 BP) on the Amejjaou coast (Ait Said).", "tarifit": "Ifri Udadane di Amjaw yessken-d amezruy aqbur n tfellaḥt n Imaziɣen.", "sources": "Linstädter et al. (2012)", "lat": 35.2214, "lon": -3.1731},
     {"category": "capital", "title": "Volubilis (Walili) — Royal Capital of the Mauri", "img_query": "Volubilis Morocco", "tifinagh": "ⵡⴰⵍⵉⵍⵉ — ⵜⴰⵎⴰⵥⵓⵏⵜ ⵏ ⵉⵎⵓⵔⵉⵢⵏ", "fact": "Founded by indigenous Mauri (Amazigh) in the 3rd century BCE; royal capital of Kings Juba II and Ptolemy with Libyco-Berber inscriptions.", "tarifit": "Walili tella d tamaẓunt n tgeldit tamurit n Imaziɣen.", "sources": "INSAP / Jodin (1987)", "lat": 34.0726, "lon": -5.5542},
     {"category": "zenata", "title": "Meknes & Fez Corridor (Meknassa Zenata)", "img_query": "Meknes Morocco", "tifinagh": "ⵉⵎⴽⵏⴰⵙⵏ ⴷ ⵉⵣⵏⴰⵜⵏ", "fact": "Named after the Zenata Amazigh confederation of Meknassa, historically linked to the Rifian-Zenati continuum through Taza.", "tarifit": "Meknas teṭṭef isem-is seg teqbilt n Imeknasen n Iznaten.", "sources": "Ibn Khaldun", "lat": 33.8935, "lon": -5.5473},
-    {"category": "capital", "title": "Heartland of the Mauri (Central Rif & Mauretania Tingitana)", "img_query": "Rif mountains Morocco", "tifinagh": "ⵜⴰⵎⵓⵔⵜ ⵏ ⵉⵎⵓⵔⵉⵢⵏ (ⴰⵔⵔⵉⴼ)", "fact": "The central Rif is the ancestral cradle of the Mauri (Imuriyen), the indigenous Amazigh people of Mauretania Tingitana.", "tarifit": "Alemmas n Arrif d aẓuṛ n Imuriyen (Mauri).", "sources": "Strabo; Gabriel Camps", "lat": 34.9500, "lon": -4.0000},
+    {"category": "capital", "title": "Heartland of the Mauri (Central Rif & Mauretania Tingitana)", "img_query": "Rif mountains Morocco", "tifinagh": "ⵜⴰⵎⵓⵔⵜ ⵏ ⵉⵎⵓⵔⵉⵢⵏ (ⴰⵔⵔⵉⴼ)", "fact": "The central Rif is the ancestral cradle of the Mauri (Imuriyen), the indigenous Amazigh people of Mauretania Tingitana.", "tarifit": "Alemmas n Arrif d aẓuṛ n Imuriyen (Mauri).", "sources": "Strabo; Gabriel Camps", "lat": 35.0167, "lon": -3.8667},
     {"category": "cave", "title": "Ifri n'Ammar Cave (Afsou)", "img_query": "Rif mountains Morocco", "tifinagh": "ⵉⴼⵔⵉ ⵏ ⵄⵎⵎⴰⵔ ⴷⵉ ⴰⴼⵙⵓ", "fact": "175,000 years of continuous human occupation & 82,000 BP shell beads in Afsou.", "tarifit": "Ifri n Ɛemmar di Afsu seg 175,000 n iseggusa.", "sources": "INSAP / DAI", "lat": 34.7836, "lon": -3.0219},
     {"category": "zenata", "title": "Oued Kert Estuary & Mauri Tumuli", "img_query": "Rif valley Morocco", "tifinagh": "ⴰⵙⵉⴼ ⵏ ⴽⵔⵜ", "fact": "Indigenous Mauri megalithic tumuli along Oued Kert.", "tarifit": "Iɣzar n Kert d isemḍal n Imuriyen.", "sources": "Youssef Bokbot", "lat": 35.2189, "lon": -3.1536},
     {"category": "cave", "title": "Tafoughalt / Taforalt Cave (Grotte des Pigeons)", "img_query": "Taforalt", "tifinagh": "ⵜⴰⴼⵓⵖⴰⵍⵜ", "fact": "15,000-year-old ancient DNA confirming direct indigenous continuity.", "tarifit": "Tafuɣalt di Ayt Iznassen tessken-d aẓuṛ ajini aqbur.", "sources": "Science (2018)", "lat": 34.8058, "lon": -2.4086},
@@ -457,7 +477,7 @@ BASE_KB = (
     {"category": "capital", "title": "Ajdir & Emirate of Nekor (Al Hoceima)", "img_query": "Al Hoceima bay", "tifinagh": "ⴰⵊⴷⵉⵔ ⴷ ⵜⴰⴳⵍⴷⵉⵜ ⵏ ⵏⴽⵓⵔ", "fact": "Emirate of Nekor (710 CE) and Ajdir, capital of the Confederal Republic of the Rif (1921).", "tarifit": "Ajdir d Nkur d tiɣermiwin n tmunent n Arrif.", "sources": "Al-Bakri (1068)", "lat": 35.1972, "lon": -3.8614},
     {"category": "capital", "title": "Lixus (Larache) — Ancient Mauri Port", "img_query": "Lixus Morocco", "tifinagh": "ⵍⵉⴽⵙⵓⵙ (ⵉⵎⵓⵔⵉⵢⵏ)", "fact": "Major Mauri royal city and Atlantic port of King Juba II with monumental Amazigh temples.", "tarifit": "Liksus tella d tamdint tamurit taqburt.", "sources": "INSAP / Tarradell", "lat": 35.1997, "lon": -6.1106},
     {"category": "zenata", "title": "Ghomara & Western Rif Mountains", "img_query": "Chefchaouen Rif", "tifinagh": "ⵉⵖⵎⴰⵔⵏ ⴷ ⴰⵔⵔⵉⴼ ⴰⵎⴰⵍⵓ", "fact": "Ancient Amazigh confederation spanning the western Rif mountains.", "tarifit": "Iɣmaren d tiqbilin tiqburin n Arrif amalu.", "sources": "Ibn Khaldun", "lat": 35.1688, "lon": -5.2636},
-    {"category": "capital", "title": "Tingis (Tangier) & Achakar Caves", "img_query": "Caves of Hercules Tangier", "tifinagh": "ⵟⵉⵏⵊⵉⵙ ⴷ ⴰⵛⵇⴰⵔ", "fact": "Capital of Mauretania Tingitana and western boundary of the Rifian-Mauri sphere.", "tarifit": "Ṭanja d ifran n Acqar d amur seg tgeldit tamurit.", "sources": "INSAP / Jodin (1958)", "lat": 35.7595, "lon": -5.9333},
+    {"category": "capital", "title": "Tingis (Tangier) & Achakar Caves", "img_query": "Caves of Hercules Tangier", "tifinagh": "ⵟⵉⵏⵊⵉⵙ ⴷ ⴰⵛⵇⴰⵔ", "fact": "Capital of Mauretania Tingitana and western boundary of the Rifian-Mauri sphere.", "tarifit": "Ṭanja d ifran n Acqar d amur seg tgeldit tamurit.", "sources": "INSAP / Jodin (1958)", "lat": 35.7747, "lon": -5.9781},
     {"category": "zenata", "title": "Beni Snous & Trara (Tlemcen/Oran)", "img_query": "Tlemcen mountains", "tifinagh": "ⴰⵢⵜ ⵙⵏⵓⵙ ⴷ ⵜⵔⴰⵔⴰ", "fact": "Eastern linguistic continuum of the Greater Rifian-Zenati sphere.", "tarifit": "Ayt Snus d Trara d amur seg Arrif ameqqran.", "sources": "Edmond Destaing (1907)", "lat": 34.6500, "lon": -1.5500}
 )
 
@@ -491,23 +511,13 @@ def ask_gemini(prompt_text, _api_key):
 def save_newsletter_subscriber(email_addr, pref_lang):
     email_clean = email_addr.strip().lower()[:150]
     if "@" not in email_clean or "." not in email_clean.split("@")[-1]:
-        return False, "invalid"
-    subs = list()
-    if os.path.exists("subscribers.json"):
-        try:
-            with open("subscribers.json", "r", encoding="utf-8") as f:
-                subs = json.load(f)
-        except Exception:
-            subs = list()
+        return False, "invalid", "local_only"
+    subs = load_json_list(SUBSCRIBERS_FILE, get_secret)
     if any(s.get("email") == email_clean for s in subs):
-        return True, "exists"
+        return True, "exists", "synced"
     subs.append({"email": email_clean, "lang": pref_lang, "joined": datetime.now().strftime("%Y-%m-%d")})
-    try:
-        with open("subscribers.json", "w", encoding="utf-8") as f:
-            json.dump(subs, f, ensure_ascii=False, indent=2)
-    except Exception:
-        pass
-    return True, "ok"
+    _, mode = save_json_list(SUBSCRIBERS_FILE, subs, f"Add subscriber: {email_clean}", get_secret)
+    return True, "ok", mode
 
 @st.cache_data(ttl=604800, show_spinner=False)
 def fetch_wikimedia_image(search_term):
@@ -534,28 +544,24 @@ def fetch_wikimedia_image(search_term):
 
 def load_full_kb():
     combined = list(BASE_KB)
-    if os.path.exists("archive_data.json"):
-        try:
-            with open("archive_data.json", "r", encoding="utf-8") as f:
-                dynamic_items = json.load(f)
-                if isinstance(dynamic_items, list):
-                    for d in dynamic_items:
-                        if isinstance(d, dict) and isinstance(d.get("lat"), (int, float)) and isinstance(d.get("lon"), (int, float)):
-                            combined.append({
-                                "category": d.get("category", "zenata") if d.get("category") in ("fortress", "cave", "capital", "zenata") else "zenata",
-                                "title": sanitize_text(d.get("title", ""), 200),
-                                "img_query": sanitize_text(d.get("img_query", ""), 100),
-                                "tifinagh": sanitize_text(d.get("tifinagh", ""), 200),
-                                "fact": sanitize_text(d.get("fact", ""), 600),
-                                "tarifit": sanitize_text(d.get("tarifit", ""), 400),
-                                "sources": sanitize_text(d.get("sources", ""), 200),
-                                "date_added": sanitize_text(d.get("date_added", ""), 30),
-                                "lat": float(d["lat"]),
-                                "lon": float(d["lon"])
-                            })
-        except Exception:
-            pass
+    dynamic_items = load_json_list(ARCHIVE_FILE, get_secret)
+    if isinstance(dynamic_items, list):
+        for d in dynamic_items:
+            if isinstance(d, dict) and isinstance(d.get("lat"), (int, float)) and isinstance(d.get("lon"), (int, float)):
+                combined.append({
+                    "category": d.get("category", "zenata") if d.get("category") in ("fortress", "cave", "capital", "zenata") else "zenata",
+                    "title": sanitize_text(d.get("title", ""), 200),
+                    "img_query": sanitize_text(d.get("img_query", ""), 100),
+                    "tifinagh": sanitize_text(d.get("tifinagh", ""), 200),
+                    "fact": sanitize_text(d.get("fact", ""), 600),
+                    "tarifit": sanitize_text(d.get("tarifit", ""), 400),
+                    "sources": sanitize_text(d.get("sources", ""), 200),
+                    "date_added": sanitize_text(d.get("date_added", ""), 30),
+                    "lat": float(d["lat"]),
+                    "lon": float(d["lon"])
+                })
     return combined
+
 def text_to_audio(text_content, tts_lang):
     try:
         clean = "".join(ch for ch in text_content if ord(ch) < 0x2D30 or ord(ch) > 0x2D7F)
@@ -572,13 +578,37 @@ def text_to_audio(text_content, tts_lang):
 
 @st.cache_data(ttl=86400, show_spinner=False)
 def translate_ui_block(text_block, target_lang_name, _api_key):
-    if not _api_key or target_lang_name.startswith("English"):
+    if not _api_key or not text_block:
         return text_block
     res_txt = ask_gemini(
-        f"Translate the following academic text accurately into {target_lang_name}. Keep Tifinagh script intact and preserve scientific tone:\n\n{text_block}",
+        f"Translate the following text accurately into {target_lang_name}. Keep Tifinagh script intact and preserve academic accuracy:\n\n{text_block}",
         _api_key
     )
     return res_txt if res_txt else text_block
+
+@st.cache_data(ttl=86400, show_spinner=False)
+def localize_site_entry(title_str, fact_str, sources_str, target_lang_code, target_lang_name, _api_key):
+    if target_lang_code == "en" or not _api_key:
+        return title_str, fact_str, sources_str
+    prompt = (
+        f"Translate this archive entry into {target_lang_name}. Return ONLY valid JSON with keys 'title', 'fact', 'sources':\n"
+        f'{json.dumps({"title": title_str, "fact": fact_str, "sources": sources_str}, ensure_ascii=False)}'
+    )
+    raw = ask_gemini(prompt, _api_key)
+    if not raw:
+        return title_str, fact_str, sources_str
+    txt = raw.strip()
+    if txt.startswith("```"):
+        txt = txt.split("\n", 1)[-1].rsplit("```", 1)[0].strip()
+    try:
+        data = json.loads(txt)
+        return (
+            str(data.get("title") or title_str),
+            str(data.get("fact") or fact_str),
+            str(data.get("sources") or sources_str),
+        )
+    except Exception:
+        return title_str, fact_str, sources_str
 
 @st.cache_data(ttl=86400, show_spinner=False)
 def generate_daily_briefing(date_str, target_lang_name, _api_key):
@@ -606,6 +636,7 @@ def latin_to_tifinagh(text):
 
 FULL_KB = load_full_kb()
 amz_year, amz_month = get_amazigh_calendar()
+persist_ok, persist_label = check_persistence_status(get_secret)
 
 gm_user = "rachidiverse2"
 gm_domain = "gumroad" + ".com"
@@ -634,6 +665,7 @@ def render_mini_share(item_title):
         f'</div>',
         unsafe_allow_html=True
     )
+
 col_top1, col_top2, col_top3 = st.columns((2.5, 1, 1.3))
 with col_top1:
     st.markdown(f"📅 **Assegwas Amaziɣ: {amz_year}** | **{amz_month}**")
@@ -703,6 +735,7 @@ st.session_state.nav_index = T["nav"].index(section)
 
 st.markdown('<div id="archive-content"></div>', unsafe_allow_html=True)
 st.divider()
+
 if section == T["nav"][0]:
     focus_key = st.session_state.map_focus
     if focus_key in SPOTLIGHT_ARTICLES:
@@ -743,7 +776,7 @@ if section == T["nav"][0]:
 
     center_lat, center_lon, zoom_lvl = (34.95, -3.80, 7)
     if len(filtered_kb) == 1:
-        center_lat, center_lon, zoom_lvl = (filtered_kb[0]["lat"], filtered_kb[0]["lon"], 11)
+        center_lat, center_lon, zoom_lvl = (filtered_kb[0]["lat"], filtered_kb[0]["lon"], 12)
 
     m = folium.Map(location=(center_lat, center_lon), zoom_start=zoom_lvl, tiles="OpenStreetMap")
     if map_style == T["map_sat"]:
@@ -770,16 +803,19 @@ if section == T["nav"][0]:
         s_tit = sanitize_text(site.get("title", ""), 200)
         s_fct = sanitize_text(site.get("fact", ""), 500)
         s_trf = sanitize_text(site.get("tarifit", ""), 300)
+        sat_link = f"https://www.google.com/maps/@{site['lat']},{site['lon']},15z/data=!3m1!1e3"
         popup_html = (
-            f'<div style="width:240px; font-family:sans-serif; color:#0f172a;">'
+            f'<div style="width:250px; font-family:sans-serif; color:#0f172a;">'
             f'<b style="color:#b45309;">{s_tif}</b><br>'
             f'<b style="color:#0f172a;">{s_tit}</b><br>'
             f'<small style="color:#334155;">{s_fct}</small><br>'
-            f'<i style="color:#0369a1;">{s_trf}</i></div>'
+            f'<i style="color:#0369a1;">{s_trf}</i><br>'
+            f'<small style="color:#475569;">GPS: {site["lat"]}, {site["lon"]}</small><br>'
+            f'<a href="{sat_link}" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8; font-weight:bold;">🛰️ Satellite View</a></div>'
         )
         folium.Marker(
             location=(site["lat"], site["lon"]),
-            popup=folium.Popup(popup_html, max_width=260),
+            popup=folium.Popup(popup_html, max_width=270),
             tooltip=f"{s_tit} | {s_tif}",
             icon=folium.Icon(color=m_color, icon=m_icon)
         ).add_to(m)
@@ -787,8 +823,17 @@ if section == T["nav"][0]:
     st.divider()
 
     for site in filtered_kb:
-        badge = f"🆕 {sanitize_text(site['date_added'], 30)} | " if "date_added" in site else ""
+        loc_title, loc_fact, loc_sources = localize_site_entry(
+            site.get("title", ""),
+            site.get("fact", ""),
+            site.get("sources", ""),
+            lang_code,
+            T["name"],
+            api_key
+        )
+        badge = f"🆕 {sanitize_text(site['date_added'], 30)} | " if site.get("date_added") else ""
         cat_lbl = T["cats"].get(site.get("category", "zenata"), "")
+        sat_url = f"https://www.google.com/maps/@{site['lat']},{site['lon']},15z/data=!3m1!1e3"
         img_url = fetch_wikimedia_image(site.get("img_query") or site.get("title", ""))
         col_img, col_txt = st.columns((1, 2))
         with col_img:
@@ -801,14 +846,15 @@ if section == T["nav"][0]:
                 f'<div class="reading-card">'
                 f'<span class="tifinagh-badge">{badge}{sanitize_text(site.get("tifinagh", ""), 200)}</span>'
                 f'<span class="cat-badge">{cat_lbl}</span>'
-                f'<h4>📍 {sanitize_text(site.get("title", ""), 200)}</h4>'
-                f'<p>{sanitize_text(site.get("fact", ""), 600)}</p>'
+                f'<h4>📍 {sanitize_text(loc_title, 200)}</h4>'
+                f'<p>{sanitize_text(loc_fact, 600)}</p>'
                 f'<p><i>Tarifit: {sanitize_text(site.get("tarifit", ""), 400)}</i></p>'
-                f'<small style="color:#475569;">📚 {sanitize_text(site.get("sources", ""), 200)} | 🌐 GPS: {site["lat"]}, {site["lon"]}</small>'
+                f'<small style="color:#475569;">📚 {sanitize_text(loc_sources, 200)} | 🌐 GPS: {site["lat"]}, {site["lon"]} | '
+                f'<a href="{sat_url}" target="_blank" rel="noopener noreferrer">🛰️ Satellite</a></small>'
                 f'</div>',
                 unsafe_allow_html=True
             )
-            render_mini_share(site.get("title", ""))
+            render_mini_share(loc_title)
 
 elif section == T["nav"][1]:
     st.subheader(f"{T['nav'][1]} ({T['name']})")
@@ -848,12 +894,14 @@ elif section == T["nav"][1]:
                     st.session_state.messages.append({"role": "assistant", "content": ans})
                 else:
                     st.error("Unable to process request right now. Please try again shortly.")
+
 elif section == T["nav"][2]:
     st.subheader(f"{T['nav'][2]} ({T['name']})")
     if api_key:
-        suspect_text = st.text_area("Paste claim or text to audit:", height=130, max_chars=2000)
-        if st.button("Audit & Dismantle Distortions ⵣ") and suspect_text.strip():
-            with st.spinner("Auditing against archaeological, genetic, and historical records..."):
+        suspect_text = st.text_area(translate_ui_block("Paste claim or text to audit:", T["name"], api_key) if lang_code != "en" else "Paste claim or text to audit:", height=130, max_chars=2000)
+        btn_audit = translate_ui_block("Audit & Dismantle Distortions ⵣ", T["name"], api_key) if lang_code != "en" else "Audit & Dismantle Distortions ⵣ"
+        if st.button(btn_audit) and suspect_text.strip():
+            with st.spinner("..."):
                 audit_prompt = (
                     f"Analyze the following text critically in {T['name']}. Identify every historical, linguistic, or archaeological distortion regarding Amazigh, Mauri, or Greater Rifian identity, and provide a rigorous point-by-point scientific rebuttal citing peer-reviewed evidence. End with a Tarifit & Tifinagh summary:\n\n{suspect_text.strip()}"
                 )
@@ -861,7 +909,7 @@ elif section == T["nav"][2]:
                 if res_txt:
                     st.markdown(f'<div class="reading-card">{res_txt}</div>', unsafe_allow_html=True)
                     render_mini_share("Academic Fact-Check Report")
-                    st.download_button("📥 Download Rebuttal Report", data=res_txt, file_name="Rif_Fact_Check_Rebuttal.txt")
+                    st.download_button("📥 TXT", data=res_txt, file_name="Rif_Fact_Check_Rebuttal.txt")
 
 elif section == T["nav"][3]:
     st.subheader(f"{T['nav'][3]}")
@@ -918,7 +966,7 @@ elif section == T["nav"][5]:
         translated = translate_ui_block(raw_text, T["name"], api_key) if lang_code != "en" else raw_text
         st.markdown(f'<div class="reading-card"><span class="tifinagh-badge">{m["tifinagh"]}</span><br>{translated}</div>', unsafe_allow_html=True)
         render_mini_share(m["myth"])
-        st.download_button("📥 Download Fact Sheet", data=f"{m['tifinagh']}\n\n{translated}", file_name=f"Rif_Fact_{idx+1}.txt", key=f"dl_m_{idx}")
+        st.download_button("📥 TXT", data=f"{m['tifinagh']}\n\n{translated}", file_name=f"Rif_Fact_{idx+1}.txt", key=f"dl_m_{idx}")
 
 elif section == T["nav"][6]:
     st.subheader(f"{T['nav'][6]}")
@@ -931,8 +979,9 @@ elif section == T["nav"][6]:
 elif section == T["nav"][7]:
     st.subheader(f"{T['nav'][7]} ({T['name']})")
     if api_key:
-        if st.button("🎲 Generate New Challenge Question") or "quiz_data" not in st.session_state:
-            with st.spinner("Preparing academic challenge..."):
+        btn_q = translate_ui_block("Generate New Challenge Question", T["name"], api_key) if lang_code != "en" else "Generate New Challenge Question"
+        if st.button(f"🎲 {btn_q}") or "quiz_data" not in st.session_state:
+            with st.spinner("..."):
                 q_prompt = (
                     f"Create 1 multiple-choice question in {T['name']} about Greater Rif archaeology, genetics, or Tarifit/Tifinagh (e.g., Amejjaou Fortress, Ifri Oudadane, Tafoughalt, Ifri n'Ammar Afsou, Volubilis, Lixus, Nekor, Ajdir).\n"
                     f"Return ONLY valid JSON:\n"
@@ -952,12 +1001,13 @@ elif section == T["nav"][7]:
         if "quiz_data" in st.session_state:
             qd = st.session_state.quiz_data
             st.markdown(f'<div class="reading-card"><h4>❓ {sanitize_text(qd["question"], 500)}</h4></div>', unsafe_allow_html=True)
-            choice = st.radio("Choose your answer:", qd["options"], key="quiz_radio")
-            if st.button("Verify Answer ⵣ"):
+            choice = st.radio("?", qd["options"], key="quiz_radio", label_visibility="collapsed")
+            btn_chk = translate_ui_block("Verify Answer", T["name"], api_key) if lang_code != "en" else "Verify Answer"
+            if st.button(f"{btn_chk} ⵣ"):
                 if choice == qd["answer"]:
-                    st.success(f"✅ Correct! {qd['explanation']}")
+                    st.success(f"✅ {qd['explanation']}")
                 else:
-                    st.error(f"❌ Incorrect. The right answer is: {qd['answer']}\n\n{qd['explanation']}")
+                    st.error(f"❌ {qd['answer']}\n\n{qd['explanation']}")
 
 elif section == T["nav"][8]:
     st.subheader(f"{T['nav'][8]} ({T['name']})")
@@ -969,19 +1019,20 @@ elif section == T["nav"][8]:
 
 elif section == T["nav"][9]:
     today = datetime.now().strftime("%Y-%m-%d")
-    st.subheader(f"📰 Daily Observatory — {today} ({T['name']})")
+    st.subheader(f"📰 {today} ({T['name']})")
     if api_key:
-        if st.button("🔄 Generate New Briefing"):
+        if st.button("🔄"):
             st.cache_data.clear()
         daily = generate_daily_briefing(today, T["name"], api_key)
         if daily:
             st.markdown(f'<div class="reading-card">{daily}</div>', unsafe_allow_html=True)
             render_mini_share(f"Daily Rif & Amazigh Briefing ({today})")
     st.divider()
-    st.subheader("🌐 Translator & Tifinagh Converter")
+    st.subheader("🌐 Tifinagh / Tarifit")
     if api_key:
-        txt = st.text_area("Enter text in any language:", height=90, max_chars=1500)
-        if st.button("Translate ⵣ") and txt.strip():
+        txt = st.text_area("...", height=90, max_chars=1500, label_visibility="collapsed")
+        btn_tr = translate_ui_block("Translate", T["name"], api_key) if lang_code != "en" else "Translate"
+        if st.button(f"{btn_tr} ⵣ") and txt.strip():
             res_txt = ask_gemini(
                 f"Translate accurately into: 1. Tarifit (Rifian Amazigh Latin), 2. Standard Tifinagh (IRCAM), 3. {T['name']}, 4. Arabic, 5. English:\n\n{txt.strip()}",
                 api_key
@@ -990,18 +1041,92 @@ elif section == T["nav"][9]:
                 st.markdown(f'<div class="reading-card">{res_txt}</div>', unsafe_allow_html=True)
     c_t1, c_t2 = st.columns(2)
     with c_t1:
-        t_in = st.text_area("Tifinagh → Latin:", height=80, max_chars=1000)
+        t_in = st.text_area("ⵣ → ABC", height=80, max_chars=1000)
         if t_in:
             st.success(tifinagh_to_latin(t_in))
     with c_t2:
-        l_in = st.text_area("Latin → Tifinagh:", height=80, max_chars=1000)
+        l_in = st.text_area("ABC → ⵣ", height=80, max_chars=1000)
         if l_in:
             st.success(latin_to_tifinagh(l_in))
 
+elif section == T["nav"][10]:
+    st.subheader(f"{T['nav'][10]} ({T['name']})")
+    if persist_ok:
+        st.success(f"💾 {persist_label}")
+    else:
+        st.warning(f"⚠️ {persist_label}")
+
+    if not api_key:
+        st.warning("GEMINI_API_KEY missing.")
+    else:
+        lbl_topic = translate_ui_block("Knowledge Expansion Topic", T["name"], api_key) if lang_code != "en" else "Knowledge Expansion Topic"
+        auto_topic = st.text_input(
+            lbl_topic,
+            value="Greater Rif, Amejjaou, Oued Kert, Mauri Kingdoms & Zenata Heritage",
+            max_chars=200
+        )
+        col_a1, col_a2, col_a3 = st.columns((1, 1.5, 1.5))
+        with col_a1:
+            gen_count = st.selectbox("N", (1, 2, 3), index=1)
+        with col_a2:
+            lbl_auto = translate_ui_block("Auto-Publish Immediately", T["name"], api_key) if lang_code != "en" else "Auto-Publish Immediately"
+            auto_commit = st.checkbox(lbl_auto, value=True)
+        with col_a3:
+            lbl_run = translate_ui_block("Generate & Update Knowledge", T["name"], api_key) if lang_code != "en" else "Generate & Update Knowledge"
+            run_gen = st.button(f"🚀 {lbl_run}", use_container_width=True)
+
+        if run_gen:
+            with st.spinner("..."):
+                new_items = generate_new_knowledge(auto_topic, gen_count, ask_gemini, api_key, FULL_KB)
+            if not new_items:
+                st.info("0")
+            elif auto_commit:
+                saved_n, sync_mode = commit_archive_entries(new_items, get_secret)
+                for item in new_items:
+                    pack = generate_publish_pack(item, T["name"], site_url, ask_gemini, api_key)
+                    append_publish_log(item["title"], f"auto_{sync_mode}", pack, get_secret)
+                    st.session_state["last_publish_pack"] = pack
+                st.success(f"✅ +{saved_n} ({sync_mode})")
+            else:
+                pending = load_json_list(PENDING_FILE, get_secret)
+                pending.extend(new_items)
+                _, p_mode = save_json_list(PENDING_FILE, pending, "Queue pending autonomous entries", get_secret)
+                st.success(f"⏳ +{len(new_items)} ({p_mode})")
+
+        if "last_publish_pack" in st.session_state:
+            st.markdown(f'<div class="reading-card">{sanitize_text(st.session_state["last_publish_pack"], 2000)}</div>', unsafe_allow_html=True)
+
+        pending_list = load_json_list(PENDING_FILE, get_secret)
+        if pending_list:
+            st.divider()
+            for idx, p_item in enumerate(list(pending_list)):
+                st.markdown(f"- **{sanitize_text(p_item.get('title', ''), 200)}** (`{p_item.get('category', '')}`) — {sanitize_text(p_item.get('fact', ''), 400)}")
+                cp1, cp2 = st.columns(2)
+                with cp1:
+                    if st.button("✅", key=f"app_p_{idx}"):
+                        commit_archive_entries([p_item], get_secret)
+                        pack = generate_publish_pack(p_item, T["name"], site_url, ask_gemini, api_key)
+                        append_publish_log(p_item.get("title", ""), "approved", pack, get_secret)
+                        st.session_state["last_publish_pack"] = pack
+                        pending_list.pop(idx)
+                        save_json_list(PENDING_FILE, pending_list, "Approve pending entry", get_secret)
+                with cp2:
+                    if st.button("🗑️", key=f"del_p_{idx}"):
+                        pending_list.pop(idx)
+                        save_json_list(PENDING_FILE, pending_list, "Discard pending entry", get_secret)
+
+        st.divider()
+        recent_logs = list(reversed(load_json_list(PUBLISH_LOG_FILE, get_secret)[-10:]))
+        for lg in recent_logs:
+            st.markdown(
+                f'<div class="reading-card"><b>🕒 {sanitize_text(lg.get("timestamp", ""), 40)}</b> | '
+                f'<b>{sanitize_text(lg.get("title", ""), 200)}</b> ({sanitize_text(lg.get("channel", ""), 60)})<br>'
+                f'<small>{sanitize_text(lg.get("pack", ""), 600)}</small></div>',
+                unsafe_allow_html=True
+            )
+
 st.divider()
 col_ft1, col_ft2 = st.columns((1.1, 2.9))
-with col_ft1:
-    col_ft1, col_ft2 = st.columns((1.1, 2.9))
 with col_ft1:
     st.link_button(T["support_btn"], gumroad_link, use_container_width=True)
 with col_ft2:
@@ -1012,13 +1137,13 @@ with col_ft2:
         with c_n2:
             sub_btn = st.form_submit_button(T["nl_btn"], use_container_width=True)
         if sub_btn and sub_email:
-            ok, status = save_newsletter_subscriber(sub_email, lang_code)
+            ok, status, s_mode = save_newsletter_subscriber(sub_email, lang_code)
             if status == "invalid":
                 st.error("Invalid email / بريد غير صحيح")
             elif status == "exists":
                 st.info("✅ Already subscribed / مشترك بالفعل")
             else:
-                st.success("🎉 Tanemmirt! / تم الاشتراك بنجاح")
+                st.success(f"🎉 Tanemmirt! ({s_mode})")
 
 if st.session_state.get("scroll_target") == "content":
     components.html(
@@ -1031,4 +1156,3 @@ else:
         "<script>setTimeout(function(){window.parent.scrollTo(0, 0);}, 120);</script>",
         height=0
     )
-    
