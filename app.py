@@ -2,6 +2,7 @@ import html
 import io
 import json
 import os
+import re
 import time
 from datetime import datetime
 
@@ -34,6 +35,8 @@ st.set_page_config(
     page_icon="ⵣ",
     layout="wide",
 )
+
+LANG_PIPELINE_VERSION = "v2_auto_clean"
 
 
 UI = {
@@ -675,6 +678,79 @@ TIFINAGH_TO_LATIN = {
 }
 LATIN_TO_TIFINAGH = {v: k for k, v in TIFINAGH_TO_LATIN.items()}
 
+AR_SITE_TRANSLATIONS = {
+    "Amejjaou Historical Fortress": {
+        "title": "قلعة أمجاو التاريخية",
+        "fact": "حصن ريفي ساحلي استراتيجي في أمجاو (آيت سعيد) يطل على بحر البوران، ويدافع عن الملاحة والسيادة الريفية عبر حوضي نكور وكرت.",
+        "sources": "البكري (1068)؛ التراث الأثري الريفي",
+    },
+    "Ifri Oudadane Cave (Amejjaou)": {
+        "title": "مغارة إفري أودادان (أمجاو)",
+        "fact": "أقدم حبوب العدس المدجّنة في شمال إفريقيا (7,600 سنة قبل الحاضر) على ساحل أمجاو (آيت سعيد).",
+        "sources": "Linstädter et al. (2012)",
+    },
+    "Volubilis (Walili) — Royal Capital of the Mauri": {
+        "title": "وليلي (واليلي) — العاصمة الملكية للمور",
+        "fact": "أسسها المور الأمازيغ الأصليون في القرن الثالث قبل الميلاد؛ وكانت عاصمة ملكية للملكين يوبا الثاني وبطليموس وتحمل نقوشاً ليبية-بربرية.",
+        "sources": "المعهد الوطني لعلوم الآثار والتراث (INSAP) / Jodin (1987)",
+    },
+    "Meknes & Fez Corridor (Meknassa Zenata)": {
+        "title": "ممر مكناس وفاس (مكناسة الزناتية)",
+        "fact": "يحمل اسم حلف مكناسة الزناتي الأمازيغي، ويرتبط تاريخياً بالامتداد الريفي-الزناتي عبر تازة.",
+        "sources": "ابن خلدون",
+    },
+    "Heartland of the Mauri (Central Rif & Mauretania Tingitana)": {
+        "title": "مهد المور (الريف الأوسط وموريطنية الطنجية)",
+        "fact": "يُعد الريف الأوسط المهد الأصلي للمور، السكان الأمازيغ الأصليين لموريطنية الطنجية.",
+        "sources": "سترابون؛ غابرييل كامبس",
+    },
+    "Ifri n'Ammar Cave (Afsou)": {
+        "title": "مغارة إفري ن عمار (أفسو)",
+        "fact": "175,000 سنة من الاستقرار البشري المتواصل وحليّ أصداف تعود إلى 82,000 سنة في أفسو.",
+        "sources": "INSAP / المعهد الألماني للآثار (DAI)",
+    },
+    "Oued Kert Estuary & Mauri Tumuli": {
+        "title": "مصب واد كرت ومدافن المور الميغاليتية",
+        "fact": "مدافن ميغاليتية أصلية للمور على امتداد واد كرت.",
+        "sources": "يوسف بوكبوط",
+    },
+    "Tafoughalt / Taforalt Cave": {
+        "title": "مغارة تافوغالت (مغارة الحمام)",
+        "fact": "حمض نووي قديم يعود إلى 15,000 سنة يؤكد الاستمرارية الجينية الأصلية المباشرة.",
+        "sources": "مجلة Science (2018)",
+    },
+    "Rusaddir & Tazuda Fortress (Gourougou)": {
+        "title": "روسادير وقلعة تازودا (غوروغو)",
+        "fact": "حواضر مور مستقلة وحصن جبلي كان يسك عملة محلية.",
+        "sources": "تقارير INSAP",
+    },
+    "Ajdir & Emirate of Nekor (Al Hoceima)": {
+        "title": "أجدير وإمارة نكور (الحسيمة)",
+        "fact": "إمارة نكور (710م) وأجدير عاصمة جمهورية الريف الكونفدرالية (1921م).",
+        "sources": "البكري (1068)",
+    },
+    "Lixus (Larache) — Ancient Mauri Port": {
+        "title": "ليكسوس (العرائش) — ميناء المور القديم",
+        "fact": "مدينة ملكية مور كبرى وميناء أطلسي للملك يوبا الثاني يضم معابد أمازيغية ضخمة.",
+        "sources": "INSAP / Tarradell",
+    },
+    "Ghomara & Western Rif Mountains": {
+        "title": "غمارة وجبال الريف الغربي",
+        "fact": "حلف أمازيغي عريق يمتد عبر جبال الريف الغربي.",
+        "sources": "ابن خلدون",
+    },
+    "Tingis (Tangier) & Achakar Caves": {
+        "title": "طنجة (تينجيس) ومغارات أشقار",
+        "fact": "عاصمة موريطنية الطنجية والحد الغربي للمجال الريفي-الموري.",
+        "sources": "INSAP / Jodin (1958)",
+    },
+    "Beni Snous & Trara": {
+        "title": "بني سنوس وترارة",
+        "fact": "الامتداد اللغوي الشرقي للمجال الريفي-الزناتي الكبير.",
+        "sources": "Edmond Destaing (1907)",
+    },
+}
+
 COSMIC_TIMELINE = (
     {"era": "5.33M Years Ago", "title": "Geological Formation of the Rif Arc & Alboran Sea", "detail": "Opening of the Strait of Gibraltar after the Messinian Salinity Crisis, forging the Greater Rif mountain range as a natural Mediterranean bridge."},
     {"era": "175,000 BP", "title": "Oldest Continuous Human Settlement at Ifri n'Ammar (Afsou)", "detail": "Documents 175,000 years of uninterrupted indigenous human presence in the Rif."},
@@ -796,12 +872,35 @@ def ask_gemini(prompt_text, _api_key):
             res = client.models.generate_content(
                 model=mdl,
                 contents=safe_prompt,
-                config={"temperature": 0.3},
+                config={"temperature": 0.25},
             )
-            if res and res.text:
-                return res.text
+            if res and res.text and res.text.strip():
+                return res.text.strip()
         except Exception:
             continue
+    return None
+
+
+def parse_json_loose(raw_text):
+    if not raw_text:
+        return None
+    txt = raw_text.strip()
+    if txt.startswith("```"):
+        txt = txt.split("\n", 1)[-1].rsplit("```", 1)[0].strip()
+    try:
+        parsed = json.loads(txt)
+        if isinstance(parsed, dict):
+            return parsed
+    except Exception:
+        pass
+    match = re.search(r"\{.*\}", txt, flags=re.DOTALL)
+    if match:
+        try:
+            parsed = json.loads(match.group(0))
+            if isinstance(parsed, dict):
+                return parsed
+        except Exception:
+            pass
     return None
 
 
@@ -889,11 +988,11 @@ def load_full_kb():
                 norm_d = normalize_entry(d)
                 combined.append({
                     "category": norm_d["category"],
-                    "title": sanitize_text(norm_d["title"], 200),
-                    "img_query": sanitize_text(norm_d["img_query"], 100),
-                    "fact": sanitize_text(norm_d["fact"], 600),
-                    "sources": sanitize_text(norm_d["sources"], 200),
-                    "date_added": sanitize_text(norm_d["date_added"], 30),
+                    "title": norm_d["title"][:200],
+                    "img_query": norm_d["img_query"][:100],
+                    "fact": norm_d["fact"][:600],
+                    "sources": norm_d["sources"][:200],
+                    "date_added": norm_d["date_added"][:30],
                     "lat": float(norm_d["lat"]),
                     "lon": float(norm_d["lon"]),
                 })
@@ -916,7 +1015,7 @@ def text_to_audio(text_content, tts_lang):
 
 
 @st.cache_data(ttl=86400, show_spinner=False)
-def translate_ui_block(text_block, target_lang_code, target_lang_name, _api_key):
+def translate_ui_block(text_block, target_lang_code, target_lang_name, _api_key, _ver=LANG_PIPELINE_VERSION):
     if not _api_key or not text_block:
         return text_block
     extra_rule = (
@@ -932,7 +1031,7 @@ def translate_ui_block(text_block, target_lang_code, target_lang_name, _api_key)
 
 
 @st.cache_data(ttl=86400, show_spinner=False)
-def render_spotlight_localized(focus_key, target_lang_code, target_lang_name, sources_label, _api_key):
+def render_spotlight_localized(focus_key, target_lang_code, target_lang_name, sources_label, _api_key, _ver=LANG_PIPELINE_VERSION):
     art = SPOTLIGHT_ARTICLES.get(focus_key)
     if not art:
         return "", ""
@@ -941,7 +1040,7 @@ def render_spotlight_localized(focus_key, target_lang_code, target_lang_name, so
         f"Body: {art['body']}\n"
         f"Sources: {art['sources']}"
     )
-    if target_lang_code == "ar" or not _api_key:
+    if target_lang_code == "ar":
         html_body = (
             f"<h4>{sanitize_text(art['title'], 220)}</h4>"
             f"<p>{sanitize_text(art['body'], 1400)}</p>"
@@ -949,22 +1048,18 @@ def render_spotlight_localized(focus_key, target_lang_code, target_lang_name, so
         )
         return art["title"], html_body
 
-    script_note = (
-        "Write in Tarifit Amazigh using Tifinagh script."
-        if target_lang_code == "zgh"
-        else f"Write purely in {target_lang_name} without mixing other languages."
-    )
-    prompt = (
-        f"Translate this heritage dossier into {target_lang_name}. {script_note} "
-        f"Return ONLY valid JSON with keys 'title', 'body', 'sources':\n{base_payload}"
-    )
-    raw = ask_gemini(prompt, _api_key)
-    if raw:
-        txt = raw.strip()
-        if txt.startswith("```"):
-            txt = txt.split("\n", 1)[-1].rsplit("```", 1)[0].strip()
-        try:
-            data = json.loads(txt)
+    if _api_key:
+        script_note = (
+            "Write in Tarifit Amazigh using Tifinagh script."
+            if target_lang_code == "zgh"
+            else f"Write purely in {target_lang_name} without mixing other languages."
+        )
+        prompt = (
+            f"Translate this heritage dossier into {target_lang_name}. {script_note} "
+            f"Return ONLY valid JSON with keys 'title', 'body', 'sources':\n{base_payload}"
+        )
+        data = parse_json_loose(ask_gemini(prompt, _api_key))
+        if data:
             t_out = str(data.get("title") or art["title"])
             b_out = str(data.get("body") or art["body"])
             src_out = str(data.get("sources") or art["sources"])
@@ -974,8 +1069,6 @@ def render_spotlight_localized(focus_key, target_lang_code, target_lang_name, so
                 f"<small style='color:#475569;'>{sanitize_text(sources_label, 80)}: {sanitize_text(src_out, 260)}</small>"
             )
             return t_out, html_body
-        except Exception:
-            pass
 
     html_body = (
         f"<h4>{sanitize_text(art['title'], 220)}</h4>"
@@ -986,9 +1079,21 @@ def render_spotlight_localized(focus_key, target_lang_code, target_lang_name, so
 
 
 @st.cache_data(ttl=86400, show_spinner=False)
-def localize_site_entry(title_str, fact_str, sources_str, target_lang_code, target_lang_name, _api_key):
-    if target_lang_code == "en" or not _api_key:
+def localize_site_entry(title_str, fact_str, sources_str, target_lang_code, target_lang_name, _api_key, _ver=LANG_PIPELINE_VERSION):
+    if target_lang_code == "ar" and title_str in AR_SITE_TRANSLATIONS:
+        ar_item = AR_SITE_TRANSLATIONS[title_str]
+        return (
+            ar_item.get("title") or title_str,
+            ar_item.get("fact") or fact_str,
+            ar_item.get("sources") or sources_str,
+        )
+
+    if target_lang_code == "en" and title_str not in AR_SITE_TRANSLATIONS:
         return title_str, fact_str, sources_str
+
+    if not _api_key:
+        return title_str, fact_str, sources_str
+
     script_note = (
         "Write in Tarifit Amazigh using Tifinagh script."
         if target_lang_code == "zgh"
@@ -999,25 +1104,22 @@ def localize_site_entry(title_str, fact_str, sources_str, target_lang_code, targ
         f"Return ONLY valid JSON with keys 'title', 'fact', 'sources':\n"
         f'{json.dumps({"title": title_str, "fact": fact_str, "sources": sources_str}, ensure_ascii=False)}'
     )
-    raw = ask_gemini(prompt, _api_key)
-    if not raw:
-        return title_str, fact_str, sources_str
-    txt = raw.strip()
-    if txt.startswith("```"):
-        txt = txt.split("\n", 1)[-1].rsplit("```", 1)[0].strip()
-    try:
-        data = json.loads(txt)
+    data = parse_json_loose(ask_gemini(prompt, _api_key))
+    if data:
         return (
             str(data.get("title") or title_str),
             str(data.get("fact") or fact_str),
             str(data.get("sources") or sources_str),
         )
-    except Exception:
-        return title_str, fact_str, sources_str
+
+    t_fb = translate_ui_block(title_str, target_lang_code, target_lang_name, _api_key, _ver)
+    f_fb = translate_ui_block(fact_str, target_lang_code, target_lang_name, _api_key, _ver)
+    s_fb = translate_ui_block(sources_str, target_lang_code, target_lang_name, _api_key, _ver)
+    return t_fb, f_fb, s_fb
 
 
 @st.cache_data(ttl=86400, show_spinner=False)
-def generate_daily_briefing(date_str, target_lang_code, target_lang_name, _api_key):
+def generate_daily_briefing(date_str, target_lang_code, target_lang_name, _api_key, _ver=LANG_PIPELINE_VERSION):
     if not _api_key:
         return None
     lang_rule = (
@@ -1169,11 +1271,11 @@ def render_mini_share(item_title, prefix_label="", subtitle_override="", key_suf
     encoded_url = requests.utils.quote(share_target_url, safe="")
     safe_txt = requests.utils.quote(f"{full_label} | {t_curr['name']} | {share_target_url}")
 
-    fb_u = f"https://www.facebook.com/sharer/sharer.php?u={encoded_url}&quote={safe_txt}"
-    ig_u = "https://www.instagram.com/"
-    tt_u = "https://www.tiktok.com/upload"
-    wa_u = f"https://api.whatsapp.com/send?text={safe_txt}"
-    x_u = f"https://twitter.com/intent/tweet?text={safe_txt}"
+    fb_u = f"[https://www.facebook.com/sharer/sharer.php?u=](https://www.facebook.com/sharer/sharer.php?u=){encoded_url}&quote={safe_txt}"
+    ig_u = "[https://www.instagram.com/](https://www.instagram.com/)"
+    tt_u = "[https://www.tiktok.com/upload](https://www.tiktok.com/upload)"
+    wa_u = f"[https://api.whatsapp.com/send?text=](https://api.whatsapp.com/send?text=){safe_txt}"
+    x_u = f"[https://twitter.com/intent/tweet?text=](https://twitter.com/intent/tweet?text=){safe_txt}"
 
     svg_fb = '<svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>'
     svg_ig = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.5" fill="white" stroke="none"/></svg>'
@@ -1409,7 +1511,7 @@ if section == T["nav"][0]:
         )
         s_tit = sanitize_text(loc_t, 200)
         s_fct = sanitize_text(loc_f, 500)
-        sat_link = f"https://www.google.com/maps/@{site['lat']},{site['lon']},15z/data=!3m1!1e3"
+        sat_link = f"[https://www.google.com/maps/](https://www.google.com/maps/)@{site['lat']},{site['lon']},15z/data=!3m1!1e3"
         popup_html = (
             f'<div style="width:250px; font-family:sans-serif; color:#0f172a;">'
             f'<b style="color:#0f172a;">{s_tit}</b><br>'
@@ -1436,7 +1538,7 @@ if section == T["nav"][0]:
             api_key,
         )
         cat_lbl = T["cats"].get(site.get("category", "zenata"), "")
-        sat_url = f"https://www.google.com/maps/@{site['lat']},{site['lon']},15z/data=!3m1!1e3"
+        sat_url = f"[https://www.google.com/maps/](https://www.google.com/maps/)@{site['lat']},{site['lon']},15z/data=!3m1!1e3"
         img_url = fetch_wikimedia_image(site.get("img_query") or site.get("title", ""))
         col_img, col_txt = st.columns((1, 2))
         with col_img:
@@ -1604,17 +1706,9 @@ elif section == T["nav"][7]:
                     "Return ONLY valid JSON:\n"
                     '{"question": "...", "options": ["A", "B", "C", "D"], "answer": "exact matching option string", "explanation": "..."}'
                 )
-                res_txt = ask_gemini(q_prompt, api_key)
-                if res_txt:
-                    txt = res_txt.strip()
-                    if txt.startswith("```"):
-                        txt = txt.split("\n", 1)[-1].rsplit("```", 1)[0].strip()
-                    try:
-                        parsed = json.loads(txt)
-                        if all(k in parsed for k in ("question", "options", "answer", "explanation")) and isinstance(parsed["options"], list):
-                            st.session_state.quiz_data = parsed
-                    except Exception:
-                        pass
+                parsed = parse_json_loose(ask_gemini(q_prompt, api_key))
+                if parsed and all(k in parsed for k in ("question", "options", "answer", "explanation")) and isinstance(parsed["options"], list):
+                    st.session_state.quiz_data = parsed
         if "quiz_data" in st.session_state:
             qd = st.session_state.quiz_data
             st.markdown(f'<div class="reading-card"><h4>{sanitize_text(qd["question"], 500)}</h4></div>', unsafe_allow_html=True)
