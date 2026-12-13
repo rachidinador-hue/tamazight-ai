@@ -60,7 +60,7 @@ UI = {
     "ar": {
         "name": "العربية",
         "tts": "ar",
-        "dir": "rtl",
+        "dir": "ltr",
         "menu_lbl": "☰ القائمة الرئيسية",
         "spotlight_badge": "ملف مختار",
         "clear_spot": "عرض الكل",
@@ -485,9 +485,9 @@ if "selected_lang" not in st.session_state:
 
 lang_code = st.session_state.selected_lang
 T = UI[lang_code]
-is_rtl = T["dir"] == "rtl"
-align = "right" if is_rtl else "left"
-border_side = "right" if is_rtl else "left"
+is_rtl_text = lang_code == "ar"
+align = "right" if is_rtl_text else "left"
+border_side = "right" if is_rtl_text else "left"
 
 font_host = "fonts.googleapis" + ".com"
 font_url = f"https://{font_host}/css2?family=Cairo:wght@400;600;700;900&family=Inter:wght@400;600;700&display=swap"
@@ -495,8 +495,9 @@ font_url = f"https://{font_host}/css2?family=Cairo:wght@400;600;700;900&family=I
 css_lines = (
     '<div id="top-anchor"></div><style>',
     f"@import url('{font_url}');",
-    f"html, body, [class*='css'] {{ font-family: 'Cairo', 'Inter', sans-serif; direction: {T['dir']}; text-align: {align}; scroll-behavior: smooth; }}",
+    "html, body, [class*='css'] { font-family: 'Cairo', 'Inter', sans-serif; direction: ltr; scroll-behavior: smooth; }",
     ".stApp, [data-testid='stAppViewContainer'], [data-testid='stHeader'] { background-color: #f8fafc !important; color: #0f172a !important; }",
+    ".main .block-container { max-width: 960px !important; margin-left: auto !important; margin-right: auto !important; }",
     "p, span, label, h1, h2, h3, h4, li, div { color: #0f172a; }",
     "input, textarea, select, [data-baseweb='input'], [data-baseweb='textarea'], [data-baseweb='select'] > div { background-color: #ffffff !important; color: #0f172a !important; border: 1px solid #94a3b8 !important; border-radius: 10px !important; min-height: 44px !important; }",
     "input::placeholder, textarea::placeholder { color: #64748b !important; opacity: 1 !important; font-size: 0.88rem !important; }",
@@ -508,7 +509,7 @@ css_lines = (
     ".stLinkButton > a { background-color: #ffffff !important; color: #0f172a !important; border: 1px solid #94a3b8 !important; border-radius: 10px !important; font-weight: 700 !important; min-height: 52px !important; width: 100% !important; display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; line-height: 1.25 !important; }",
     ".stLinkButton > a * { color: #0f172a !important; }",
     ".stButton > button *, .stDownloadButton > button * { color: #ffffff !important; }",
-    ".png-toggle-btn .stButton > button { min-height: 36px !important; height: 36px !important; padding: 0 12px !important; width: auto !important; min-width: 72px !important; background-color: #0f172a !important; font-size: 0.82rem !important; }",
+    ".png-toggle-btn .stButton > button { min-height: 34px !important; height: 34px !important; padding: 0 10px !important; width: auto !important; min-width: 68px !important; background-color: #0f172a !important; font-size: 0.8rem !important; }",
     ".hero-box { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0f766e 100%); padding: 1.5rem 1.25rem; border-radius: 16px; text-align: center; margin-bottom: 0.85rem; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14); border-bottom: 5px solid #d97706; }",
     ".hero-title { font-size: 1.65rem; font-weight: 900; margin-bottom: 0.4rem; color: #ffffff !important; line-height: 1.3; }",
     ".hero-sub { font-size: 0.98rem; color: #e2e8f0 !important; max-width: 820px; margin: 0 auto; line-height: 1.5; }",
@@ -1046,24 +1047,23 @@ def render_mini_share(item_title, prefix_label="", subtitle_override="", key_suf
         if prefix_label else ""
     )
     card_key = f"id_card_{abs(hash((full_label, sub_curr, lang_curr, key_suffix)))}"
+    toggle_val = bool(st.session_state.get(card_key, False))
 
+    share_html = (
+        f'<div dir="ltr" style="display:flex; align-items:center; flex-wrap:nowrap; gap:7px; min-height:36px; overflow-x:auto;">'
+        f"{lbl_html}"
+        f'<a href="{fb_u}" target="_blank" rel="noopener noreferrer" title="Facebook" style="background:#1877f2; {btn_style}">{svg_fb}</a>'
+        f'<a href="{ig_u}" target="_blank" rel="noopener noreferrer" title="Instagram" style="background:#e1306c; {btn_style}">{svg_ig}</a>'
+        f'<a href="{tt_u}" target="_blank" rel="noopener noreferrer" title="TikTok" style="background:#0f172a; {btn_style}">{svg_tt}</a>'
+        f'<a href="{wa_u}" target="_blank" rel="noopener noreferrer" title="WhatsApp" style="background:#25d366; {btn_style}">{svg_wa}</a>'
+        f'<a href="{x_u}" target="_blank" rel="noopener noreferrer" title="X" style="background:#000000; {btn_style}">{svg_x}</a>'
+        f"</div>"
+    )
+    st.markdown(share_html, unsafe_allow_html=True)
     st.markdown('<div class="png-toggle-btn">', unsafe_allow_html=True)
-    col_soc, col_id = st.columns((4, 1))
-    with col_soc:
-        st.markdown(
-            f'<div dir="ltr" style="display:flex; align-items:center; flex-wrap:wrap; gap:8px; min-height:36px;">'
-            f"{lbl_html}"
-            f'<a href="{fb_u}" target="_blank" rel="noopener noreferrer" title="Facebook" style="background:#1877f2; {btn_style}">{svg_fb}</a>'
-            f'<a href="{ig_u}" target="_blank" rel="noopener noreferrer" title="Instagram" style="background:#e1306c; {btn_style}">{svg_ig}</a>'
-            f'<a href="{tt_u}" target="_blank" rel="noopener noreferrer" title="TikTok" style="background:#0f172a; {btn_style}">{svg_tt}</a>'
-            f'<a href="{wa_u}" target="_blank" rel="noopener noreferrer" title="WhatsApp" style="background:#25d366; {btn_style}">{svg_wa}</a>'
-            f'<a href="{x_u}" target="_blank" rel="noopener noreferrer" title="X" style="background:#000000; {btn_style}">{svg_x}</a>'
-            f"</div>",
-            unsafe_allow_html=True,
-        )
-    with col_id:
-        if st.button("🪪 PNG", key=f"toggle_{card_key}", help="Carte visuelle 1200x630"):
-            st.session_state[card_key] = not st.session_state.get(card_key, False)
+    if st.button("🪪 PNG", key=f"toggle_{card_key}", help="Carte visuelle 1200x630"):
+        st.session_state[card_key] = not toggle_val
+        st.rerun()
     st.markdown("</div>", unsafe_allow_html=True)
 
     if st.session_state.get(card_key, False):
