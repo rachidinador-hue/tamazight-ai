@@ -187,6 +187,37 @@ def merge_and_save_archive(
     return final_clean, added_count
 
 
+def append_publish_log(
+    log_entries: List[Dict[str, Any]],
+    topic: str,
+    added_count: int,
+    total_count: int,
+    sync_status: str,
+    log_path: str = "publish_log.json",
+) -> List[Dict[str, Any]]:
+    updated_log = list(log_entries or [])
+    record = {
+        "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+        "topic": topic,
+        "added_count": int(added_count),
+        "total_count": int(total_count),
+        "sync_status": sync_status,
+    }
+    updated_log.insert(0, record)
+    updated_log = updated_log[:100]
+
+    try:
+        parent_dir = os.path.dirname(os.path.abspath(log_path))
+        if parent_dir and not os.path.exists(parent_dir):
+            os.makedirs(parent_dir, exist_ok=True)
+        with open(log_path, "w", encoding="utf-8") as f:
+            json.dump(updated_log, f, ensure_ascii=False, indent=2)
+    except OSError:
+        pass
+
+    return updated_log
+
+
 def _extract_json_array(raw_text: str) -> List[Dict[str, Any]]:
     if not raw_text:
         return []
@@ -233,16 +264,18 @@ def _call_gemini_generate_entries(
     today_str = datetime.date.today().isoformat()
 
     prompt = f"""
-Generate a JSON array of exactly {safe_count} distinct historical, archaeological, or cultural heritage entries
-strictly located in the Greater Rif and Northern Morocco (latitude between 33.40 and 36.00, longitude between -6.50 and -1.00).
+You are an academic archivist and historian dedicated to Amazigh identity, Mauri and Zenata heritage,
+and the Greater Rif and Northern Morocco (latitude between 33.40 and 36.00, longitude between -6.50 and -1.00).
+Generate a JSON array of exactly {safe_count} distinct, rigorous historical, archaeological, or cultural heritage entries
+strictly located in the Greater Rif and Northern Morocco.
 Focus topic: {topic}.
 
 Each object in the JSON array MUST contain ONLY these exact 10 keys:
 - "title": string (clear place/heritage name)
 - "tifinagh": string (Neo-Tifinagh script)
-- "category": string (e.g. "coastal_settlement", "fortress", "archaeological_site", "cultural_heritage")
+- "category": string (e.g. "coastal_settlement", "fortress", "archaeological_site", "cultural_heritage", "mauri_zenata_history")
 - "img_query": string (concise English search query for landscape/heritage photography)
-- "fact": string (accurate, concise factual summary in English)
+- "fact": string (accurate, concise factual summary defending indigenous Amazigh/Rifian historical continuity in English)
 - "tarifit": string (Tarifit Amazigh summary in Latin script)
 - "sources": string (credible historical or scholarly sources)
 - "lat": number (float between 33.40 and 36.00)
@@ -256,7 +289,7 @@ Return ONLY valid JSON without markdown fences or extra commentary.
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {
-            "temperature": 0.3,
+            "temperature": 0.35,
             "responseMimeType": "application/json",
         },
     }
