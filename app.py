@@ -506,14 +506,14 @@ css_lines = (
     "[data-testid='stVerticalBlock']:has(.sticky-nav-marker) { position: sticky !important; top: 2.5rem !important; z-index: 999 !important; background-color: rgba(248, 250, 252, 0.97) !important; backdrop-filter: blur(8px) !important; padding: 6px 4px !important; border-bottom: 2px solid #d97706 !important; }",
     ".stButton > button, .stDownloadButton > button { background-color: #1d4ed8 !important; color: #ffffff !important; border: none !important; border-radius: 10px !important; font-weight: bold !important; }",
     ".stButton > button *, .stDownloadButton > button * { color: #ffffff !important; }",
-    ".hero-box { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0f766e 100%); padding: 2rem 1.5rem; border-radius: 18px; text-align: center; margin-bottom: 1.2rem; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.15); border-bottom: 5px solid #d97706; }",
-    ".hero-title { font-size: 1.85rem; font-weight: 900; margin-bottom: 0.5rem; color: #ffffff !important; }",
-    ".hero-sub { font-size: 1.05rem; color: #e2e8f0 !important; max-width: 820px; margin: 0 auto; }",
+    ".hero-box { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0f766e 100%); padding: 1.8rem 1.4rem; border-radius: 18px; text-align: center; margin-bottom: 1rem; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.15); border-bottom: 5px solid #d97706; }",
+    ".hero-title { font-size: 1.75rem; font-weight: 900; margin-bottom: 0.45rem; color: #ffffff !important; }",
+    ".hero-sub { font-size: 1.02rem; color: #e2e8f0 !important; max-width: 820px; margin: 0 auto; }",
     f".reading-card {{ background: #ffffff; border: 1px solid #cbd5e1; border-{border_side}: 6px solid #0284c7; padding: 1.35rem; border-radius: 12px; margin-bottom: 1rem; line-height: 1.85; font-size: 1.05rem; color: #0f172a !important; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }}",
     ".tifinagh-badge { background: #fef3c7; color: #92400e !important; border: 1px solid #f59e0b; padding: 3px 12px; border-radius: 20px; font-weight: bold; display: inline-block; margin-bottom: 8px; font-size: 0.92rem; }",
     ".cat-badge { background: #e0f2fe; color: #0369a1 !important; border: 1px solid #38bdf8; padding: 3px 12px; border-radius: 20px; font-weight: bold; display: inline-block; margin-bottom: 8px; margin-left: 6px; margin-right: 6px; font-size: 0.88rem; }",
     ".back-to-top { position: fixed; top: auto !important; bottom: 18px !important; right: 16px !important; left: auto !important; background: rgba(217, 119, 6, 0.94); color: #ffffff !important; padding: 6px 11px; border-radius: 50px; font-weight: 800; font-size: 0.8rem; text-decoration: none; z-index: 1000; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22); }",
-    "@media (max-width: 768px) { .main .block-container { padding-bottom: 6.5rem !important; padding-left: 0.85rem !important; padding-right: 0.85rem !important; } .back-to-top { bottom: 62px !important; right: 10px !important; padding: 5px 9px !important; font-size: 0.75rem !important; opacity: 0.94; } }",
+    "@media (max-width: 768px) { .main .block-container { padding-bottom: 6.5rem !important; padding-left: 0.85rem !important; padding-right: 0.85rem !important; } .hero-box { padding: 1.2rem 1rem; border-radius: 14px; } .hero-title { font-size: 1.32rem; } .hero-sub { font-size: 0.9rem; } .back-to-top { bottom: 62px !important; right: 10px !important; padding: 5px 9px !important; font-size: 0.75rem !important; opacity: 0.94; } }",
     '</style><a href="#top-anchor" class="back-to-top">⬆️ Top</a>',
 )
 st.markdown("\n".join(css_lines), unsafe_allow_html=True)
@@ -1077,10 +1077,10 @@ if "auto_cycle_minutes" not in st.session_state:
 if "last_auto_cycle_time" not in st.session_state:
     st.session_state.last_auto_cycle_time = time.time()
 
-# Barre supérieure collante unique en haut : menu déroulant à gauche + calendrier, soutien et langue
+# Ligne 1 : Navigation à gauche + Sélecteur de langue à droite
 with st.container():
     st.markdown('<div class="sticky-nav-marker"></div>', unsafe_allow_html=True)
-    col_menu, col_cal, col_sup, col_lang = st.columns((1.8, 1.5, 1.0, 1.2))
+    col_menu, col_lang = st.columns((2.4, 1.3))
     with col_menu:
         selected_nav_menu = st.selectbox(
             T["menu_lbl"],
@@ -1094,12 +1094,6 @@ with st.container():
             st.session_state.nav_index = menu_idx
             st.session_state.scroll_target = "content"
             st.rerun()
-
-    with col_cal:
-        st.markdown(f"📅 **Assegwas Amaziɣ: {amz_year}** | **{amz_month}**")
-
-    with col_sup:
-        st.link_button(T["support_btn"], gumroad_link, use_container_width=True)
 
     with col_lang:
         chosen = st.selectbox(
@@ -1116,12 +1110,20 @@ with st.container():
 
 section = T["nav"][st.session_state.nav_index]
 
+# Ligne 2 : Bannière principale + partage
 st.markdown(
     f'<div class="hero-box"><div class="hero-title">{T["hero"]}</div>'
     f'<div class="hero-sub">{T["sub"]}</div></div>',
     unsafe_allow_html=True,
 )
 render_mini_share(T["hero"], prefix_label="🌐", subtitle_override=T["sub"], key_suffix="hero_full")
+
+# Ligne 3 : Calendrier amazigh + bouton de soutien juste sous la bannière
+col_cal, col_sup = st.columns((2.5, 1.2))
+with col_cal:
+    st.markdown(f"📅 **Assegwas Amaziɣ: {amz_year}** | **{amz_month}**")
+with col_sup:
+    st.link_button(T["support_btn"], gumroad_link, use_container_width=True)
 
 api_key = get_secret("GEMINI_API_KEY")
 
