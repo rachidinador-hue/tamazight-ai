@@ -3,3 +3,4 @@ folium
 streamlit-folium
 gTTS
 google-genai
+requests
