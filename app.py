@@ -525,28 +525,49 @@ def save_newsletter_subscriber(email_addr, pref_lang):
     _, mode = save_json_list(SUBSCRIBERS_FILE, subs, f"Add subscriber: {email_clean}", get_secret)
     return True, "ok", mode
 
-@st.cache_data(ttl=604800, show_spinner=False)
+@st.cache_data(ttl=86400, show_spinner=False)
 def fetch_wikimedia_image(search_term):
     try:
-        clean_term = next(iter(search_term.split("("))).strip()[:100]
+        clean_term = next(iter(str(search_term or "").split("("))).strip()[:100]
+        if not clean_term:
+            return None
+        query_str = clean_term if "morocco" in clean_term.lower() or "rif" in clean_term.lower() else f"{clean_term} Morocco"
         wiki_host = "commons.wikimedia" + ".org"
         wiki_api = f"https://{wiki_host}/w/api.php"
         params = {
-            "action": "query", "generator": "search",
-            "gsrsearch": f"filetype:bitmap {clean_term}", "gsrnamespace": 6, "gsrlimit": 1,
-            "prop": "imageinfo", "iiprop": "url", "iiurlwidth": 640, "format": "json"
+            "action": "query",
+            "generator": "search",
+            "gsrsearch": f"filetype:bitmap {query_str}",
+            "gsrnamespace": 6,
+            "gsrlimit": 5,
+            "prop": "imageinfo",
+            "iiprop": "url",
+            "iiurlwidth": 640,
+            "format": "json",
         }
-        r = requests.get(wiki_api, params=params, headers={"User-Agent": "AmazighBot/1.0"}, timeout=5)
+        r = requests.get(wiki_api, params=params, headers={"User-Agent": "AmazighBot/1.0"}, timeout=6)
         pages = r.json().get("query", {}).get("pages", {})
-        for p in pages.values():
+        blocked_words = ("flag", "coat_of_arms", "blason", "map", "locator", "logo", "stamp", "coin")
+
+        fallback_url = None
+        for p in sorted(pages.values(), key=lambda x: x.get("index", 999)):
+            title_l = str(p.get("title", "")).lower()
             first_info = next(iter(p.get("imageinfo", list())), None)
-            if first_info:
-                img_u = first_info.get("thumburl") or first_info.get("url")
-                if isinstance(img_u, str) and img_u.startswith("https://"):
-                    return img_u
+            if not first_info:
+                continue
+            img_u = first_info.get("thumburl") or first_info.get("url")
+            if not (isinstance(img_u, str) and img_u.startswith("https://")):
+                continue
+            if any(bw in title_l for bw in blocked_words):
+                continue
+            if not fallback_url:
+                fallback_url = img_u
+            keywords = [w.lower() for w in clean_term.split() if len(w) > 3]
+            if any(k in title_l for k in keywords):
+                return img_u
+        return fallback_url
     except Exception:
-        pass
-    return None
+        return None
 
 def load_full_kb():
     combined = [normalize_entry(x) for x in BASE_KB]
