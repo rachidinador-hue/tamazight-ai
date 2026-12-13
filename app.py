@@ -485,9 +485,9 @@ if "selected_lang" not in st.session_state:
 
 lang_code = st.session_state.selected_lang
 T = UI[lang_code]
-is_rtl_text = lang_code == "ar"
-align = "right" if is_rtl_text else "left"
-border_side = "right" if is_rtl_text else "left"
+is_ar_text = lang_code == "ar"
+text_align_ref = "right" if is_ar_text else "left"
+border_side_ref = "right" if is_ar_text else "left"
 
 font_host = "fonts.googleapis" + ".com"
 font_url = f"https://{font_host}/css2?family=Cairo:wght@400;600;700;900&family=Inter:wght@400;600;700&display=swap"
@@ -495,11 +495,12 @@ font_url = f"https://{font_host}/css2?family=Cairo:wght@400;600;700;900&family=I
 css_lines = (
     '<div id="top-anchor"></div><style>',
     f"@import url('{font_url}');",
-    "html, body, [class*='css'] { font-family: 'Cairo', 'Inter', sans-serif; direction: ltr; scroll-behavior: smooth; }",
+    "html, body, [class*='css'] { font-family: 'Cairo', 'Inter', sans-serif; direction: ltr !important; scroll-behavior: smooth; }",
     ".stApp, [data-testid='stAppViewContainer'], [data-testid='stHeader'] { background-color: #f8fafc !important; color: #0f172a !important; }",
-    ".main .block-container { max-width: 960px !important; margin-left: auto !important; margin-right: auto !important; }",
+    ".main .block-container { max-width: 960px !important; width: 100% !important; margin-left: auto !important; margin-right: auto !important; padding-top: 1rem !important; }",
     "p, span, label, h1, h2, h3, h4, li, div { color: #0f172a; }",
-    "input, textarea, select, [data-baseweb='input'], [data-baseweb='textarea'], [data-baseweb='select'] > div { background-color: #ffffff !important; color: #0f172a !important; border: 1px solid #94a3b8 !important; border-radius: 10px !important; min-height: 44px !important; }",
+    "input, textarea, select, [data-baseweb='input'], [data-baseweb='textarea'], [data-baseweb='select'] > div { background-color: #ffffff !important; color: #0f172a !important; border: 1px solid #94a3b8 !important; border-radius: 10px !important; min-height: 46px !important; height: 46px !important; box-sizing: border-box !important; }",
+    "[data-baseweb='textarea'], textarea { height: auto !important; min-height: 90px !important; }",
     "input::placeholder, textarea::placeholder { color: #64748b !important; opacity: 1 !important; font-size: 0.88rem !important; }",
     "[data-testid='InputInstructions'], [data-testid='stForm'] [data-testid='stCaptionContainer'], [data-testid='stForm'] small { display: none !important; }",
     "div[data-baseweb='popover'], ul[role='listbox'], li[role='option'], li[role='option'] * { background-color: #ffffff !important; color: #0f172a !important; }",
@@ -509,12 +510,12 @@ css_lines = (
     ".stLinkButton > a { background-color: #ffffff !important; color: #0f172a !important; border: 1px solid #94a3b8 !important; border-radius: 10px !important; font-weight: 700 !important; min-height: 52px !important; width: 100% !important; display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; line-height: 1.25 !important; }",
     ".stLinkButton > a * { color: #0f172a !important; }",
     ".stButton > button *, .stDownloadButton > button * { color: #ffffff !important; }",
-    ".png-toggle-btn .stButton > button { min-height: 34px !important; height: 34px !important; padding: 0 10px !important; width: auto !important; min-width: 68px !important; background-color: #0f172a !important; font-size: 0.8rem !important; }",
-    ".hero-box { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0f766e 100%); padding: 1.5rem 1.25rem; border-radius: 16px; text-align: center; margin-bottom: 0.85rem; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14); border-bottom: 5px solid #d97706; }",
+    ".png-toggle-btn .stButton > button { min-height: 34px !important; height: 34px !important; padding: 0 12px !important; width: auto !important; min-width: 72px !important; background-color: #0f172a !important; font-size: 0.8rem !important; }",
+    ".hero-box { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0f766e 100%); width: 100% !important; padding: 1.5rem 1.25rem; border-radius: 16px; text-align: center; margin-bottom: 0.85rem; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14); border-bottom: 5px solid #d97706; box-sizing: border-box !important; }",
     ".hero-title { font-size: 1.65rem; font-weight: 900; margin-bottom: 0.4rem; color: #ffffff !important; line-height: 1.3; }",
     ".hero-sub { font-size: 0.98rem; color: #e2e8f0 !important; max-width: 820px; margin: 0 auto; line-height: 1.5; }",
-    f".reading-card {{ background: #ffffff; border: 1px solid #cbd5e1; border-{border_side}: 6px solid #0284c7; padding: 1.25rem; border-radius: 12px; margin-bottom: 0.9rem; line-height: 1.8; font-size: 1.02rem; color: #0f172a !important; box-shadow: 0 2px 10px rgba(0,0,0,0.04); text-align: {align}; }}",
-    ".cal-bar-box { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0 14px; min-height: 52px; display: flex; align-items: center; justify-content: flex-start; font-weight: 700; }",
+    f".reading-card {{ width: 100% !important; background: #ffffff; border: 1px solid #cbd5e1; border-{border_side_ref}: 6px solid #0284c7; padding: 1.25rem; border-radius: 12px; margin-bottom: 0.9rem; line-height: 1.8; font-size: 1.02rem; color: #0f172a !important; box-shadow: 0 2px 10px rgba(0,0,0,0.04); text-align: {text_align_ref}; box-sizing: border-box !important; }}",
+    ".cal-bar-box { width: 100% !important; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0 14px; min-height: 52px; height: 52px; display: flex; align-items: center; justify-content: flex-start; font-weight: 700; box-sizing: border-box !important; }",
     ".tifinagh-badge { background: #fef3c7; color: #92400e !important; border: 1px solid #f59e0b; padding: 3px 12px; border-radius: 20px; font-weight: bold; display: inline-block; margin-bottom: 8px; font-size: 0.9rem; }",
     ".cat-badge { background: #e0f2fe; color: #0369a1 !important; border: 1px solid #38bdf8; padding: 3px 12px; border-radius: 20px; font-weight: bold; display: inline-block; margin-bottom: 8px; margin-left: 6px; margin-right: 6px; font-size: 0.86rem; }",
     ".back-to-top { position: fixed; top: auto !important; bottom: 18px !important; right: 16px !important; left: auto !important; background: rgba(217, 119, 6, 0.94); color: #ffffff !important; padding: 6px 11px; border-radius: 50px; font-weight: 800; font-size: 0.8rem; text-decoration: none; z-index: 1000; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22); }",
