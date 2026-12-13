@@ -10,8 +10,16 @@ SUBSCRIBERS_FILE = "subscribers.json"
 PUBLISH_LOG_FILE = "publish_log.json"
 VALID_CATEGORIES = ("fortress", "cave", "capital", "zenata")
 
+# النطاق الجغرافي للريف الكبير وشمال المغرب لضمان دقة المواقع المولّدة ذاتياً
+RIF_NORTH_LAT_MIN = 33.40
+RIF_NORTH_LAT_MAX = 36.00
+RIF_NORTH_LON_MIN = -6.50
+RIF_NORTH_LON_MAX = -1.00
+
 
 def _get_gh_config(secret_getter):
+    if not secret_getter:
+        return "", "", "main"
     token = (secret_getter("GITHUB_TOKEN") or "").strip()
     repo = (secret_getter("GITHUB_REPO") or "").strip()
     branch = (secret_getter("GITHUB_BRANCH") or "main").strip()
@@ -26,8 +34,15 @@ def _gh_headers(token):
     }
 
 
+def check_persistence_status(secret_getter=None):
+    token, repo, branch = _get_gh_config(secret_getter)
+    if token and repo:
+        return True, f"GitHub Sync Active ({repo} @ {branch})"
+    return False, "Local Session Only (Configure GITHUB_TOKEN & GITHUB_REPO in Secrets)"
+
+
 def load_json_list(filepath, secret_getter=None):
-    token, repo, branch = _get_gh_config(secret_getter) if secret_getter else ("", "", "main")
+    token, repo, branch = _get_gh_config(secret_getter)
     if token and repo:
         url = f"https://api.github.com/repos/{repo}/contents/{filepath}"
         try:
@@ -62,7 +77,7 @@ def save_json_list(filepath, items, commit_message, secret_getter=None):
     except Exception:
         saved_local = False
 
-    token, repo, branch = _get_gh_config(secret_getter) if secret_getter else ("", "", "main")
+    token, repo, branch = _get_gh_config(secret_getter)
     if token and repo:
         url = f"https://api.github.com/repos/{repo}/contents/{filepath}"
         sha = None
@@ -102,9 +117,9 @@ def _is_valid_entry(item, existing_titles):
         lon = float(item.get("lon"))
     except (TypeError, ValueError):
         return False
-    if not title or not fact or cat not in VALID_CATEGORIES:
+    if len(title) < 3 or len(fact) < 15 or cat not in VALID_CATEGORIES:
         return False
-    if not (-90.0 <= lat <= 90.0 and -180.0 <= lon <= 180.0):
+    if not (RIF_NORTH_LAT_MIN <= lat <= RIF_NORTH_LAT_MAX and RIF_NORTH_LON_MIN <= lon <= RIF_NORTH_LON_MAX):
         return False
     if title.lower() in existing_titles:
         return False
@@ -135,10 +150,12 @@ def generate_new_knowledge(topic_hint, count, ask_gemini_fn, api_key, current_kb
     prompt = (
         f"You are an autonomous historical & archaeological archive curator for the Greater Rif, Amejjaou, Mauri kingdoms, and Amazigh heritage.\n"
         f"Generate {count} new, accurate, non-duplicated entries about: {topic_hint.strip()}.\n"
+        f"CRITICAL COORDINATE RULE: Every entry MUST be a real archaeological, historical, or heritage site in the Greater Rif or Northern Morocco "
+        f"(latitude strictly between 33.40 and 36.00, longitude strictly between -6.50 and -1.00). Do NOT invent coordinates outside this region.\n"
         f"Avoid duplicating any existing entry: {known_titles}\n"
         f"Categories allowed strictly: fortress, cave, capital, zenata.\n"
         f"Return ONLY a valid JSON array of objects with exact keys:\n"
-        f'[{{"category":"...","title":"...","img_query":"...","tifinagh":"...","fact":"...","tarifit":"...","sources":"...","lat":35.0,"lon":-3.5}}]'
+        f'[{{"category":"...","title":"...","img_query":"...","tifinagh":"...","fact":"...","tarifit":"...","sources":"...","lat":35.1,"lon":-3.8}}]'
     )
     raw = ask_gemini_fn(prompt, api_key)
     if not raw:
