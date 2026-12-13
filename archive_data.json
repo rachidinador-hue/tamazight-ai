@@ -18,5 +18,17 @@
     "lat": 35.15,
     "lon": -3.5,
     "date_added": "2026-12-13"
+  },
+  {
+    "category": "fortress",
+    "title": "Casbah of Midar & Oued Kert Basin",
+    "img_query": "Midar Morocco landscape Oued Kert",
+    "tifinagh": "ⵜⴰⵙⴱⴰⵏⵜ ⵏ ⵎⵉⴷⴰⵕ",
+    "fact": "A strategic historical defensive stronghold overlooking the fertile middle basin of the Oued Kert, serving as a vital trade and tribal nexus for the Ait Touzine and surrounding Zenata populations during periods of regional autonomy and anti-colonial resistance.",
+    "tarifit": "Taɣremt n Midar",
+    "sources": "Archives Historiques du Rif; Mission Scientifique du Maroc",
+    "date_added": "2026-12-13",
+    "lat": 35.1667,
+    "lon": -3.55
   }
 ]
