@@ -26,6 +26,7 @@ def get_amazigh_calendar():
         10: "Ktuber (ⴽⵟⵓⴱⵕ)", 11: "Nuwanbir (ⵏⵓⵡⴰⵏⴱⵉⵔ)", 12: "Dujanbir (ⴷⵓⵊⴰⵏⴱⵉⵔ)"
     }
     return amazigh_year, month_names.get(now.month, "Yennayer")
+
 UI = {
     "ar": {
         "name": "العربية", "tts": "ar", "dir": "rtl",
@@ -61,43 +62,44 @@ UI = {
         "map_layer": "نوع الخريطة:",
         "map_sat": "قمر اصطناعي عالي الدقة",
         "map_str": "خريطة التضاريس والطرق"
-    },
-    "zgh": {
-        "name": "ⵜⴰⵎⴰⵣⵉⵖⵜ (Tifinagh / Tarifit)", "tts": "fr", "dir": "ltr",
-        "hero": "ⵣ ⵜⴰⵡⵡⵓⵔⵜ ⵜⴰⵎⴰⴹⵍⴰⵏⵜ ⵏ ⵜⵎⴰⴳⵉⵜ ⴷ ⵓⵎⵣⵔⵓⵢ ⵏ ⴰⵔⵔⵉⴼ ⴷ ⵉⵎⵓⵔⵉⵢⵏ",
-        "sub": "Aɣrab ussnan d udiblumasi i uḥraz n tmagit n Imaziɣen zdat n timura d tuddsiwin timaḍlanin",
-        "support_btn": "💛 ⵜⴰⵡⵉⵣⴰ (Support)",
-        "s1_t": "🏛️ 175,000 Iseggusa", "s1_d": "Ifri n Ɛemmar (Afsu)",
-        "s2_t": "🧬 15,000 Iseggusa", "s2_d": "Tafuɣalt — Aẓuṛ ajini amaziɣ",
-        "s3_t": "🌾 7,600 Iseggusa", "s3_d": "Ifri Udadane d Taɣremt n Amjaw",
-        "s4_t": "Imukan", "s4_d": "Takarḍa d uɣrab akk",
-        "nav": (
-            "🤖 Amstan Ussnan (Awal d Tira)",
-            "🗺️ Takarḍa d Tiwlafin n Arrif",
-            "⚖️ Ameḍfar n Tkerkas",
-            "🏛️ Ikaramen n UNESCO d ONU",
-            "🎬 Amseḍru n Ifilmen",
-            "🛡️ Aɣrab n Tcfawt",
-            "🎓 Iɣbula Ussnanen (APA)",
-            "🎯 Asekyed n Tussna",
-            "🌌 Amezruy Aqbur",
-            "🌐 Asuɣel d Tifinagh"
-        ),
-        "chat_ph": "Seqsa ɣef umezruy n Arrif, Taɣremt n Amjaw, Imuriyen, Walili...",
-        "search_ph": "🔍 Rzu di uɣrab (Amjaw, Walili, Tafuɣalt, Nkur, Meknas)...",
-        "cat_filter": "Anaw n imukan:",
-        "cat_all": "🌐 Akk Imukan",
-        "cats": {
-            "fortress": "🏰 Tiɣermin d Lḥuṣun",
-            "capital": "👑 Timdinin n Imuriyen",
-            "cave": "🕳️ Ifran Iqburen",
-            "zenata": "🏛️ Isemḍal d Iznaten"
-        },
-        "map_layer": "Takarḍa:",
-        "map_sat": "Satellite (Tiwlafin n igenni)",
-        "map_str": "Ibridan d idurar"
     }
 }
+UI["zgh"] = {
+    "name": "ⵜⴰⵎⴰⵣⵉⵖⵜ (Tifinagh / Tarifit)", "tts": "fr", "dir": "ltr",
+    "hero": "ⵣ ⵜⴰⵡⵡⵓⵔⵜ ⵜⴰⵎⴰⴹⵍⴰⵏⵜ ⵏ ⵜⵎⴰⴳⵉⵜ ⴷ ⵓⵎⵣⵔⵓⵢ ⵏ ⴰⵔⵔⵉⴼ ⴷ ⵉⵎⵓⵔⵉⵢⵏ",
+    "sub": "Aɣrab ussnan d udiblumasi i uḥraz n tmagit n Imaziɣen zdat n timura d tuddsiwin timaḍlanin",
+    "support_btn": "💛 ⵜⴰⵡⵉⵣⴰ (Support)",
+    "s1_t": "🏛️ 175,000 Iseggusa", "s1_d": "Ifri n Ɛemmar (Afsu)",
+    "s2_t": "🧬 15,000 Iseggusa", "s2_d": "Tafuɣalt — Aẓuṛ ajini amaziɣ",
+    "s3_t": "🌾 7,600 Iseggusa", "s3_d": "Ifri Udadane d Taɣremt n Amjaw",
+    "s4_t": "Imukan", "s4_d": "Takarḍa d uɣrab akk",
+    "nav": (
+        "🤖 Amstan Ussnan (Awal d Tira)",
+        "🗺️ Takarḍa d Tiwlafin n Arrif",
+        "⚖️ Ameḍfar n Tkerkas",
+        "🏛️ Ikaramen n UNESCO d ONU",
+        "🎬 Amseḍru n Ifilmen",
+        "🛡️ Aɣrab n Tcfawt",
+        "🎓 Iɣbula Ussnanen (APA)",
+        "🎯 Asekyed n Tussna",
+        "🌌 Amezruy Aqbur",
+        "🌐 Asuɣel d Tifinagh"
+    ),
+    "chat_ph": "Seqsa ɣef umezruy n Arrif, Taɣremt n Amjaw, Imuriyen, Walili...",
+    "search_ph": "🔍 Rzu di uɣrab (Amjaw, Walili, Tafuɣalt, Nkur, Meknas)...",
+    "cat_filter": "Anaw n imukan:",
+    "cat_all": "🌐 Akk Imukan",
+    "cats": {
+        "fortress": "🏰 Tiɣermin d Lḥuṣun",
+        "capital": "👑 Timdinin n Imuriyen",
+        "cave": "🕳️ Ifran Iqburen",
+        "zenata": "🏛️ Isemḍal d Iznaten"
+    },
+    "map_layer": "Takarḍa:",
+    "map_sat": "Satellite (Tiwlafin n igenni)",
+    "map_str": "Ibridan d idurar"
+}
+
 UI["fr"] = {
     "name": "Français (ONU / UNESCO)", "tts": "fr", "dir": "ltr",
     "hero": "ⵣ Portail Mondial de l'Identité Amazighe, des Maures et du Grand Rif",
@@ -133,7 +135,6 @@ UI["fr"] = {
     "map_sat": "Satellite Haute Précision",
     "map_str": "Carte Topographique"
 }
-
 UI["en"] = {
     "name": "English (UN Official)", "tts": "en", "dir": "ltr",
     "hero": "ⵣ Global Portal of Amazigh, Mauri & Greater Rif History",
@@ -169,6 +170,7 @@ UI["en"] = {
     "map_sat": "High-Precision Satellite",
     "map_str": "Street & Terrain"
 }
+
 UI["es"] = {
     "name": "Español (ONU / UNESCO)", "tts": "es", "dir": "ltr",
     "hero": "ⵣ Portal Global de la Identidad Amazigh, los Mauros y el Gran Rif",
@@ -204,7 +206,6 @@ UI["es"] = {
     "map_sat": "Satélite de Alta Precisión",
     "map_str": "Mapa Topográfico"
 }
-
 UI["nl"] = {
     "name": "Nederlands", "tts": "nl", "dir": "ltr",
     "hero": "ⵣ Wereldportaal voor Amazigh, Mauri & Geschiedenis van de Grote Rif",
@@ -276,6 +277,7 @@ UI["de"] = {
     "map_sat": "Satellitenansicht",
     "map_str": "Geländekarte"
 }
+
 def detect_browser_lang():
     try:
         headers = st.context.headers
@@ -289,7 +291,6 @@ def detect_browser_lang():
     except Exception:
         pass
     return "ar"
-
 if "selected_lang" not in st.session_state:
     st.session_state.selected_lang = detect_browser_lang()
 
@@ -323,9 +324,10 @@ css_lines = (
     "div[role='radiogroup'] label { background: #ffffff !important; border: 1px solid #cbd5e1 !important; padding: 6px 12px !important; border-radius: 10px !important; margin: 3px !important; }",
     "div[role='radiogroup'] label:has(input:checked) { background: #eff6ff !important; border: 2px solid #1d4ed8 !important; }",
     f".back-to-top {{ position: fixed; bottom: 85px; {align}: 18px; background: #d97706; color: #ffffff !important; padding: 8px 14px; border-radius: 50px; font-weight: 900; text-decoration: none; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }}",
-    f'</style><a href="#top-anchor" class="back-to-top">⬆️ Top</a>'
+    '</style><a href="#top-anchor" class="back-to-top">⬆️ Top</a>'
 )
 st.markdown("\n".join(css_lines), unsafe_allow_html=True)
+
 TIFINAGH_TO_LATIN = {
     'ⴰ': 'a', 'ⴱ': 'b', 'ⴳ': 'g', 'ⴳⵯ': 'gʷ', 'ⴷ': 'd', 'ⴹ': 'ḍ',
     'ⴻ': 'e', 'ⴼ': 'f', 'ⴽ': 'k', 'ⴽⵯ': 'kʷ', 'ⵀ': 'h', 'ⵃ': 'ḥ',
@@ -335,7 +337,6 @@ TIFINAGH_TO_LATIN = {
     'ⵢ': 'y', 'ⵣ': 'z', 'ⵥ': 'ẓ'
 }
 LATIN_TO_TIFINAGH = {v: k for k, v in TIFINAGH_TO_LATIN.items()}
-
 COSMIC_TIMELINE = (
     {"era": "5.33M Years Ago", "title": "Geological Formation of the Rif Arc & Alboran Sea", "tifinagh": "ⴰⵔⵔⵉⴼ ⴷ ⵢⵉⵍⵍ ⴰⴳⵔⴰⴽⴰⵍ", "detail": "Opening of the Strait of Gibraltar after the Messinian Salinity Crisis, forging the Greater Rif mountain range as a natural Mediterranean bridge."},
     {"era": "175,000 BP", "title": "Oldest Continuous Human Settlement at Ifri n'Ammar (Afsou)", "tifinagh": "ⵉⴼⵔⵉ ⵏ ⵄⵎⵎⴰⵔ ⴷⵉ ⴰⴼⵙⵓ", "detail": "Documents 175,000 years of uninterrupted indigenous human presence in the Rif."},
@@ -512,7 +513,6 @@ def text_to_audio(text_content, tts_lang):
         return fp
     except Exception:
         return None
-
 @st.cache_data(ttl=86400, show_spinner=False)
 def translate_ui_block(text_block, target_lang_name, _api_key):
     if not _api_key or target_lang_name.startswith("English"):
@@ -559,7 +559,7 @@ col_top1, col_top2, col_top3 = st.columns((2.5, 1, 1.3))
 with col_top1:
     st.markdown(f"📅 **Assegwas Amaziɣ: {amz_year}** | **{amz_month}**")
 with col_top2:
-    st.markdown(f'<a href="{gumroad_link}" target="_blank" rel="noopener noreferrer" style="display:inline-block; background:#d97706; color:#ffffff; font-weight:bold; padding:7px 14px; border-radius:10px; text-decoration:none; margin-top:4px;">{T["support_btn"]}</a>', unsafe_allow_html=True)
+    st.link_button(T["support_btn"], gumroad_link, use_container_width=True)
 with col_top3:
     chosen = st.selectbox(
         "🌍 Language",
@@ -617,6 +617,7 @@ section = st.radio(
 st.session_state.nav_index = T["nav"].index(section)
 
 st.divider()
+
 if section == T["nav"][0]:
     st.subheader(f"{T['nav'][0]} ({T['name']})")
     if not api_key:
@@ -655,7 +656,6 @@ if section == T["nav"][0]:
                     st.session_state.messages.append({"role": "assistant", "content": ans})
                 else:
                     st.error("Unable to process request right now. Please try again shortly.")
-
 elif section == T["nav"][1]:
     st.subheader(f"{T['nav'][1]} ({len(FULL_KB)})")
     col_m1, col_m2 = st.columns((1, 1))
@@ -906,13 +906,5 @@ x_host = "twitter" + ".com"
 x_share = f"https://{x_host}/intent/tweet?text=Greater%20Rif%20%26%20Amazigh%20Global%20Portal%20%E2%B5%A3&url={site_url}"
 
 col_sup1, col_sup2 = st.columns((1, 1))
-    with col_sup1:
-        st.markdown(
-        """
-        <hr style="border: 0.5px solid #e0e0e0; margin-top: 2rem;">
-        <div style="text-align: center; color: #666; font-size: 0.9rem; padding: 1rem;">
-        بوابة الهوية الأمازيغية وتاريخ الريف • جميع الحقوق محفوظة © 2026
-        </div>
-        """,
-        unsafe_allow_html=True,
-)
+with col_sup1:
+    with st.container(border=True):
