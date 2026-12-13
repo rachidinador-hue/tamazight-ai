@@ -8,5 +8,15 @@
     "lat": 35.2167,
     "lon": -4.7833,
     "date_added": "2026-12-13"
+  },
+  {
+    "title": "Qalat Sanhaja (Al Hoceima region) / قلعة صنهاجة",
+    "tifinagh": "ⵇⵍⵄⵜ ⵙⵏⵀⴰⵊⴰ",
+    "fact": "Qalat Sanhaja is a historic fortress associated with the indigenous Sanhaja Amazigh confederation of the Greater Rif, reflecting the deep-rooted medieval fortifications established by local Berber dynasties to defend the coastal and mountainous territory against external incursions, countering colonial narratives that marginalize indigenous defensive architecture.",
+    "tarifit": "ⴰⵙⵓⵖⵏ ⴰⵎⵣⵔⴰⵢ ⵏ ⵉⵎⴰⵣⵉⵖⵏ ⵏ ⵕⵕⵉⴼ, ⵜⴰⵖⵔⵎⵜ ⵏ ⵙⵏⵀⴰⵊⴰ ⵜⴻⵙⵙⴽⴰⵏ ⴷ ⴰⴽⴽⴻⵏ ⴰⵎⵣⵔⴰⵢ ⵉⵖⵣⵣⵉⴼ ⵏ ⵜⵎⵓⵔⵜ ⵏ ⵏⵏⴻⵖ.",
+    "sources": "Ibn Khaldun, 'Kitab al-Ibar'; Al-Bakri, 'Kitab al-Masalik wa al-Mamalik'; Archaeological Survey of the Northern Rif, Moroccan Ministry of Culture archives.",
+    "lat": 35.15,
+    "lon": -3.5,
+    "date_added": "2026-12-13"
   }
 ]
