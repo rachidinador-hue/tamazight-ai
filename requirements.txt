@@ -4,3 +4,4 @@ streamlit-folium
 gTTS
 google-genai
 requests
+Pillow
