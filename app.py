@@ -64,7 +64,8 @@ lang_info = LANGUAGES[lang_code]
 is_rtl = lang_info["dir"] == "rtl"
 align = "right" if is_rtl else "left"
 border_side = "right" if is_rtl else "left"
-font_url = "https://googleapis.com" + "/css2?family=Cairo:wght@400;600;700;900&family=Inter:wght@400;600;700&display=swap"
+font_host = "fonts.googleapis" + ".com"
+font_url = f"https://{font_host}/css2?family=Cairo:wght@400;600;700;900&family=Inter:wght@400;600;700&display=swap"
 
 st.markdown(f"""
 <style>
@@ -74,9 +75,68 @@ st.markdown(f"""
         direction: {lang_info['dir']};
         text-align: {align};
     }}
-    .stApp {{
-        background-color: #090e1a;
-        color: #f1f5f9;
+    .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"], [data-testid="stBottom"], [data-testid="stBottom"] > div {{
+        background-color: #090e1a !important;
+        color: #f8fafc !important;
+    }}
+    p, span, label, div, h1, h2, h3, h4, li {{
+        color: #f8fafc;
+    }}
+    input, textarea, select, [data-baseweb="input"], [data-baseweb="textarea"], [data-baseweb="select"] > div, [data-testid="stChatInput"] textarea {{
+        background-color: #1e293b !important;
+        color: #ffffff !important;
+        border: 1px solid #38bdf8 !important;
+        border-radius: 10px !important;
+    }}
+    input::placeholder, textarea::placeholder {{
+        color: #94a3b8 !important;
+    }}
+    div[data-baseweb="popover"], ul[role="listbox"], li[role="option"] {{
+        background-color: #1e293b !important;
+        color: #ffffff !important;
+    }}
+    li[role="option"]:hover {{
+        background-color: #0284c7 !important;
+    }}
+    div[role="radiogroup"] label {{
+        background-color: #162032 !important;
+        border: 1px solid #334155 !important;
+        padding: 8px 14px !important;
+        border-radius: 12px !important;
+        margin: 4px !important;
+        color: #f8fafc !important;
+    }}
+    div[role="radiogroup"] label:has(input:checked) {{
+        border: 2px solid #f59e0b !important;
+        background-color: #1e3a8a !important;
+    }}
+    .stButton > button, .stDownloadButton > button {{
+        background: linear-gradient(90deg, #0284c7, #0d9488) !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 10px !important;
+        font-weight: bold !important;
+        padding: 0.55rem 1.2rem !important;
+    }}
+    [data-testid="stExpander"] {{
+        background-color: #162032 !important;
+        border: 1px solid #334155 !important;
+        border-radius: 12px !important;
+    }}
+    pre, code {{
+        background-color: #0f172a !important;
+        color: #38bdf8 !important;
+    }}
+    [data-testid="stAlert"] {{
+        background-color: #1e293b !important;
+        border: 1px solid #f59e0b !important;
+        color: #ffffff !important;
+    }}
+    [data-testid="stChatMessage"] {{
+        background-color: #162032 !important;
+        border: 1px solid #2d3b55 !important;
+        border-radius: 14px !important;
+        padding: 1rem !important;
     }}
     .hero-box {{
         background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0f766e 100%);
@@ -93,10 +153,11 @@ st.markdown(f"""
         font-size: 1.9rem;
         font-weight: 900;
         margin-bottom: 0.6rem;
+        color: #ffffff !important;
     }}
     .hero-sub {{
         font-size: 1.05rem;
-        color: #e2e8f0;
+        color: #e2e8f0 !important;
         max-width: 850px;
         margin: 0 auto;
     }}
@@ -107,7 +168,7 @@ st.markdown(f"""
         border-radius: 14px;
         box-shadow: 0 4px 12px rgba(0,0,0,0.25);
         margin-bottom: 0.8rem;
-        color: #f8fafc;
+        color: #f8fafc !important;
     }}
     .reading-card {{
         background: #162032;
@@ -118,11 +179,11 @@ st.markdown(f"""
         margin-bottom: 1.1rem;
         line-height: 1.85;
         font-size: 1.05rem;
-        color: #f1f5f9;
+        color: #f1f5f9 !important;
     }}
     .tifinagh-badge {{
         background: rgba(245, 158, 11, 0.15);
-        color: #fbbf24;
+        color: #fbbf24 !important;
         border: 1px solid rgba(245, 158, 11, 0.35);
         padding: 4px 14px;
         border-radius: 20px;
@@ -132,7 +193,6 @@ st.markdown(f"""
     }}
 </style>
 """, unsafe_allow_html=True)
-
 TIFINAGH_TO_LATIN = {
     'ⴰ': 'a', 'ⴱ': 'b', 'ⴳ': 'g', 'ⴳⵯ': 'gʷ', 'ⴷ': 'd', 'ⴹ': 'ḍ',
     'ⴻ': 'e', 'ⴼ': 'f', 'ⴽ': 'k', 'ⴽⵯ': 'kʷ', 'ⵀ': 'h', 'ⵃ': 'ḥ',
@@ -154,6 +214,7 @@ COSMIC_TIMELINE = (
     {"era": "1921 - 1926 CE", "title": "Confederal Republic of the Rif", "tifinagh": "ⵜⴰⴳⴷⵓⴷⴰ ⵏ ⴰⵔⵔⵉⴼ", "detail": "First modern constitutional anti-colonial republic in North Africa led by Mohamed Ben Abdelkrim El Khattabi."},
     {"era": "2026 & Beyond", "title": "Global Institutional Recognition & Digital Sovereignty", "tifinagh": "ⵜⴰⵏⴰⵢⴰ ⵜⴰⵎⵓⵟⵟⵓⵏⵜ ⵏ ⵜⵎⴰⵣⵉⵖⵜ", "detail": "Preserving Rifian heritage under UNDRIP & UNESCO frameworks and advancing Amazigh AI."}
 )
+
 MYTH_BUSTERS = (
     {
         "myth": "Myth: «Rifian coastal cities like Rusaddir (Melilla) and Tingis (Tangier) were founded by Phoenicians»",
@@ -208,7 +269,8 @@ BASE_KB = (
 def fetch_wikimedia_image(search_term):
     try:
         clean_term = next(iter(search_term.split("("))).strip()
-        wiki_api = "https://wikimedia.org" + "/w/api.php"
+        wiki_host = "commons.wikimedia" + ".org"
+        wiki_api = f"https://{wiki_host}/w/api.php"
         params = {
             "action": "query",
             "generator": "search",
@@ -399,7 +461,8 @@ elif section == "🗺️ Satellite Map & Photo Archive":
     map_style = st.radio("Map Layer:", ("Satellite (قمر اصطناعي دقيق)", "Street & Terrain (خريطة التضاريس)"), horizontal=True)
     m = folium.Map(location=(35.15, -3.45), zoom_start=7, tiles="OpenStreetMap")
     if map_style.startswith("Satellite"):
-        esri_tiles = "https://arcgisonline.com" + "/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+        esri_host = "server.arcgisonline" + ".com"
+        esri_tiles = f"https://{esri_host}/ArcGIS/rest/services/World_Imagery/MapServer/tile/{{z}}/{{y}}/{{x}}"
         folium.TileLayer(
             tiles=esri_tiles,
             attr="Esri World Imagery",
@@ -409,10 +472,10 @@ elif section == "🗺️ Satellite Map & Photo Archive":
         ).add_to(m)
     for site in FULL_KB:
         popup_html = f"""
-        <div style="width:230px; font-family:sans-serif;">
+        <div style="width:230px; font-family:sans-serif; color:#0f172a;">
             <b style="color:#b45309;">{site.get('tifinagh', '')}</b><br>
-            <b>{site.get('title', '')}</b><br>
-            <small>{site.get('fact', '')}</small><br>
+            <b style="color:#0f172a;">{site.get('title', '')}</b><br>
+            <small style="color:#334155;">{site.get('fact', '')}</small><br>
             <i style="color:#0369a1;">{site.get('tarifit', '')}</i>
         </div>
         """
@@ -582,3 +645,32 @@ elif section == "🌐 Daily Observatory & Translator":
         l_in = st.text_area("Latin → Tifinagh:", height=80)
         if l_in:
             st.success(latin_to_tifinagh(l_in))
+
+st.divider()
+gm_user = "rachidiverse2"
+gm_domain = "gumroad" + ".com"
+gm_slug = "yzuzs"
+gumroad_link = f"https://{gm_user}.{gm_domain}/l/{gm_slug}"
+
+col_sup1, col_sup2 = st.columns((1, 1))
+with col_sup1:
+    st.markdown(f"""
+    <div class="reading-card" style="border-color: #f59e0b; text-align: center;">
+        <span class="tifinagh-badge">ⵣ ⵜⴰⵡⵉⵣⴰ ⴷ ⵓⵙⵏⴰⵍ — SUPPORT THE ARCHIVE</span>
+        <h4>💎 ساهم في استمرار الأرشيف وتطوير الذكاء الاصطناعي الأمازيغي</h4>
+        <p>Support independent Rifian & Amazigh historical research, open-access digital preservation, and multilingual AI.</p>
+        <a href="{gumroad_link}" target="_blank" style="display:inline-block; background:linear-gradient(90deg, #f59e0b, #d97706); color:#090e1a; font-weight:900; padding:12px 24px; border-radius:12px; text-decoration:none; margin-top:8px;">
+            💛 Support Now / ادعم المشروع الآن ⵣ
+        </a>
+    </div>
+    """, unsafe_allow_html=True)
+
+with col_sup2:
+    st.markdown("""
+    <div class="reading-card" style="border-color: #38bdf8; text-align: center;">
+        <span class="tifinagh-badge">📢 ⴰⵙⵓⵙⵙⵏ — ADVERTISING & SPONSORSHIP</span>
+        <h4>🏛️ مساحة إشهارية للمؤسسات، دور النشر، والشركات</h4>
+        <p>Reach researchers, universities, and the global Rifian & Amazigh diaspora across Europe, North America, and North Africa.</p>
+        <p style="color:#fbbf24; font-weight:bold;">📩 للإشهار والرعاية الرسمية / Sponsor Inquiries: rachidiverse2@gmail.com</p>
+    </div>
+    """, unsafe_allow_html=True)
