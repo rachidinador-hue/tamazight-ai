@@ -37,7 +37,7 @@ st.set_page_config(
     layout="wide",
 )
 
-LANG_PIPELINE_VERSION = "v4_refined_ux"
+LANG_PIPELINE_VERSION = "v5_strict_images"
 
 
 UI = {
@@ -911,27 +911,26 @@ SPOTLIGHT_ARTICLES = {
 }
 
 BASE_KB = (
-    {"category": "fortress", "title": "Amejjaou Historical Fortress", "img_query": "Nador Morocco coast fortress", "fact": "Strategic coastal Rifian stronghold in Amejjaou (Ait Said) overlooking the Alboran Sea, defending maritime trade and Rifian sovereignty across the Nekor and Kert basins.", "sources": "Al-Bakri (1068); Rifian Archaeological Heritage", "lat": 35.0650, "lon": -3.4950, "date_added": "2026-01-01"},
-    {"category": "cave", "title": "Ifri Oudadane Cave (Amejjaou)", "img_query": "Nador Morocco coast", "fact": "Oldest domesticated lentils in North Africa (7,600 BP) on the Amejjaou coast (Ait Said).", "sources": "Linstädter et al. (2012)", "lat": 35.0650, "lon": -3.4950, "date_added": "2026-01-01"},
-    {"category": "capital", "title": "Volubilis (Walili) — Royal Capital of the Mauri", "img_query": "Volubilis Morocco", "fact": "Founded by indigenous Mauri (Amazigh) in the 3rd century BCE; royal capital of Kings Juba II and Ptolemy with Libyco-Berber inscriptions.", "sources": "INSAP / Jodin (1987)", "lat": 34.0726, "lon": -5.5542, "date_added": "2026-01-01"},
-    {"category": "zenata", "title": "Meknes & Fez Corridor (Meknassa Zenata)", "img_query": "Meknes Morocco", "fact": "Named after the Zenata Amazigh confederation of Meknassa, historically linked to the Rifian-Zenati continuum through Taza.", "sources": "Ibn Khaldun", "lat": 33.8935, "lon": -5.5473, "date_added": "2026-01-01"},
-    {"category": "capital", "title": "Heartland of the Mauri (Central Rif & Mauretania Tingitana)", "img_query": "Rif mountains Morocco", "fact": "The central Rif is the ancestral cradle of the Mauri, the indigenous Amazigh people of Mauretania Tingitana.", "sources": "Strabo; Gabriel Camps", "lat": 35.0167, "lon": -3.8667, "date_added": "2026-01-01"},
-    {"category": "cave", "title": "Ifri n'Ammar Cave (Afsou)", "img_query": "Rif mountains Morocco", "fact": "175,000 years of continuous human occupation and 82,000 BP shell beads in Afsou.", "sources": "INSAP / DAI", "lat": 34.8667, "lon": -3.6500, "date_added": "2026-01-01"},
-    {"category": "zenata", "title": "Oued Kert Estuary & Mauri Tumuli", "img_query": "Rif valley Morocco", "fact": "Indigenous Mauri megalithic tumuli along Oued Kert.", "sources": "Youssef Bokbot", "lat": 35.1667, "lon": -3.5500, "date_added": "2026-01-01"},
-    {"category": "cave", "title": "Tafoughalt / Taforalt Cave", "img_query": "Taforalt", "fact": "15,000-year-old ancient DNA confirming direct indigenous continuity.", "sources": "Science (2018)", "lat": 34.8167, "lon": -2.4167, "date_added": "2026-01-01"},
-    {"category": "fortress", "title": "Rusaddir & Tazuda Fortress (Gourougou)", "img_query": "Melilla la Vieja", "fact": "Independent Mauri urban centers and mountain fortress minting native coinage.", "sources": "INSAP Reports", "lat": 35.2923, "lon": -2.9381, "date_added": "2026-01-01"},
-    {"category": "capital", "title": "Ajdir & Emirate of Nekor (Al Hoceima)", "img_query": "Al Hoceima bay", "fact": "Emirate of Nekor (710 CE) and Ajdir, capital of the Confederal Republic of the Rif (1921).", "sources": "Al-Bakri (1068)", "lat": 35.1972, "lon": -3.8614, "date_added": "2026-01-01"},
-    {"category": "capital", "title": "Lixus (Larache) — Ancient Mauri Port", "img_query": "Lixus Morocco", "fact": "Major Mauri royal city and Atlantic port of King Juba II with monumental Amazigh temples.", "sources": "INSAP / Tarradell", "lat": 35.1997, "lon": -6.1106, "date_added": "2026-01-01"},
-    {"category": "zenata", "title": "Ghomara & Western Rif Mountains", "img_query": "Chefchaouen Rif", "fact": "Ancient Amazigh confederation spanning the western Rif mountains.", "sources": "Ibn Khaldun", "lat": 35.1688, "lon": -5.2636, "date_added": "2026-01-01"},
-    {"category": "capital", "title": "Tingis (Tangier) & Achakar Caves", "img_query": "Caves of Hercules Tangier", "fact": "Capital of Mauretania Tingitana and western boundary of the Rifian-Mauri sphere.", "sources": "INSAP / Jodin (1958)", "lat": 35.7747, "lon": -5.9781, "date_added": "2026-01-01"},
-    {"category": "zenata", "title": "Beni Snous & Trara", "img_query": "Tlemcen mountains", "fact": "Eastern linguistic continuum of the Greater Rifian-Zenati sphere.", "sources": "Edmond Destaing (1907)", "lat": 34.6500, "lon": -1.5500, "date_added": "2026-01-01"},
+    {"category": "fortress", "title": "Amejjaou Historical Fortress", "img_query": "Ait Said coast Nador", "fact": "Strategic coastal Rifian stronghold in Amejjaou (Ait Said) overlooking the Alboran Sea, defending maritime trade and Rifian sovereignty across the Nekor and Kert basins.", "sources": "Al-Bakri (1068); Rifian Archaeological Heritage", "lat": 35.0650, "lon": -3.4950, "date_added": "2026-01-01"},
+    {"category": "cave", "title": "Ifri Oudadane Cave (Amejjaou)", "img_query": "Ifri Oudadane", "fact": "Oldest domesticated lentils in North Africa (7,600 BP) on the Amejjaou coast (Ait Said).", "sources": "Linstädter et al. (2012)", "lat": 35.0650, "lon": -3.4950, "date_added": "2026-01-01"},
+    {"category": "capital", "title": "Volubilis (Walili) — Royal Capital of the Mauri", "img_query": "Volubilis ruins", "fact": "Founded by indigenous Mauri (Amazigh) in the 3rd century BCE; royal capital of Kings Juba II and Ptolemy with Libyco-Berber inscriptions.", "sources": "INSAP / Jodin (1987)", "lat": 34.0726, "lon": -5.5542, "date_added": "2026-01-01"},
+    {"category": "zenata", "title": "Meknes & Fez Corridor (Meknassa Zenata)", "img_query": "Bab Mansour Meknes", "fact": "Named after the Zenata Amazigh confederation of Meknassa, historically linked to the Rifian-Zenati continuum through Taza.", "sources": "Ibn Khaldun", "lat": 33.8935, "lon": -5.5473, "date_added": "2026-01-01"},
+    {"category": "capital", "title": "Heartland of the Mauri (Central Rif & Mauretania Tingitana)", "img_query": "Central Rif mountains", "fact": "The central Rif is the ancestral cradle of the Mauri, the indigenous Amazigh people of Mauretania Tingitana.", "sources": "Strabo; Gabriel Camps", "lat": 35.0167, "lon": -3.8667, "date_added": "2026-01-01"},
+    {"category": "cave", "title": "Ifri n'Ammar Cave (Afsou)", "img_query": "Ifri n Ammar", "fact": "175,000 years of continuous human occupation and 82,000 BP shell beads in Afsou.", "sources": "INSAP / DAI", "lat": 34.8667, "lon": -3.6500, "date_added": "2026-01-01"},
+    {"category": "zenata", "title": "Oued Kert Estuary & Mauri Tumuli", "img_query": "Oued Kert", "fact": "Indigenous Mauri megalithic tumuli along Oued Kert.", "sources": "Youssef Bokbot", "lat": 35.1667, "lon": -3.5500, "date_added": "2026-01-01"},
+    {"category": "cave", "title": "Tafoughalt / Taforalt Cave", "img_query": "Taforalt cave", "fact": "15,000-year-old ancient DNA confirming direct indigenous continuity.", "sources": "Science (2018)", "lat": 34.8167, "lon": -2.4167, "date_added": "2026-01-01"},
+    {"category": "fortress", "title": "Rusaddir & Tazuda Fortress (Gourougou)", "img_query": "Gourougou Melilla", "fact": "Independent Mauri urban centers and mountain fortress minting native coinage.", "sources": "INSAP Reports", "lat": 35.2923, "lon": -2.9381, "date_added": "2026-01-01"},
+    {"category": "capital", "title": "Ajdir & Emirate of Nekor (Al Hoceima)", "img_query": "Al Hoceima", "fact": "Emirate of Nekor (710 CE) and Ajdir, capital of the Confederal Republic of the Rif (1921).", "sources": "Al-Bakri (1068)", "lat": 35.1972, "lon": -3.8614, "date_added": "2026-01-01"},
+    {"category": "capital", "title": "Lixus (Larache) — Ancient Mauri Port", "img_query": "Lixus ruins", "fact": "Major Mauri royal city and Atlantic port of King Juba II with monumental Amazigh temples.", "sources": "INSAP / Tarradell", "lat": 35.1997, "lon": -6.1106, "date_added": "2026-01-01"},
+    {"category": "zenata", "title": "Ghomara & Western Rif Mountains", "img_query": "Chefchaouen mountains", "fact": "Ancient Amazigh confederation spanning the western Rif mountains.", "sources": "Ibn Khaldun", "lat": 35.1688, "lon": -5.2636, "date_added": "2026-01-01"},
+    {"category": "capital", "title": "Tingis (Tangier) & Achakar Caves", "img_query": "Cap Spartel Tangier", "fact": "Capital of Mauretania Tingitana and western boundary of the Rifian-Mauri sphere.", "sources": "INSAP / Jodin (1958)", "lat": 35.7747, "lon": -5.9781, "date_added": "2026-01-01"},
+    {"category": "zenata", "title": "Beni Snous & Trara", "img_query": "Trara mountains", "fact": "Eastern linguistic continuum of the Greater Rifian-Zenati sphere.", "sources": "Edmond Destaing (1907)", "lat": 34.6500, "lon": -1.5500, "date_added": "2026-01-01"},
 )
 
-CATEGORY_FALLBACK_QUERIES = {
-    "fortress": ("Morocco coastal fortress", "Rif mountains Morocco"),
-    "cave": ("Morocco cave archaeological", "Rif mountains Morocco"),
-    "capital": ("Volubilis Morocco", "Morocco ancient ruins"),
-    "zenata": ("Rif mountains Morocco", "Atlas mountains Morocco"),
+GENERIC_STOPWORDS = {
+    "morocco", "rif", "mountains", "mountain", "coast", "valley", "ancient",
+    "ruins", "cave", "caves", "fortress", "port", "corridor", "heartland",
+    "estuary", "tumuli", "mauri", "mauretania", "tingitana", "zenata",
 }
 
 
@@ -1026,67 +1025,77 @@ def save_newsletter_subscriber(email_addr, pref_lang):
     return True, "ok", mode
 
 
-def _query_wikimedia_single(query_str):
-    try:
-        q = str(query_str or "").strip()[:100]
-        if not q:
-            return None
-        wiki_host = "commons.wikimedia" + ".org"
-        wiki_api = f"https://{wiki_host}/w/api.php"
-        params = {
-            "action": "query",
-            "generator": "search",
-            "gsrsearch": f"filetype:bitmap {q}",
-            "gsrnamespace": 6,
-            "gsrlimit": 6,
-            "prop": "imageinfo",
-            "iiprop": "url",
-            "iiurlwidth": 640,
-            "format": "json",
-        }
-        r = requests.get(wiki_api, params=params, headers={"User-Agent": "AmazighBot/1.0"}, timeout=6)
-        pages = r.json().get("query", {}).get("pages", {})
-        blocked_words = ("flag", "coat_of_arms", "blason", "map", "locator", "logo", "stamp", "coin", "diagram")
-
-        fallback_url = None
-        for p in sorted(pages.values(), key=lambda x: x.get("index", 999)):
-            title_l = str(p.get("title", "")).lower()
-            first_info = next(iter(p.get("imageinfo", list())), None)
-            if not first_info:
-                continue
-            img_u = first_info.get("thumburl") or first_info.get("url")
-            if not (isinstance(img_u, str) and img_u.startswith("https://")):
-                continue
-            if any(bw in title_l for bw in blocked_words):
-                continue
-            if not fallback_url:
-                fallback_url = img_u
-            keywords = [w.lower() for w in q.split() if len(w) > 3]
-            if any(k in title_l for k in keywords):
-                return img_u
-        return fallback_url
-    except Exception:
-        return None
+def _extract_specific_keywords(text_val):
+    tokens = re.findall(r"[A-Za-zÀ-ÿ0-9']{3,}", str(text_val or "").lower())
+    return [t for t in tokens if t not in GENERIC_STOPWORDS]
 
 
 @st.cache_data(ttl=86400, show_spinner=False)
-def fetch_wikimedia_image(search_term, category_key="zenata"):
-    clean_term = next(iter(str(search_term or "").split("("))).strip()[:100]
-    candidates = []
-    if clean_term:
-        if any(k in clean_term.lower() for k in ("morocco", "rif", "volubilis", "taforalt", "melilla", "tangier", "meknes", "tlemcen")):
-            candidates.append(clean_term)
-        else:
-            candidates.append(f"{clean_term} Morocco")
-            candidates.append(clean_term)
-    for fb_q in CATEGORY_FALLBACK_QUERIES.get(category_key, ("Rif mountains Morocco",)):
-        if fb_q not in candidates:
-            candidates.append(fb_q)
+def _fetch_wikimedia_candidates(search_term, site_title=""):
+    try:
+        clean_q = next(iter(str(search_term or "").split("("))).strip()[:100]
+        clean_t = next(iter(str(site_title or "").split("—"))).strip()[:100]
+        queries = []
+        if clean_q:
+            queries.append(clean_q)
+        if clean_t and clean_t.lower() != clean_q.lower():
+            queries.append(clean_t)
+        if not queries:
+            return []
 
-    for cand in candidates:
-        found = _query_wikimedia_single(cand)
-        if found:
-            return found
+        spec_keys = _extract_specific_keywords(f"{clean_q} {clean_t}")
+        blocked_words = (
+            "flag", "coat_of_arms", "blason", "map", "locator", "logo",
+            "stamp", "coin", "diagram", "chart", "graph", "portrait", "person",
+        )
+        wiki_host = "commons.wikimedia" + ".org"
+        wiki_api = f"https://{wiki_host}/w/api.php"
+
+        matched_urls = []
+        seen_local = set()
+
+        for q in queries:
+            params = {
+                "action": "query",
+                "generator": "search",
+                "gsrsearch": f"filetype:bitmap {q}",
+                "gsrnamespace": 6,
+                "gsrlimit": 8,
+                "prop": "imageinfo",
+                "iiprop": "url",
+                "iiurlwidth": 640,
+                "format": "json",
+            }
+            r = requests.get(wiki_api, params=params, headers={"User-Agent": "AmazighBot/1.0"}, timeout=6)
+            pages = r.json().get("query", {}).get("pages", {})
+            for p in sorted(pages.values(), key=lambda x: x.get("index", 999)):
+                title_l = str(p.get("title", "")).lower()
+                if any(bw in title_l for bw in blocked_words):
+                    continue
+                first_info = next(iter(p.get("imageinfo", list())), None)
+                if not first_info:
+                    continue
+                img_u = first_info.get("thumburl") or first_info.get("url")
+                if not (isinstance(img_u, str) and img_u.startswith("https://")) or img_u in seen_local:
+                    continue
+                if spec_keys and not any(k in title_l for k in spec_keys):
+                    continue
+                seen_local.add(img_u)
+                matched_urls.append(img_u)
+            if matched_urls:
+                break
+
+        return matched_urls[:4]
+    except Exception:
+        return []
+
+
+def pick_unique_site_image(search_term, site_title, used_urls):
+    candidates = _fetch_wikimedia_candidates(search_term, site_title)
+    for u in candidates:
+        if u not in used_urls:
+            used_urls.add(u)
+            return u
     return None
 
 
@@ -1742,6 +1751,7 @@ if section == T["nav"][0]:
             st.session_state.archive_page = cur_page + 1
             st.rerun()
 
+    used_page_images = set()
     for rel_idx, site in enumerate(page_items):
         abs_idx = start_idx + rel_idx
         raw_title = site.get("title", "")
@@ -1759,7 +1769,7 @@ if section == T["nav"][0]:
         )
         cat_lbl = T["cats"].get(site.get("category", "zenata"), "")
         map_url = build_maps_link(site["lat"], site["lon"])
-        img_url = fetch_wikimedia_image(site.get("img_query") or raw_title, site.get("category", "zenata"))
+        img_url = pick_unique_site_image(site.get("img_query") or raw_title, raw_title, used_page_images)
 
         col_img, col_txt = st.columns((1, 2))
         with col_img:
@@ -1767,7 +1777,7 @@ if section == T["nav"][0]:
                 st.image(img_url, use_container_width=True)
             else:
                 st.markdown(
-                    f'<div class="reading-card" style="text-align:center; padding:1.2rem 0.6rem;">'
+                    f'<div class="reading-card" style="text-align:center; padding:1.1rem 0.6rem;">'
                     f'<b>{sanitize_text(loc_title, 120)}</b><br><small>{site["lat"]}, {site["lon"]}</small></div>',
                     unsafe_allow_html=True,
                 )
