@@ -37,7 +37,7 @@ st.set_page_config(
     layout="wide",
 )
 
-LANG_PIPELINE_VERSION = "v6_category_carousel"
+LANG_PIPELINE_VERSION = "v7_rtl_compact_share_menus"
 
 CATEGORY_ORDER = ("fortress", "capital", "cave", "zenata")
 
@@ -62,6 +62,7 @@ UI = {
             12: "دجنبر",
         },
         "menu_lbl": "القائمة الرئيسية",
+        "quick_jump_lbl": "انتقال سريع للقسم",
         "spotlight_badge": "ملف مختار",
         "clear_spot": "عرض الكل",
         "hero": "البوابة العالمية للهوية الأمازيغية وتاريخ الريف الكبير والمور",
@@ -125,7 +126,7 @@ UI = {
         "compare_title": "مقارنة سريعة بين موقعين",
         "cite_site_btn": "توليد اقتباس للموقع المحدد",
         "export_lbl": "تصدير النتائج",
-        "share_bar_title": "مشاركة الصفحة الحالية",
+        "share_toggle_btn": "مشاركة",
     },
     "zgh": {
         "name": "Tamazight (Tarifit)",
@@ -147,6 +148,7 @@ UI = {
             12: "Dujanbir",
         },
         "menu_lbl": "Umuɣ Agejdan",
+        "quick_jump_lbl": "Anekcum arurad ɣer uḥric",
         "spotlight_badge": "Akaram Ufrin",
         "clear_spot": "Sken Akk",
         "hero": "Tawwurt Tameqqrant n Tmagit Tamaziɣt, Imuriyen d Umezruy n Arrif Ameqqran",
@@ -210,7 +212,7 @@ UI = {
         "compare_title": "Asentel gar sin n yimukan",
         "cite_site_btn": "Sker taseddart i umkan yettwafernen",
         "export_lbl": "Ssufeɣ igemmaḍ",
-        "share_bar_title": "Bḍu asebtar-a",
+        "share_toggle_btn": "Bḍu",
     },
     "fr": {
         "name": "Français",
@@ -232,6 +234,7 @@ UI = {
             12: "Dujanbir",
         },
         "menu_lbl": "Menu principal",
+        "quick_jump_lbl": "Accès rapide à la section",
         "spotlight_badge": "Dossier sélectionné",
         "clear_spot": "Tout afficher",
         "hero": "Portail Mondial de l'Identité Amazighe, des Maures et du Grand Rif",
@@ -295,7 +298,7 @@ UI = {
         "compare_title": "Comparaison rapide entre deux sites",
         "cite_site_btn": "Générer une citation pour le site sélectionné",
         "export_lbl": "Exporter les résultats",
-        "share_bar_title": "Partager cette page",
+        "share_toggle_btn": "Partager",
     },
     "en": {
         "name": "English",
@@ -317,6 +320,7 @@ UI = {
             12: "Dujanbir",
         },
         "menu_lbl": "Main Menu",
+        "quick_jump_lbl": "Quick section jump",
         "spotlight_badge": "Featured Dossier",
         "clear_spot": "Show All",
         "hero": "Global Portal of Amazigh Identity, the Mauri, and Greater Rif History",
@@ -380,7 +384,7 @@ UI = {
         "compare_title": "Quick comparison between two sites",
         "cite_site_btn": "Generate citation for selected site",
         "export_lbl": "Export results",
-        "share_bar_title": "Share this page",
+        "share_toggle_btn": "Share",
     },
     "es": {
         "name": "Español",
@@ -402,6 +406,7 @@ UI = {
             12: "Dujanbir",
         },
         "menu_lbl": "Menú principal",
+        "quick_jump_lbl": "Acceso rápido a la sección",
         "spotlight_badge": "Expediente destacado",
         "clear_spot": "Mostrar todo",
         "hero": "Portal Global de la Identidad Amazigh, los Mauros y la Historia del Gran Rif",
@@ -465,7 +470,7 @@ UI = {
         "compare_title": "Comparación rápida entre dos sitios",
         "cite_site_btn": "Generar cita para el sitio seleccionado",
         "export_lbl": "Exportar resultados",
-        "share_bar_title": "Compartir esta página",
+        "share_toggle_btn": "Compartir",
     },
     "nl": {
         "name": "Nederlands",
@@ -487,6 +492,7 @@ UI = {
             12: "Dujanbir",
         },
         "menu_lbl": "Hoofdmenu",
+        "quick_jump_lbl": "Snelle sectieschakelaar",
         "spotlight_badge": "Uitgelicht dossier",
         "clear_spot": "Alles tonen",
         "hero": "Wereldportaal voor Amazigh-identiteit, de Mauri en de Geschiedenis van het Grote Rif",
@@ -550,7 +556,7 @@ UI = {
         "compare_title": "Snelle vergelijking tussen twee locaties",
         "cite_site_btn": "Citaat genereren voor geselecteerde locatie",
         "export_lbl": "Resultaten exporteren",
-        "share_bar_title": "Deel deze pagina",
+        "share_toggle_btn": "Delen",
     },
     "de": {
         "name": "Deutsch",
@@ -572,6 +578,7 @@ UI = {
             12: "Dujanbir",
         },
         "menu_lbl": "Hauptmenü",
+        "quick_jump_lbl": "Schnellwahl Bereich",
         "spotlight_badge": "Ausgewähltes Dossier",
         "clear_spot": "Alle anzeigen",
         "hero": "Weltportal für Amazigh-Identität, die Mauren und die Geschichte des Großen Rif",
@@ -635,7 +642,7 @@ UI = {
         "compare_title": "Schnellvergleich zwischen zwei Stätten",
         "cite_site_btn": "Zitat für ausgewählte Stätte erstellen",
         "export_lbl": "Ergebnisse exportieren",
-        "share_bar_title": "Diese Seite teilen",
+        "share_toggle_btn": "Teilen",
     },
 }
 
@@ -688,9 +695,10 @@ if "selected_lang" not in st.session_state:
 
 lang_code = st.session_state.selected_lang
 T = UI[lang_code]
-is_ar_text = lang_code == "ar"
-text_align_ref = "right" if is_ar_text else "left"
-border_side_ref = "right" if is_ar_text else "left"
+is_rtl = lang_code == "ar"
+content_dir = "rtl" if is_rtl else "ltr"
+text_align_ref = "right" if is_rtl else "left"
+border_side_ref = "right" if is_rtl else "left"
 
 font_host = "fonts.googleapis" + ".com"
 font_url = f"https://{font_host}/css2?family=Cairo:wght@400;600;700;900&family=Inter:wght@400;600;700&display=swap"
@@ -698,32 +706,34 @@ font_url = f"https://{font_host}/css2?family=Cairo:wght@400;600;700;900&family=I
 css_lines = (
     '<div id="top-anchor"></div><style>',
     f"@import url('{font_url}');",
-    "html, body, [class*='css'] { font-family: 'Cairo', 'Inter', sans-serif; direction: ltr !important; scroll-behavior: smooth; }",
+    "html, body, [class*='css'] { font-family: 'Cairo', 'Inter', sans-serif; scroll-behavior: smooth; }",
     ".stApp, [data-testid='stAppViewContainer'], [data-testid='stHeader'] { background-color: #f8fafc !important; color: #0f172a !important; }",
-    ".main .block-container { max-width: 960px !important; width: 100% !important; margin-left: auto !important; margin-right: auto !important; padding-top: 0.7rem !important; padding-bottom: 1.8rem !important; }",
+    ".main .block-container { max-width: 960px !important; width: 100% !important; margin-left: auto !important; margin-right: auto !important; padding-top: 0.45rem !important; padding-bottom: 1.2rem !important; }",
     "p, span, label, h1, h2, h3, h4, li, div { color: #0f172a; }",
-    "hr { margin-top: 0.45rem !important; margin-bottom: 0.55rem !important; border-color: #e2e8f0 !important; }",
-    "input, textarea, select, [data-baseweb='input'], [data-baseweb='textarea'], [data-baseweb='select'] > div { background-color: #ffffff !important; color: #0f172a !important; border: 1px solid #94a3b8 !important; border-radius: 9px !important; min-height: 40px !important; height: 40px !important; box-sizing: border-box !important; }",
-    "[data-baseweb='textarea'], textarea { height: auto !important; min-height: 76px !important; }",
-    "input::placeholder, textarea::placeholder { color: #64748b !important; opacity: 1 !important; font-size: 0.86rem !important; }",
+    "p { margin-top: 0.15rem !important; margin-bottom: 0.35rem !important; }",
+    "h4 { margin-top: 0.1rem !important; margin-bottom: 0.25rem !important; }",
+    "hr { margin-top: 0.3rem !important; margin-bottom: 0.35rem !important; border-color: #e2e8f0 !important; }",
+    "input, textarea, select, [data-baseweb='input'], [data-baseweb='textarea'], [data-baseweb='select'] > div { background-color: #ffffff !important; color: #0f172a !important; border: 1px solid #94a3b8 !important; border-radius: 8px !important; min-height: 38px !important; height: 38px !important; box-sizing: border-box !important; }",
+    "[data-baseweb='textarea'], textarea { height: auto !important; min-height: 68px !important; }",
+    "input::placeholder, textarea::placeholder { color: #64748b !important; opacity: 1 !important; font-size: 0.85rem !important; }",
     "[data-testid='InputInstructions'], [data-testid='stForm'] [data-testid='stCaptionContainer'], [data-testid='stForm'] small { display: none !important; }",
     "div[data-baseweb='popover'], ul[role='listbox'], li[role='option'], li[role='option'] * { background-color: #ffffff !important; color: #0f172a !important; }",
     "li[role='option']:hover, li[role='option']:hover * { background-color: #e0f2fe !important; color: #0369a1 !important; }",
-    "[data-testid='stVerticalBlock']:has(.sticky-nav-marker) { position: sticky !important; top: 2.25rem !important; z-index: 999 !important; background-color: rgba(248, 250, 252, 0.98) !important; backdrop-filter: blur(6px) !important; padding: 4px 4px !important; border-bottom: 2px solid #d97706 !important; }",
-    ".stButton > button, .stDownloadButton > button { background-color: #1d4ed8 !important; color: #ffffff !important; border: none !important; border-radius: 9px !important; font-weight: 700 !important; min-height: 40px !important; width: 100% !important; display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; line-height: 1.2 !important; }",
-    ".stLinkButton > a { background-color: #ffffff !important; color: #0f172a !important; border: 1px solid #94a3b8 !important; border-radius: 9px !important; font-weight: 700 !important; min-height: 40px !important; width: 100% !important; display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; line-height: 1.2 !important; }",
+    "[data-testid='stVerticalBlock']:has(.sticky-nav-marker) { position: sticky !important; top: 2rem !important; z-index: 999 !important; background-color: rgba(248, 250, 252, 0.98) !important; backdrop-filter: blur(6px) !important; padding: 3px 4px !important; border-bottom: 2px solid #d97706 !important; }",
+    ".stButton > button, .stDownloadButton > button { background-color: #1d4ed8 !important; color: #ffffff !important; border: none !important; border-radius: 8px !important; font-weight: 700 !important; min-height: 36px !important; height: 36px !important; padding: 0 10px !important; width: 100% !important; display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; line-height: 1.15 !important; }",
+    ".stLinkButton > a { background-color: #ffffff !important; color: #0f172a !important; border: 1px solid #94a3b8 !important; border-radius: 8px !important; font-weight: 700 !important; min-height: 36px !important; height: 36px !important; padding: 0 10px !important; width: 100% !important; display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; line-height: 1.15 !important; }",
     ".stLinkButton > a * { color: #0f172a !important; }",
     ".stButton > button *, .stDownloadButton > button * { color: #ffffff !important; }",
-    ".png-toggle-btn .stButton > button { min-height: 30px !important; height: 30px !important; padding: 0 10px !important; width: auto !important; min-width: 64px !important; background-color: #0f172a !important; font-size: 0.78rem !important; }",
-    ".hero-box { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0f766e 100%); width: 100% !important; padding: 1.05rem 0.95rem; border-radius: 14px; text-align: center; margin-bottom: 0.45rem; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12); border-bottom: 4px solid #d97706; box-sizing: border-box !important; }",
-    ".hero-title { font-size: 1.45rem; font-weight: 900; margin-bottom: 0.25rem; color: #ffffff !important; line-height: 1.28; }",
-    ".hero-sub { font-size: 0.9rem; color: #e2e8f0 !important; max-width: 820px; margin: 0 auto; line-height: 1.42; }",
-    f".reading-card {{ width: 100% !important; background: #ffffff; border: 1px solid #cbd5e1; border-{border_side_ref}: 5px solid #0284c7; padding: 0.9rem 1rem; border-radius: 10px; margin-bottom: 0.45rem; line-height: 1.62; font-size: 0.96rem; color: #0f172a !important; box-shadow: 0 2px 8px rgba(0,0,0,0.03); text-align: {text_align_ref}; box-sizing: border-box !important; }}",
-    ".cat-section-header { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 0.5rem 0.85rem; margin-top: 0.65rem; margin-bottom: 0.45rem; font-weight: 800; color: #1e3a8a !important; display: flex; align-items: center; justify-content: space-between; }",
-    ".cal-bar-box { width: 100% !important; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 9px; padding: 0 12px; min-height: 40px; height: 40px; display: flex; align-items: center; justify-content: flex-start; font-weight: 700; box-sizing: border-box !important; }",
-    ".cat-badge { background: #e0f2fe; color: #0369a1 !important; border: 1px solid #38bdf8; padding: 2px 10px; border-radius: 16px; font-weight: bold; display: inline-block; margin-bottom: 5px; font-size: 0.8rem; }",
-    ".back-to-top { position: fixed; top: auto !important; bottom: 16px !important; right: 14px !important; left: auto !important; background: rgba(217, 119, 6, 0.94); color: #ffffff !important; padding: 5px 10px; border-radius: 50px; font-weight: 800; font-size: 0.78rem; text-decoration: none; z-index: 1000; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); }",
-    "@media (max-width: 768px) { .main .block-container { padding-bottom: 4.2rem !important; padding-left: 0.6rem !important; padding-right: 0.6rem !important; } .hero-box { padding: 0.85rem 0.7rem; border-radius: 12px; } .hero-title { font-size: 1.18rem; } .hero-sub { font-size: 0.83rem; } .reading-card { padding: 0.75rem 0.85rem; margin-bottom: 0.4rem; font-size: 0.93rem; } .stButton > button, .stDownloadButton > button, .stLinkButton > a { min-height: 38px !important; font-size: 0.83rem !important; } .png-toggle-btn .stButton > button { min-height: 30px !important; height: 30px !important; font-size: 0.76rem !important; } .back-to-top { bottom: 48px !important; right: 10px !important; padding: 4px 8px !important; font-size: 0.72rem !important; opacity: 0.94; } }",
+    ".compact-share-btn .stButton > button { min-height: 30px !important; height: 30px !important; width: auto !important; min-width: 82px !important; padding: 0 10px !important; background-color: #0f172a !important; font-size: 0.78rem !important; }",
+    ".hero-box { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0f766e 100%); width: 100% !important; padding: 0.85rem 0.9rem; border-radius: 12px; text-align: center; margin-bottom: 0.35rem; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12); border-bottom: 3px solid #d97706; box-sizing: border-box !important; }",
+    ".hero-title { font-size: 1.38rem; font-weight: 900; margin-bottom: 0.2rem; color: #ffffff !important; line-height: 1.25; }",
+    ".hero-sub { font-size: 0.88rem; color: #e2e8f0 !important; max-width: 820px; margin: 0 auto; line-height: 1.35; }",
+    f".reading-card {{ direction: {content_dir} !important; text-align: {text_align_ref} !important; width: 100% !important; background: #ffffff; border: 1px solid #cbd5e1; border-{border_side_ref}: 4px solid #0284c7; padding: 0.68rem 0.85rem; border-radius: 9px; margin-bottom: 0.32rem; line-height: 1.48; font-size: 0.94rem; color: #0f172a !important; box-shadow: 0 1px 5px rgba(0,0,0,0.03); box-sizing: border-box !important; }}",
+    f".cat-section-header {{ direction: {content_dir} !important; text-align: {text_align_ref} !important; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 0.38rem 0.75rem; margin-top: 0.45rem; margin-bottom: 0.3rem; font-weight: 800; color: #1e3a8a !important; display: flex; align-items: center; justify-content: space-between; }}",
+    f".cal-bar-box {{ direction: {content_dir} !important; text-align: {text_align_ref} !important; width: 100% !important; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 10px; min-height: 36px; height: 36px; display: flex; align-items: center; font-weight: 700; font-size: 0.88rem; box-sizing: border-box !important; }}",
+    ".cat-badge { background: #e0f2fe; color: #0369a1 !important; border: 1px solid #38bdf8; padding: 1px 8px; border-radius: 14px; font-weight: bold; display: inline-block; margin-bottom: 4px; font-size: 0.78rem; }",
+    ".back-to-top { position: fixed; top: auto !important; bottom: 14px !important; right: 12px !important; left: auto !important; background: rgba(217, 119, 6, 0.94); color: #ffffff !important; padding: 4px 9px; border-radius: 50px; font-weight: 800; font-size: 0.76rem; text-decoration: none; z-index: 1000; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2); }",
+    "@media (max-width: 768px) { .main .block-container { padding-bottom: 3.4rem !important; padding-left: 0.5rem !important; padding-right: 0.5rem !important; } .hero-box { padding: 0.72rem 0.65rem; border-radius: 10px; } .hero-title { font-size: 1.14rem; } .hero-sub { font-size: 0.8rem; } .reading-card { padding: 0.58rem 0.72rem; margin-bottom: 0.28rem; font-size: 0.91rem; line-height: 1.44; } .stButton > button, .stDownloadButton > button, .stLinkButton > a { min-height: 34px !important; height: 34px !important; font-size: 0.81rem !important; } .back-to-top { bottom: 42px !important; right: 8px !important; padding: 4px 7px !important; font-size: 0.7rem !important; } }",
     '</style><a href="#top-anchor" class="back-to-top">⬆️ Top</a>',
 )
 st.markdown("\n".join(css_lines), unsafe_allow_html=True)
@@ -1398,65 +1408,57 @@ site_host = "tamazight-rif.streamlit" + ".app"
 site_url = f"https://{site_host}"
 
 
-def render_mini_share(item_title, prefix_label="", subtitle_override="", key_suffix=""):
+def render_share_key(item_title, subtitle_override="", key_suffix=""):
     lang_curr = st.session_state.get("selected_lang", "ar")
     t_curr = UI.get(lang_curr, UI["ar"])
     sub_curr = subtitle_override or t_curr["sub"]
-    full_label = f"{prefix_label}: {item_title}" if prefix_label else item_title
+    open_key = f"share_open_{abs(hash((item_title, lang_curr, key_suffix)))}"
+    is_open = bool(st.session_state.get(open_key, False))
 
-    share_target_url = f"{site_url}/?lang={lang_curr}"
-    encoded_url = requests.utils.quote(share_target_url, safe="")
-    safe_txt = requests.utils.quote(f"{full_label} | {t_curr['name']} | {share_target_url}")
-
-    fb_u = f"https://www.facebook.com/sharer/sharer.php?u={encoded_url}&quote={safe_txt}"
-    ig_u = "https://www.instagram.com/"
-    tt_u = "https://www.tiktok.com/upload"
-    wa_u = f"https://api.whatsapp.com/send?text={safe_txt}"
-    x_u = f"https://twitter.com/intent/tweet?text={safe_txt}"
-
-    svg_fb = '<svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>'
-    svg_ig = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.5" fill="white" stroke="none"/></svg>'
-    svg_tt = '<svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>'
-    svg_wa = '<svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>'
-    svg_x = (
-        '<svg width="14" height="14" viewBox="-2 -2 28 28" fill="none" '
-        'stroke="white" stroke-width="2.4" stroke-linecap="round">'
-        '<path d="M4 4l16 16M20 4L4 20"/></svg>'
-    )
-
-    btn_style = (
-        "width:30px; height:30px; border-radius:50%; display:inline-flex; "
-        "align-items:center; justify-content:center; flex-shrink:0; text-decoration:none;"
-    )
-    lbl_html = (
-        f'<span style="font-size:0.82rem; font-weight:700; color:#334155;">{sanitize_text(prefix_label, 80)}</span>'
-        if prefix_label else ""
-    )
-    card_key = f"id_card_{abs(hash((full_label, sub_curr, lang_curr, key_suffix)))}"
-    toggle_val = bool(st.session_state.get(card_key, False))
-
-    share_html = (
-        f'<div dir="ltr" style="display:flex; align-items:center; flex-wrap:nowrap; gap:6px; min-height:32px; overflow-x:auto;">'
-        f"{lbl_html}"
-        f'<a href="{fb_u}" target="_blank" rel="noopener noreferrer" title="Facebook" style="background:#1877f2; {btn_style}">{svg_fb}</a>'
-        f'<a href="{ig_u}" target="_blank" rel="noopener noreferrer" title="Instagram" style="background:#e1306c; {btn_style}">{svg_ig}</a>'
-        f'<a href="{tt_u}" target="_blank" rel="noopener noreferrer" title="TikTok" style="background:#0f172a; {btn_style}">{svg_tt}</a>'
-        f'<a href="{wa_u}" target="_blank" rel="noopener noreferrer" title="WhatsApp" style="background:#25d366; {btn_style}">{svg_wa}</a>'
-        f'<a href="{x_u}" target="_blank" rel="noopener noreferrer" title="X" style="background:#000000; {btn_style}">{svg_x}</a>'
-        f"</div>"
-    )
-    st.markdown(share_html, unsafe_allow_html=True)
-    st.markdown('<div class="png-toggle-btn">', unsafe_allow_html=True)
-    if st.button("PNG", key=f"toggle_{card_key}"):
-        st.session_state[card_key] = not toggle_val
+    st.markdown('<div class="compact-share-btn">', unsafe_allow_html=True)
+    if st.button(t_curr["share_toggle_btn"], key=f"btn_{open_key}"):
+        st.session_state[open_key] = not is_open
         st.rerun()
     st.markdown("</div>", unsafe_allow_html=True)
 
-    if st.session_state.get(card_key, False):
-        buf = build_identity_card_image(full_label, sub_curr)
-        st.image(buf, caption=full_label, use_container_width=True)
+    if st.session_state.get(open_key, False):
+        share_target_url = f"{site_url}/?lang={lang_curr}"
+        encoded_url = requests.utils.quote(share_target_url, safe="")
+        safe_txt = requests.utils.quote(f"{item_title} | {t_curr['name']} | {share_target_url}")
+
+        fb_u = f"https://www.facebook.com/sharer/sharer.php?u={encoded_url}&quote={safe_txt}"
+        ig_u = "https://www.instagram.com/"
+        tt_u = "https://www.tiktok.com/upload"
+        wa_u = f"https://api.whatsapp.com/send?text={safe_txt}"
+        x_u = f"https://twitter.com/intent/tweet?text={safe_txt}"
+
+        svg_fb = '<svg width="13" height="13" viewBox="0 0 24 24" fill="white"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>'
+        svg_ig = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.5" fill="white" stroke="none"/></svg>'
+        svg_tt = '<svg width="13" height="13" viewBox="0 0 24 24" fill="white"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>'
+        svg_wa = '<svg width="13" height="13" viewBox="0 0 24 24" fill="white"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>'
+        svg_x = (
+            '<svg width="13" height="13" viewBox="-2 -2 28 28" fill="none" '
+            'stroke="white" stroke-width="2.4" stroke-linecap="round">'
+            '<path d="M4 4l16 16M20 4L4 20"/></svg>'
+        )
+        btn_style = (
+            "width:28px; height:28px; border-radius:50%; display:inline-flex; "
+            "align-items:center; justify-content:center; flex-shrink:0; text-decoration:none;"
+        )
+        share_html = (
+            f'<div dir="ltr" style="display:flex; align-items:center; gap:6px; padding:4px 0;">'
+            f'<a href="{fb_u}" target="_blank" rel="noopener noreferrer" title="Facebook" style="background:#1877f2; {btn_style}">{svg_fb}</a>'
+            f'<a href="{ig_u}" target="_blank" rel="noopener noreferrer" title="Instagram" style="background:#e1306c; {btn_style}">{svg_ig}</a>'
+            f'<a href="{tt_u}" target="_blank" rel="noopener noreferrer" title="TikTok" style="background:#0f172a; {btn_style}">{svg_tt}</a>'
+            f'<a href="{wa_u}" target="_blank" rel="noopener noreferrer" title="WhatsApp" style="background:#25d366; {btn_style}">{svg_wa}</a>'
+            f'<a href="{x_u}" target="_blank" rel="noopener noreferrer" title="X" style="background:#000000; {btn_style}">{svg_x}</a>'
+            f"</div>"
+        )
+        st.markdown(share_html, unsafe_allow_html=True)
+        buf = build_identity_card_image(item_title, sub_curr)
+        st.image(buf, caption=item_title, use_container_width=True)
         buf.seek(0)
-        st.download_button("PNG (1200x630)", data=buf, file_name=f"share_{lang_curr}.png", mime="image/png", key=f"dl_{card_key}")
+        st.download_button("PNG (1200x630)", data=buf, file_name=f"share_{lang_curr}.png", mime="image/png", key=f"dl_{open_key}")
 
 
 if "nav_index" not in st.session_state:
@@ -1482,7 +1484,7 @@ for _ck in CATEGORY_ORDER:
 
 with st.container():
     st.markdown('<div class="sticky-nav-marker"></div>', unsafe_allow_html=True)
-    col_menu, col_lang = st.columns((2.2, 1.3))
+    col_menu, col_lang = st.columns((2.3, 1.2))
     with col_menu:
         selected_nav_menu = st.selectbox(
             T["menu_lbl"],
@@ -1518,13 +1520,14 @@ st.markdown(
     f'<div class="hero-sub">{T["sub"]}</div></div>',
     unsafe_allow_html=True,
 )
-render_mini_share(T["hero"], subtitle_override=T["sub"], key_suffix="hero_full")
 
-col_cal, col_sup = st.columns((2.2, 1.3))
+col_cal, col_sup, col_sh = st.columns((2.0, 1.0, 0.7))
 with col_cal:
     st.markdown(f'<div class="cal-bar-box">{sanitize_text(cal_text, 120)}</div>', unsafe_allow_html=True)
 with col_sup:
     st.link_button(T["support_btn"], gumroad_link, use_container_width=True)
+with col_sh:
+    render_share_key(T["hero"], subtitle_override=T["sub"], key_suffix="hero_bar")
 
 api_key = get_secret("GEMINI_API_KEY")
 
@@ -1585,8 +1588,6 @@ with c4:
         st.session_state.scroll_target = "content"
         st.rerun()
 
-render_mini_share(section, subtitle_override=T["sub"], key_suffix=f"sec_{st.session_state.nav_index}")
-
 st.markdown('<div id="archive-content"></div>', unsafe_allow_html=True)
 st.divider()
 
@@ -1608,15 +1609,20 @@ if section == T["nav"][0]:
             f'<div class="reading-card" style="border-color:#d97706;">{spot_html}</div>',
             unsafe_allow_html=True,
         )
-        render_mini_share(spot_title, subtitle_override=T["sub"], key_suffix=f"spot_{focus_key}")
 
     st.subheader(f"{T['nav'][0]} ({len(FULL_KB)})")
-    col_m1, col_m2 = st.columns((1.3, 1.7))
+    col_m1, col_m2, col_m3 = st.columns((1.2, 1.4, 1.1))
     with col_m1:
         map_style = st.selectbox(T["map_layer"], (T["map_sat"], T["map_str"]))
     with col_m2:
         cat_options = (T["cat_all"],) + tuple(T["cats"].values())
         selected_cat_label = st.selectbox(T["cat_filter"], cat_options)
+    with col_m3:
+        quick_sec = st.selectbox(T["quick_jump_lbl"], list(T["nav"]), index=st.session_state.nav_index, key="map_quick_sec")
+        q_idx = list(T["nav"]).index(quick_sec)
+        if q_idx != st.session_state.nav_index:
+            st.session_state.nav_index = q_idx
+            st.rerun()
 
     rev_cats = {v: k for k, v in T["cats"].items()}
     selected_cat_key = rev_cats.get(selected_cat_label, "all")
@@ -1714,7 +1720,7 @@ if section == T["nav"][0]:
             tooltip=s_tit,
             icon=folium.Icon(color="darkred" if is_target else m_color, icon="ok-sign" if is_target else m_icon),
         ).add_to(m)
-    st_folium(m, width=None, height=410, returned_objects=list())
+    st_folium(m, width=None, height=390, returned_objects=list())
 
     used_page_images = set()
     cats_to_render = CATEGORY_ORDER if selected_cat_key == "all" else (selected_cat_key,)
@@ -1733,7 +1739,7 @@ if section == T["nav"][0]:
         st.markdown(
             f'<div class="cat-section-header">'
             f'<span>{sanitize_text(cat_label_txt, 140)} ({len(cat_sites)})</span>'
-            f'<span style="font-size:0.85rem; color:#475569;">{sanitize_text(T["site_of"].format(cur=cur_c_idx + 1, tot=len(cat_sites)), 60)}</span>'
+            f'<span style="font-size:0.84rem; color:#475569;">{sanitize_text(T["site_of"].format(cur=cur_c_idx + 1, tot=len(cat_sites)), 60)}</span>'
             f'</div>',
             unsafe_allow_html=True,
         )
@@ -1783,10 +1789,10 @@ if section == T["nav"][0]:
                 st.image(img_url, use_container_width=True)
             with col_txt:
                 st.markdown(card_html, unsafe_allow_html=True)
-                render_mini_share(loc_title, subtitle_override=loc_fact, key_suffix=f"kb_{c_key}_{cur_c_idx}")
+                render_share_key(loc_title, subtitle_override=loc_fact, key_suffix=f"kb_{c_key}_{cur_c_idx}")
         else:
             st.markdown(card_html, unsafe_allow_html=True)
-            render_mini_share(loc_title, subtitle_override=loc_fact, key_suffix=f"kb_{c_key}_{cur_c_idx}")
+            render_share_key(loc_title, subtitle_override=loc_fact, key_suffix=f"kb_{c_key}_{cur_c_idx}")
 
     if len(filtered_kb) >= 2:
         with st.expander(T["compare_title"]):
@@ -1860,7 +1866,7 @@ elif section == T["nav"][1]:
 elif section == T["nav"][2]:
     st.subheader(f"{T['nav'][2]} ({T['name']})")
     if api_key:
-        suspect_text = st.text_area(T["audit_label"], height=110, max_chars=2000)
+        suspect_text = st.text_area(T["audit_label"], height=100, max_chars=2000)
         if st.button(T["audit_btn"]) and suspect_text.strip():
             with st.spinner("..."):
                 lang_rule = (
@@ -1874,7 +1880,7 @@ elif section == T["nav"][2]:
                 res_txt = ask_gemini(audit_prompt, api_key)
                 if res_txt:
                     st.markdown(f'<div class="reading-card">{res_txt}</div>', unsafe_allow_html=True)
-                    render_mini_share(T["nav"][2], subtitle_override=res_txt[:240], key_suffix="audit")
+                    render_share_key(T["nav"][2], subtitle_override=res_txt[:240], key_suffix="audit")
                     st.download_button("TXT", data=res_txt, file_name=f"fact_check_{lang_code}.txt")
 
 elif section == T["nav"][3]:
@@ -1901,7 +1907,7 @@ elif section == T["nav"][3]:
                 res_txt = ask_gemini(doc_prompt, api_key)
                 if res_txt:
                     st.markdown(f'<div class="reading-card">{res_txt}</div>', unsafe_allow_html=True)
-                    render_mini_share(subject_input.strip(), subtitle_override=dossier_type, key_suffix="dossier")
+                    render_share_key(subject_input.strip(), subtitle_override=dossier_type, key_suffix="dossier")
                     st.download_button("TXT", data=res_txt, file_name=f"dossier_{datetime.now().strftime('%Y%m%d')}.txt")
 
 elif section == T["nav"][4]:
@@ -1923,7 +1929,7 @@ elif section == T["nav"][4]:
                 res_txt = ask_gemini(v_prompt, api_key)
                 if res_txt:
                     st.markdown(f'<div class="reading-card">{res_txt}</div>', unsafe_allow_html=True)
-                    render_mini_share(vid_topic.strip(), subtitle_override=vid_duration, key_suffix="video")
+                    render_share_key(vid_topic.strip(), subtitle_override=vid_duration, key_suffix="video")
                     audio_fp = text_to_audio(res_txt, T["tts"])
                     if audio_fp:
                         st.audio(audio_fp, format="audio/mp3")
@@ -1935,8 +1941,11 @@ elif section == T["nav"][5]:
         raw_text = f"**{m['myth']}**\n\n{m['fact']}\n\n{T['sources_lbl']}: {m['sources']}"
         translated = translate_ui_block(raw_text, lang_code, T["name"], api_key) if lang_code != "en" else raw_text
         st.markdown(f'<div class="reading-card">{translated}</div>', unsafe_allow_html=True)
-        render_mini_share(m["myth"], subtitle_override=m["fact"][:240], key_suffix=f"myth_{idx}")
-        st.download_button("TXT", data=translated, file_name=f"myth_{lang_code}_{idx+1}.txt", key=f"dl_m_{idx}")
+        c_s, c_d = st.columns((1, 1))
+        with c_s:
+            render_share_key(m["myth"], subtitle_override=m["fact"][:240], key_suffix=f"myth_{idx}")
+        with c_d:
+            st.download_button("TXT", data=translated, file_name=f"myth_{lang_code}_{idx+1}.txt", key=f"dl_m_{idx}")
 
 elif section == T["nav"][6]:
     st.subheader(f"{T['nav'][6]} ({T['name']})")
@@ -1951,8 +1960,8 @@ elif section == T["nav"][6]:
             st.code(bib_out, language="bibtex")
 
     for idx, c in enumerate(ACADEMIC_CITATIONS):
-        st.markdown(f'<div class="reading-card"><b>{c["topic"]}</b><br><br>{c["apa"]}</div>', unsafe_allow_html=True)
-        render_mini_share(c["topic"], subtitle_override=c["apa"][:240], key_suffix=f"apa_{idx}")
+        st.markdown(f'<div class="reading-card"><b>{c["topic"]}</b><br>{c["apa"]}</div>', unsafe_allow_html=True)
+        render_share_key(c["topic"], subtitle_override=c["apa"][:240], key_suffix=f"apa_{idx}")
         with st.expander("BibTeX"):
             st.code(c["bibtex"], language="bibtex")
 
@@ -1977,7 +1986,7 @@ elif section == T["nav"][7]:
         if "quiz_data" in st.session_state:
             qd = st.session_state.quiz_data
             st.markdown(f'<div class="reading-card"><h4>{sanitize_text(qd["question"], 500)}</h4></div>', unsafe_allow_html=True)
-            render_mini_share(qd["question"], subtitle_override=qd["explanation"][:240], key_suffix="quiz_q")
+            render_share_key(qd["question"], subtitle_override=qd["explanation"][:240], key_suffix="quiz_q")
             choice = st.selectbox("Option", qd["options"], key="quiz_select", label_visibility="collapsed")
             if st.button(T["quiz_verify_btn"]):
                 if choice == qd["answer"]:
@@ -1991,7 +2000,7 @@ elif section == T["nav"][8]:
         raw_text = f"**{item['era']} — {item['title']}**\n\n{item['detail']}"
         translated = translate_ui_block(raw_text, lang_code, T["name"], api_key) if lang_code != "en" else raw_text
         st.markdown(f'<div class="reading-card">{translated}</div>', unsafe_allow_html=True)
-        render_mini_share(f"{item['era']}: {item['title']}", subtitle_override=item["detail"][:240], key_suffix=f"time_{idx}")
+        render_share_key(f"{item['era']}: {item['title']}", subtitle_override=item["detail"][:240], key_suffix=f"time_{idx}")
 
 elif section == T["nav"][9]:
     today = datetime.now().strftime("%Y-%m-%d")
@@ -2002,9 +2011,9 @@ elif section == T["nav"][9]:
         daily = generate_daily_briefing(today, lang_code, T["name"], api_key)
         if daily:
             st.markdown(f'<div class="reading-card">{daily}</div>', unsafe_allow_html=True)
-            render_mini_share(today, subtitle_override=daily[:240], key_suffix="briefing")
+            render_share_key(today, subtitle_override=daily[:240], key_suffix="briefing")
     if api_key:
-        txt = st.text_area(T["audit_label"], height=76, max_chars=1500, label_visibility="collapsed")
+        txt = st.text_area(T["audit_label"], height=68, max_chars=1500, label_visibility="collapsed")
         if st.button(T["tr_btn"]) and txt.strip():
             res_txt = ask_gemini(
                 f"Translate accurately into Tarifit (Tifinagh script), {T['name']}, Arabic, and English:\n\n{txt.strip()}",
@@ -2012,14 +2021,14 @@ elif section == T["nav"][9]:
             )
             if res_txt:
                 st.markdown(f'<div class="reading-card">{res_txt}</div>', unsafe_allow_html=True)
-                render_mini_share(txt.strip()[:120], subtitle_override=res_txt[:240], key_suffix="tr_res")
+                render_share_key(txt.strip()[:120], subtitle_override=res_txt[:240], key_suffix="tr_res")
     c_t1, c_t2 = st.columns(2)
     with c_t1:
-        t_in = st.text_area("Tifinagh", height=76, max_chars=1000)
+        t_in = st.text_area("Tifinagh", height=68, max_chars=1000)
         if t_in:
             st.success(tifinagh_to_latin(t_in))
     with c_t2:
-        l_in = st.text_area("Latin", height=76, max_chars=1000)
+        l_in = st.text_area("Latin", height=68, max_chars=1000)
         if l_in:
             st.success(latin_to_tifinagh(l_in))
 
@@ -2111,9 +2120,6 @@ elif section == T["nav"][10]:
                 f"<small>{sanitize_text(str(log_detail), 600)}</small></div>",
                 unsafe_allow_html=True,
             )
-
-st.markdown(f"**{sanitize_text(T['share_bar_title'], 120)} — {sanitize_text(T['hero'], 180)}**")
-render_mini_share(T["hero"], subtitle_override=T["sub"], key_suffix="footer_full")
 
 col_ft1, col_ft2 = st.columns((1.1, 2.9))
 with col_ft1:
