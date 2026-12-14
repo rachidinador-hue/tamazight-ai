@@ -1,3 +1,4 @@
+import csv
 import html
 import io
 import json
@@ -36,7 +37,7 @@ st.set_page_config(
     layout="wide",
 )
 
-LANG_PIPELINE_VERSION = "v2_auto_clean"
+LANG_PIPELINE_VERSION = "v3_paginated_unified"
 
 
 UI = {
@@ -116,6 +117,15 @@ UI = {
         "sub_ok": "تم تسجيل اشتراكك بنجاح.",
         "api_missing": "الخدمة غير متاحة حالياً بسبب نقص إعدادات الربط.",
         "req_error": "تعذّر إتمام الطلب حالياً. يرجى المحاولة لاحقاً.",
+        "per_page_lbl": "عدد البطاقات في الصفحة:",
+        "prev_page": "السابق",
+        "next_page": "التالي",
+        "page_of": "صفحة {cur} من {tot} ({cnt} نتيجة)",
+        "only_new_lbl": "الإضافات الجديدة فقط",
+        "compare_title": "مقارنة سريعة بين موقعين",
+        "cite_site_btn": "توليد اقتباس للموقع المحدد",
+        "export_lbl": "تصدير النتائج",
+        "share_bar_title": "مشاركة الصفحة الحالية",
     },
     "zgh": {
         "name": "Tamazight (Tarifit)",
@@ -193,6 +203,15 @@ UI = {
         "sub_ok": "Yettwajerred ujerrad nnek s rrbeḥ.",
         "api_missing": "Ameẓlu ur yelli ara imir-a s sebba n yisɣalen.",
         "req_error": "Yeggumma ad ikemmel usuter imir-a. Ɛreḍ ticki.",
+        "per_page_lbl": "Amḍan n tkarḍiwin deg usebtar:",
+        "prev_page": "Uḍfir",
+        "next_page": "Uḍfir d-itteddun",
+        "page_of": "Asebtar {cur} seg {tot} ({cnt} n yigemmaḍ)",
+        "only_new_lbl": "Tmerniwt tamaynut kan",
+        "compare_title": "Asentel gar sin n yimukan",
+        "cite_site_btn": "Sker taseddart i umkan yettwafernen",
+        "export_lbl": "Ssufeɣ igemmaḍ",
+        "share_bar_title": "Bḍu asebtar-a",
     },
     "fr": {
         "name": "Français",
@@ -270,6 +289,15 @@ UI = {
         "sub_ok": "Votre inscription a bien été enregistrée.",
         "api_missing": "Service indisponible pour le moment : clé API manquante.",
         "req_error": "Impossible de traiter la demande pour le moment. Réessayez plus tard.",
+        "per_page_lbl": "Cartes par page :",
+        "prev_page": "Précédent",
+        "next_page": "Suivant",
+        "page_of": "Page {cur} sur {tot} ({cnt} résultats)",
+        "only_new_lbl": "Ajouts récents uniquement",
+        "compare_title": "Comparaison rapide entre deux sites",
+        "cite_site_btn": "Générer une citation pour le site sélectionné",
+        "export_lbl": "Exporter les résultats",
+        "share_bar_title": "Partager cette page",
     },
     "en": {
         "name": "English",
@@ -347,6 +375,15 @@ UI = {
         "sub_ok": "Your subscription has been recorded.",
         "api_missing": "Service temporarily unavailable due to missing API credentials.",
         "req_error": "Unable to process the request right now. Please try again later.",
+        "per_page_lbl": "Cards per page:",
+        "prev_page": "Previous",
+        "next_page": "Next",
+        "page_of": "Page {cur} of {tot} ({cnt} results)",
+        "only_new_lbl": "New additions only",
+        "compare_title": "Quick comparison between two sites",
+        "cite_site_btn": "Generate citation for selected site",
+        "export_lbl": "Export results",
+        "share_bar_title": "Share this page",
     },
     "es": {
         "name": "Español",
@@ -424,6 +461,15 @@ UI = {
         "sub_ok": "Tu suscripción se ha registrado correctamente.",
         "api_missing": "Servicio no disponible por falta de credenciales API.",
         "req_error": "No se puede procesar la solicitud en este momento. Inténtalo más tarde.",
+        "per_page_lbl": "Tarjetas por página:",
+        "prev_page": "Anterior",
+        "next_page": "Siguiente",
+        "page_of": "Página {cur} de {tot} ({cnt} resultados)",
+        "only_new_lbl": "Solo novedades",
+        "compare_title": "Comparación rápida entre dos sitios",
+        "cite_site_btn": "Generar cita para el sitio seleccionado",
+        "export_lbl": "Exportar resultados",
+        "share_bar_title": "Compartir esta página",
     },
     "nl": {
         "name": "Nederlands",
@@ -501,6 +547,15 @@ UI = {
         "sub_ok": "Uw inschrijving is geregistreerd.",
         "api_missing": "Dienst tijdelijk niet beschikbaar wegens ontbrekende API-gegevens.",
         "req_error": "Kan het verzoek momenteel niet verwerken. Probeer het later opnieuw.",
+        "per_page_lbl": "Kaarten per pagina:",
+        "prev_page": "Vorige",
+        "next_page": "Volgende",
+        "page_of": "Pagina {cur} van {tot} ({cnt} resultaten)",
+        "only_new_lbl": "Alleen nieuwe toevoegingen",
+        "compare_title": "Snelle vergelijking tussen twee locaties",
+        "cite_site_btn": "Citaat genereren voor geselecteerde locatie",
+        "export_lbl": "Resultaten exporteren",
+        "share_bar_title": "Deel deze pagina",
     },
     "de": {
         "name": "Deutsch",
@@ -578,6 +633,15 @@ UI = {
         "sub_ok": "Ihre Anmeldung wurde gespeichert.",
         "api_missing": "Dienst vorübergehend nicht verfügbar (API-Zugangsdaten fehlen).",
         "req_error": "Anfrage kann derzeit nicht verarbeitet werden. Bitte später erneut versuchen.",
+        "per_page_lbl": "Karten pro Seite:",
+        "prev_page": "Zurück",
+        "next_page": "Weiter",
+        "page_of": "Seite {cur} von {tot} ({cnt} Ergebnisse)",
+        "only_new_lbl": "Nur Neueinträge",
+        "compare_title": "Schnellvergleich zwischen zwei Stätten",
+        "cite_site_btn": "Zitat für ausgewählte Stätte erstellen",
+        "export_lbl": "Ergebnisse exportieren",
+        "share_bar_title": "Diese Seite teilen",
     },
 }
 
@@ -1137,6 +1201,41 @@ def generate_daily_briefing(date_str, target_lang_code, target_lang_name, _api_k
     return ask_gemini(prompt, _api_key)
 
 
+def build_site_citation(title_val, fact_val, sources_val):
+    yr = datetime.now().year
+    apa_txt = f"{title_val}. ({yr}). {fact_val} [{sources_val}]."
+    slug = re.sub(r"[^a-zA-Z0-9]+", "_", title_val).strip("_").lower() or "archive_site"
+    bib_txt = (
+        f"@misc{{{slug}_{yr},\n"
+        f"  title={{{title_val}}},\n"
+        f"  note={{{fact_val}}},\n"
+        f"  howpublished={{{sources_val}}},\n"
+        f"  year={{{yr}}}\n"
+        f"}}"
+    )
+    return apa_txt, bib_txt
+
+
+def build_export_payload(rows, fmt):
+    if fmt == "JSON":
+        return json.dumps(rows, ensure_ascii=False, indent=2), "application/json", "archive_results.json"
+    if fmt == "CSV":
+        buf = io.StringIO()
+        writer = csv.DictWriter(buf, fieldnames=["title", "category", "fact", "sources", "lat", "lon", "date_added"])
+        writer.writeheader()
+        for r in rows:
+            writer.writerow({k: r.get(k, "") for k in writer.fieldnames})
+        return buf.getvalue(), "text/csv", "archive_results.csv"
+    lines = []
+    for r in rows:
+        lines.append(
+            f"- {r.get('title', '')} ({r.get('lat', '')}, {r.get('lon', '')})\n"
+            f"  {r.get('fact', '')}\n"
+            f"  [{r.get('sources', '')}]"
+        )
+    return "\n\n".join(lines), "text/plain", "archive_results.txt"
+
+
 def tifinagh_to_latin(text):
     for t, l in sorted(TIFINAGH_TO_LATIN.items(), key=lambda x: -len(next(iter(x)))):
         text = text.replace(t, l)
@@ -1271,11 +1370,11 @@ def render_mini_share(item_title, prefix_label="", subtitle_override="", key_suf
     encoded_url = requests.utils.quote(share_target_url, safe="")
     safe_txt = requests.utils.quote(f"{full_label} | {t_curr['name']} | {share_target_url}")
 
-    fb_u = f"[https://www.facebook.com/sharer/sharer.php?u=](https://www.facebook.com/sharer/sharer.php?u=){encoded_url}&quote={safe_txt}"
-    ig_u = "[https://www.instagram.com/](https://www.instagram.com/)"
-    tt_u = "[https://www.tiktok.com/upload](https://www.tiktok.com/upload)"
-    wa_u = f"[https://api.whatsapp.com/send?text=](https://api.whatsapp.com/send?text=){safe_txt}"
-    x_u = f"[https://twitter.com/intent/tweet?text=](https://twitter.com/intent/tweet?text=){safe_txt}"
+    fb_u = f"https://www.facebook.com/sharer/sharer.php?u={encoded_url}&quote={safe_txt}"
+    ig_u = "https://www.instagram.com/"
+    tt_u = "https://www.tiktok.com/upload"
+    wa_u = f"https://api.whatsapp.com/send?text={safe_txt}"
+    x_u = f"https://twitter.com/intent/tweet?text={safe_txt}"
 
     svg_fb = '<svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>'
     svg_ig = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.5" fill="white" stroke="none"/></svg>'
@@ -1326,6 +1425,8 @@ if "nav_index" not in st.session_state:
     st.session_state.nav_index = 0
 if "map_focus" not in st.session_state:
     st.session_state.map_focus = ""
+if "archive_page" not in st.session_state:
+    st.session_state.archive_page = 1
 if "scroll_target" not in st.session_state:
     st.session_state.scroll_target = "top"
 if "auto_cycle_active" not in st.session_state:
@@ -1407,24 +1508,28 @@ with c1:
     if st.button(f"{T['s1_t']}\n{T['s1_d']}", key="btn_s1", use_container_width=True):
         st.session_state.nav_index = 0
         st.session_state.map_focus = "Afsou"
+        st.session_state.archive_page = 1
         st.session_state.scroll_target = "content"
         st.rerun()
 with c2:
     if st.button(f"{T['s2_t']}\n{T['s2_d']}", key="btn_s2", use_container_width=True):
         st.session_state.nav_index = 0
         st.session_state.map_focus = "Tafoughalt"
+        st.session_state.archive_page = 1
         st.session_state.scroll_target = "content"
         st.rerun()
 with c3:
     if st.button(f"{T['s3_t']}\n{T['s3_d']}", key="btn_s3", use_container_width=True):
         st.session_state.nav_index = 0
         st.session_state.map_focus = "Amejjaou"
+        st.session_state.archive_page = 1
         st.session_state.scroll_target = "content"
         st.rerun()
 with c4:
     if st.button(f"{len(FULL_KB)} {T['s4_t']}\n{T['s4_d']}", key="btn_s4", use_container_width=True):
         st.session_state.nav_index = 0
         st.session_state.map_focus = ""
+        st.session_state.archive_page = 1
         st.session_state.scroll_target = "content"
         st.rerun()
 
@@ -1443,6 +1548,7 @@ if section == T["nav"][0]:
         with col_sp_btn:
             if st.button(T["clear_spot"], key="btn_clear_spot", use_container_width=True):
                 st.session_state.map_focus = ""
+                st.session_state.archive_page = 1
                 st.rerun()
         st.markdown(
             f'<div class="reading-card" style="border-color:#d97706;">{spot_html}</div>',
@@ -1452,28 +1558,45 @@ if section == T["nav"][0]:
         st.divider()
 
     st.subheader(f"{T['nav'][0]} ({len(FULL_KB)})")
-    col_m1, col_m2 = st.columns((1, 1))
+    col_m1, col_m2, col_m3 = st.columns((1.2, 1.4, 1.0))
     with col_m1:
         map_style = st.selectbox(T["map_layer"], (T["map_sat"], T["map_str"]))
     with col_m2:
         cat_options = (T["cat_all"],) + tuple(T["cats"].values())
         selected_cat_label = st.selectbox(T["cat_filter"], cat_options)
+    with col_m3:
+        per_page_val = st.selectbox(T["per_page_lbl"], (3, 6, 12), index=1)
+
     rev_cats = {v: k for k, v in T["cats"].items()}
     selected_cat_key = rev_cats.get(selected_cat_label, "all")
 
-    col_s1, col_s2 = st.columns((3.5, 1.2))
+    col_s1, col_s2, col_s3 = st.columns((2.6, 1.1, 1.0))
     with col_s1:
         search_kb = st.text_input(T["search_ph"], value=st.session_state.map_focus, max_chars=120)
     with col_s2:
+        only_new = st.checkbox(T["only_new_lbl"], value=False)
+    with col_s3:
         if st.button(T["clear_spot"], use_container_width=True):
             st.session_state.map_focus = ""
+            st.session_state.archive_page = 1
             st.rerun()
 
     filtered_kb = list(
         s
         for s in reversed(FULL_KB)
         if (selected_cat_key == "all" or s.get("category") == selected_cat_key)
-        and (not search_kb or search_kb.lower() in (s.get("title", "") + s.get("fact", "")).lower())
+        and (not only_new or str(s.get("date_added", "")) != "2026-01-01")
+        and (
+            not search_kb
+            or search_kb.lower()
+            in (
+                str(s.get("title", ""))
+                + " "
+                + str(s.get("fact", ""))
+                + " "
+                + str(s.get("sources", ""))
+            ).lower()
+        )
     )
 
     center_lat, center_lon, zoom_lvl = (34.95, -3.80, 7)
@@ -1511,7 +1634,7 @@ if section == T["nav"][0]:
         )
         s_tit = sanitize_text(loc_t, 200)
         s_fct = sanitize_text(loc_f, 500)
-        sat_link = f"[https://www.google.com/maps/](https://www.google.com/maps/)@{site['lat']},{site['lon']},15z/data=!3m1!1e3"
+        sat_link = f"https://www.google.com/maps/@{site['lat']},{site['lon']},15z/data=!3m1!1e3"
         popup_html = (
             f'<div style="width:250px; font-family:sans-serif; color:#0f172a;">'
             f'<b style="color:#0f172a;">{s_tit}</b><br>'
@@ -1525,10 +1648,36 @@ if section == T["nav"][0]:
             tooltip=s_tit,
             icon=folium.Icon(color=m_color, icon=m_icon),
         ).add_to(m)
-    st_folium(m, width=None, height=480, returned_objects=list())
+    st_folium(m, width=None, height=460, returned_objects=list())
     st.divider()
 
-    for idx, site in enumerate(filtered_kb):
+    total_items = len(filtered_kb)
+    total_pages = max(1, (total_items + per_page_val - 1) // per_page_val)
+    cur_page = max(1, min(int(st.session_state.archive_page), total_pages))
+    st.session_state.archive_page = cur_page
+
+    start_idx = (cur_page - 1) * per_page_val
+    end_idx = start_idx + per_page_val
+    page_items = filtered_kb[start_idx:end_idx]
+
+    p_col1, p_col2, p_col3 = st.columns((1, 2, 1))
+    with p_col1:
+        if st.button(T["prev_page"], key="btn_prev_pg", disabled=(cur_page <= 1), use_container_width=True):
+            st.session_state.archive_page = cur_page - 1
+            st.rerun()
+    with p_col2:
+        st.markdown(
+            f"<div style='text-align:center; font-weight:700; padding-top:12px;'>"
+            f"{sanitize_text(T['page_of'].format(cur=cur_page, tot=total_pages, cnt=total_items), 120)}</div>",
+            unsafe_allow_html=True,
+        )
+    with p_col3:
+        if st.button(T["next_page"], key="btn_next_pg", disabled=(cur_page >= total_pages), use_container_width=True):
+            st.session_state.archive_page = cur_page + 1
+            st.rerun()
+
+    for rel_idx, site in enumerate(page_items):
+        abs_idx = start_idx + rel_idx
         loc_title, loc_fact, loc_sources = localize_site_entry(
             site.get("title", ""),
             site.get("fact", ""),
@@ -1538,7 +1687,7 @@ if section == T["nav"][0]:
             api_key,
         )
         cat_lbl = T["cats"].get(site.get("category", "zenata"), "")
-        sat_url = f"[https://www.google.com/maps/](https://www.google.com/maps/)@{site['lat']},{site['lon']},15z/data=!3m1!1e3"
+        sat_url = f"https://www.google.com/maps/@{site['lat']},{site['lon']},15z/data=!3m1!1e3"
         img_url = fetch_wikimedia_image(site.get("img_query") or site.get("title", ""))
         col_img, col_txt = st.columns((1, 2))
         with col_img:
@@ -1557,7 +1706,35 @@ if section == T["nav"][0]:
                 f"</div>",
                 unsafe_allow_html=True,
             )
-            render_mini_share(loc_title, subtitle_override=loc_fact, key_suffix=f"kb_{idx}")
+            render_mini_share(loc_title, subtitle_override=loc_fact, key_suffix=f"kb_{abs_idx}")
+
+    if len(filtered_kb) >= 2:
+        st.divider()
+        with st.expander(T["compare_title"]):
+            titles_list = [s.get("title", "") for s in filtered_kb]
+            cc1, cc2 = st.columns(2)
+            with cc1:
+                s_a = st.selectbox("A", titles_list, index=0, key="cmp_a", label_visibility="collapsed")
+            with cc2:
+                s_b = st.selectbox("B", titles_list, index=min(1, len(titles_list) - 1), key="cmp_b", label_visibility="collapsed")
+            obj_a = next((x for x in filtered_kb if x.get("title") == s_a), filtered_kb[0])
+            obj_b = next((x for x in filtered_kb if x.get("title") == s_b), filtered_kb[-1])
+            ta, fa, sa = localize_site_entry(obj_a.get("title", ""), obj_a.get("fact", ""), obj_a.get("sources", ""), lang_code, T["name"], api_key)
+            tb, fb, sb = localize_site_entry(obj_b.get("title", ""), obj_b.get("fact", ""), obj_b.get("sources", ""), lang_code, T["name"], api_key)
+            d1, d2 = st.columns(2)
+            with d1:
+                st.markdown(f'<div class="reading-card"><b>{sanitize_text(ta, 180)}</b><br>{sanitize_text(fa, 500)}<br><small>{obj_a.get("lat")}, {obj_a.get("lon")} | {sanitize_text(sa, 180)}</small></div>', unsafe_allow_html=True)
+            with d2:
+                st.markdown(f'<div class="reading-card"><b>{sanitize_text(tb, 180)}</b><br>{sanitize_text(fb, 500)}<br><small>{obj_b.get("lat")}, {obj_b.get("lon")} | {sanitize_text(sb, 180)}</small></div>', unsafe_allow_html=True)
+
+    if filtered_kb:
+        st.divider()
+        ex_c1, ex_c2 = st.columns((1.5, 2.5))
+        with ex_c1:
+            ex_fmt = st.selectbox(T["export_lbl"], ("JSON", "CSV", "TXT"), key="exp_fmt_sel")
+        with ex_c2:
+            payload_str, mime_str, file_nm = build_export_payload(filtered_kb, ex_fmt)
+            st.download_button(f"{T['export_lbl']} ({ex_fmt})", data=payload_str, file_name=file_nm, mime=mime_str, key="btn_exp_dl")
 
 elif section == T["nav"][1]:
     st.subheader(f"{T['nav'][1]} ({T['name']})")
@@ -1685,6 +1862,17 @@ elif section == T["nav"][5]:
 
 elif section == T["nav"][6]:
     st.subheader(f"{T['nav'][6]} ({T['name']})")
+    if FULL_KB:
+        site_titles = [s.get("title", "") for s in FULL_KB]
+        chosen_site_title = st.selectbox(T["search_ph"], site_titles, key="dyn_cite_sel")
+        if st.button(T["cite_site_btn"], key="btn_dyn_cite"):
+            sel_obj = next((x for x in FULL_KB if x.get("title") == chosen_site_title), FULL_KB[0])
+            lt, lf, ls = localize_site_entry(sel_obj.get("title", ""), sel_obj.get("fact", ""), sel_obj.get("sources", ""), lang_code, T["name"], api_key)
+            apa_out, bib_out = build_site_citation(lt, lf, ls)
+            st.markdown(f'<div class="reading-card">{sanitize_text(apa_out, 800)}</div>', unsafe_allow_html=True)
+            st.code(bib_out, language="bibtex")
+        st.divider()
+
     for idx, c in enumerate(ACADEMIC_CITATIONS):
         st.markdown(f'<div class="reading-card"><b>{c["topic"]}</b><br><br>{c["apa"]}</div>', unsafe_allow_html=True)
         render_mini_share(c["topic"], subtitle_override=c["apa"][:240], key_suffix=f"apa_{idx}")
@@ -1852,7 +2040,7 @@ elif section == T["nav"][10]:
             )
 
 st.divider()
-st.markdown(f"**{sanitize_text(T['hero'], 200)}**")
+st.markdown(f"**{sanitize_text(T['share_bar_title'], 120)} — {sanitize_text(T['hero'], 180)}**")
 render_mini_share(T["hero"], subtitle_override=T["sub"], key_suffix="footer_full")
 
 col_ft1, col_ft2 = st.columns((1.1, 2.9))
