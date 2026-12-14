@@ -37,8 +37,9 @@ st.set_page_config(
     layout="wide",
 )
 
-LANG_PIPELINE_VERSION = "v5_strict_images"
+LANG_PIPELINE_VERSION = "v6_category_carousel"
 
+CATEGORY_ORDER = ("fortress", "capital", "cave", "zenata")
 
 UI = {
     "ar": {
@@ -63,8 +64,6 @@ UI = {
         "menu_lbl": "القائمة الرئيسية",
         "spotlight_badge": "ملف مختار",
         "clear_spot": "عرض الكل",
-        "focus_site_btn": "تركيز على هذا الموقع",
-        "focused_badge": "موقع مُمَركَز حالياً",
         "hero": "البوابة العالمية للهوية الأمازيغية وتاريخ الريف الكبير والمور",
         "sub": "منظومة أكاديمية ودبلوماسية ذاتية التوسع لتوثيق حضارة الريف وأمجاو والمور أمام العالم والمؤسسات الدولية",
         "support_btn": "دعم الأرشيف",
@@ -94,7 +93,7 @@ UI = {
         "chat_ph": "اسأل عن الريف، أمجاو، المور، وليلي...",
         "search_ph": "ابحث (أمجاو، وليلي، تافوغالت، نكور)...",
         "cat_filter": "تصنيف المواقع حسب الطبيعة:",
-        "cat_all": "جميع المواقع",
+        "cat_all": "جميع الفئات",
         "cats": {
             "fortress": "قلاع وحصون دفاعية",
             "capital": "حواضر وعواصم المور والإمارات",
@@ -119,10 +118,9 @@ UI = {
         "sub_ok": "تم تسجيل اشتراكك بنجاح.",
         "api_missing": "الخدمة غير متاحة حالياً بسبب نقص إعدادات الربط.",
         "req_error": "تعذّر إتمام الطلب حالياً. يرجى المحاولة لاحقاً.",
-        "per_page_lbl": "عدد البطاقات في الصفحة:",
-        "prev_page": "السابق",
-        "next_page": "التالي",
-        "page_of": "صفحة {cur} من {tot} ({cnt} نتيجة)",
+        "prev_page": "◀ السابق",
+        "next_page": "التالي ▶",
+        "site_of": "موقع {cur} من {tot}",
         "only_new_lbl": "الإضافات الجديدة فقط",
         "compare_title": "مقارنة سريعة بين موقعين",
         "cite_site_btn": "توليد اقتباس للموقع المحدد",
@@ -151,8 +149,6 @@ UI = {
         "menu_lbl": "Umuɣ Agejdan",
         "spotlight_badge": "Akaram Ufrin",
         "clear_spot": "Sken Akk",
-        "focus_site_btn": "Sers afus ɣef umkan-a",
-        "focused_badge": "Amkan yettwafernen imir-a",
         "hero": "Tawwurt Tameqqrant n Tmagit Tamaziɣt, Imuriyen d Umezruy n Arrif Ameqqran",
         "sub": "Anagraw ussnan d udiblumasi i uḥraz n tɣerma n Arrif, Amjaw d Imuriyen zdat tuddsiwin timaḍlanin",
         "support_btn": "Adhal n Uɣrab",
@@ -182,7 +178,7 @@ UI = {
         "chat_ph": "Seqsa ɣef Arrif, Amjaw, Imuriyen, Walili...",
         "search_ph": "Nadi (Amjaw, Walili, Tafuɣalt, Nkur)...",
         "cat_filter": "Asesmel n yimukan s wudem nsen:",
-        "cat_all": "Akk Imukan",
+        "cat_all": "Akk Taggayin",
         "cats": {
             "fortress": "Tiɣermin d Lḥuṣun n Umzaɣ",
             "capital": "Timdinin n Imuriyen d Tgeldiwin",
@@ -207,10 +203,9 @@ UI = {
         "sub_ok": "Yettwajerred ujerrad nnek s rrbeḥ.",
         "api_missing": "Ameẓlu ur yelli ara imir-a s sebba n yisɣalen.",
         "req_error": "Yeggumma ad ikemmel usuter imir-a. Ɛreḍ ticki.",
-        "per_page_lbl": "Amḍan n tkarḍiwin deg usebtar:",
-        "prev_page": "Uḍfir",
-        "next_page": "Uḍfir d-itteddun",
-        "page_of": "Asebtar {cur} seg {tot} ({cnt} n yigemmaḍ)",
+        "prev_page": "◀ Uḍfir",
+        "next_page": "Uḍfir d-itteddun ▶",
+        "site_of": "Amkan {cur} seg {tot}",
         "only_new_lbl": "Tmerniwt tamaynut kan",
         "compare_title": "Asentel gar sin n yimukan",
         "cite_site_btn": "Sker taseddart i umkan yettwafernen",
@@ -239,8 +234,6 @@ UI = {
         "menu_lbl": "Menu principal",
         "spotlight_badge": "Dossier sélectionné",
         "clear_spot": "Tout afficher",
-        "focus_site_btn": "Centrer sur ce site",
-        "focused_badge": "Site ciblé",
         "hero": "Portail Mondial de l'Identité Amazighe, des Maures et du Grand Rif",
         "sub": "Référence académique et diplomatique documentant la civilisation du Rif, d'Amejjaou et des Maures auprès des institutions internationales",
         "support_btn": "Soutenir l'archive",
@@ -270,7 +263,7 @@ UI = {
         "chat_ph": "Posez une question sur le Rif, Amejjaou, les Maures, Volubilis...",
         "search_ph": "Rechercher (Amejjaou, Volubilis, Tafoughalt, Nekor)...",
         "cat_filter": "Classer les sites selon leur nature :",
-        "cat_all": "Tous les sites",
+        "cat_all": "Toutes les catégories",
         "cats": {
             "fortress": "Forteresses et places défensives",
             "capital": "Cités, capitales maures et émirats",
@@ -295,10 +288,9 @@ UI = {
         "sub_ok": "Votre inscription a bien été enregistrée.",
         "api_missing": "Service indisponible pour le moment : clé API manquante.",
         "req_error": "Impossible de traiter la demande pour le moment. Réessayez plus tard.",
-        "per_page_lbl": "Cartes par page :",
-        "prev_page": "Précédent",
-        "next_page": "Suivant",
-        "page_of": "Page {cur} sur {tot} ({cnt} résultats)",
+        "prev_page": "◀ Précédent",
+        "next_page": "Suivant ▶",
+        "site_of": "Site {cur} sur {tot}",
         "only_new_lbl": "Ajouts récents uniquement",
         "compare_title": "Comparaison rapide entre deux sites",
         "cite_site_btn": "Générer une citation pour le site sélectionné",
@@ -327,8 +319,6 @@ UI = {
         "menu_lbl": "Main Menu",
         "spotlight_badge": "Featured Dossier",
         "clear_spot": "Show All",
-        "focus_site_btn": "Focus on this site",
-        "focused_badge": "Focused site",
         "hero": "Global Portal of Amazigh Identity, the Mauri, and Greater Rif History",
         "sub": "Self-expanding academic and diplomatic system documenting Rif, Amejjaou, and Mauri civilization for global institutions",
         "support_btn": "Support Archive",
@@ -358,7 +348,7 @@ UI = {
         "chat_ph": "Ask about the Rif, Amejjaou, the Mauri, Volubilis...",
         "search_ph": "Search (Amejjaou, Volubilis, Tafoughalt, Nekor)...",
         "cat_filter": "Filter sites by nature:",
-        "cat_all": "All Sites",
+        "cat_all": "All Categories",
         "cats": {
             "fortress": "Fortresses & Defensive Strongholds",
             "capital": "Mauri Capitals, Cities & Emirates",
@@ -383,10 +373,9 @@ UI = {
         "sub_ok": "Your subscription has been recorded.",
         "api_missing": "Service temporarily unavailable due to missing API credentials.",
         "req_error": "Unable to process the request right now. Please try again later.",
-        "per_page_lbl": "Cards per page:",
-        "prev_page": "Previous",
-        "next_page": "Next",
-        "page_of": "Page {cur} of {tot} ({cnt} results)",
+        "prev_page": "◀ Previous",
+        "next_page": "Next ▶",
+        "site_of": "Site {cur} of {tot}",
         "only_new_lbl": "New additions only",
         "compare_title": "Quick comparison between two sites",
         "cite_site_btn": "Generate citation for selected site",
@@ -415,8 +404,6 @@ UI = {
         "menu_lbl": "Menú principal",
         "spotlight_badge": "Expediente destacado",
         "clear_spot": "Mostrar todo",
-        "focus_site_btn": "Centrar en este sitio",
-        "focused_badge": "Sitio enfocado",
         "hero": "Portal Global de la Identidad Amazigh, los Mauros y la Historia del Gran Rif",
         "sub": "Sistema académico y diplomático de expansión continua para documentar la civilización del Rif, Amejjaou y los Mauros",
         "support_btn": "Apoyar el archivo",
@@ -446,7 +433,7 @@ UI = {
         "chat_ph": "Pregunta sobre el Rif, Amejjaou, los Mauros, Volubilis...",
         "search_ph": "Buscar (Amejjaou, Volubilis, Tafoughalt, Nekor)...",
         "cat_filter": "Clasificar sitios según su naturaleza:",
-        "cat_all": "Todos los sitios",
+        "cat_all": "Todas las categorías",
         "cats": {
             "fortress": "Fortalezas y plazas defensivas",
             "capital": "Capitales mauras, ciudades y emiratos",
@@ -471,10 +458,9 @@ UI = {
         "sub_ok": "Tu suscripción se ha registrado correctamente.",
         "api_missing": "Servicio no disponible por falta de credenciales API.",
         "req_error": "No se puede procesar la solicitud en este momento. Inténtalo más tarde.",
-        "per_page_lbl": "Tarjetas por página:",
-        "prev_page": "Anterior",
-        "next_page": "Siguiente",
-        "page_of": "Página {cur} de {tot} ({cnt} resultados)",
+        "prev_page": "◀ Anterior",
+        "next_page": "Siguiente ▶",
+        "site_of": "Sitio {cur} de {tot}",
         "only_new_lbl": "Solo novedades",
         "compare_title": "Comparación rápida entre dos sitios",
         "cite_site_btn": "Generar cita para el sitio seleccionado",
@@ -503,8 +489,6 @@ UI = {
         "menu_lbl": "Hoofdmenu",
         "spotlight_badge": "Uitgelicht dossier",
         "clear_spot": "Alles tonen",
-        "focus_site_btn": "Focus op deze locatie",
-        "focused_badge": "Gefocuste locatie",
         "hero": "Wereldportaal voor Amazigh-identiteit, de Mauri en de Geschiedenis van het Grote Rif",
         "sub": "Zelfuitbreidend academisch en diplomatiek systeem om de beschaving van het Rif, Amejjaou en de Mauri te documenteren",
         "support_btn": "Steun het archief",
@@ -534,7 +518,7 @@ UI = {
         "chat_ph": "Vraag over het Rif, Amejjaou, de Mauri, Volubilis...",
         "search_ph": "Zoeken (Amejjaou, Volubilis, Tafoughalt, Nekor)...",
         "cat_filter": "Filter locaties op aard:",
-        "cat_all": "Alle locaties",
+        "cat_all": "Alle categorieën",
         "cats": {
             "fortress": "Vestingen en verdedigingswerken",
             "capital": "Maurische hoofdsteden, steden en emiraten",
@@ -559,10 +543,9 @@ UI = {
         "sub_ok": "Uw inschrijving is geregistreerd.",
         "api_missing": "Dienst tijdelijk niet beschikbaar wegens ontbrekende API-gegevens.",
         "req_error": "Kan het verzoek momenteel niet verwerken. Probeer het later opnieuw.",
-        "per_page_lbl": "Kaarten per pagina:",
-        "prev_page": "Vorige",
-        "next_page": "Volgende",
-        "page_of": "Pagina {cur} van {tot} ({cnt} resultaten)",
+        "prev_page": "◀ Vorige",
+        "next_page": "Volgende ▶",
+        "site_of": "Locatie {cur} van {tot}",
         "only_new_lbl": "Alleen nieuwe toevoegingen",
         "compare_title": "Snelle vergelijking tussen twee locaties",
         "cite_site_btn": "Citaat genereren voor geselecteerde locatie",
@@ -591,8 +574,6 @@ UI = {
         "menu_lbl": "Hauptmenü",
         "spotlight_badge": "Ausgewähltes Dossier",
         "clear_spot": "Alle anzeigen",
-        "focus_site_btn": "Auf diese Stätte fokussieren",
-        "focused_badge": "Fokussierte Stätte",
         "hero": "Weltportal für Amazigh-Identität, die Mauren und die Geschichte des Großen Rif",
         "sub": "Selbsterweiterndes akademisches und diplomatisches System zur Dokumentation der Rif-, Amejjaou- und Mauren-Zivilisation",
         "support_btn": "Archiv unterstützen",
@@ -622,7 +603,7 @@ UI = {
         "chat_ph": "Frage zu Rif, Amejjaou, den Mauren, Volubilis...",
         "search_ph": "Suchen (Amejjaou, Volubilis, Tafoughalt, Nekor)...",
         "cat_filter": "Stätten nach Art filtern:",
-        "cat_all": "Alle Stätten",
+        "cat_all": "Alle Kategorien",
         "cats": {
             "fortress": "Festungen und Wehranlagen",
             "capital": "Maurische Hauptstädte, Städte und Emirate",
@@ -647,10 +628,9 @@ UI = {
         "sub_ok": "Ihre Anmeldung wurde gespeichert.",
         "api_missing": "Dienst vorübergehend nicht verfügbar (API-Zugangsdaten fehlen).",
         "req_error": "Anfrage kann derzeit nicht verarbeitet werden. Bitte später erneut versuchen.",
-        "per_page_lbl": "Karten pro Seite:",
-        "prev_page": "Zurück",
-        "next_page": "Weiter",
-        "page_of": "Seite {cur} von {tot} ({cnt} Ergebnisse)",
+        "prev_page": "◀ Zurück",
+        "next_page": "Weiter ▶",
+        "site_of": "Stätte {cur} von {tot}",
         "only_new_lbl": "Nur Neueinträge",
         "compare_title": "Schnellvergleich zwischen zwei Stätten",
         "cite_site_btn": "Zitat für ausgewählte Stätte erstellen",
@@ -720,9 +700,9 @@ css_lines = (
     f"@import url('{font_url}');",
     "html, body, [class*='css'] { font-family: 'Cairo', 'Inter', sans-serif; direction: ltr !important; scroll-behavior: smooth; }",
     ".stApp, [data-testid='stAppViewContainer'], [data-testid='stHeader'] { background-color: #f8fafc !important; color: #0f172a !important; }",
-    ".main .block-container { max-width: 960px !important; width: 100% !important; margin-left: auto !important; margin-right: auto !important; padding-top: 0.75rem !important; padding-bottom: 2rem !important; }",
+    ".main .block-container { max-width: 960px !important; width: 100% !important; margin-left: auto !important; margin-right: auto !important; padding-top: 0.7rem !important; padding-bottom: 1.8rem !important; }",
     "p, span, label, h1, h2, h3, h4, li, div { color: #0f172a; }",
-    "hr { margin-top: 0.55rem !important; margin-bottom: 0.65rem !important; border-color: #e2e8f0 !important; }",
+    "hr { margin-top: 0.45rem !important; margin-bottom: 0.55rem !important; border-color: #e2e8f0 !important; }",
     "input, textarea, select, [data-baseweb='input'], [data-baseweb='textarea'], [data-baseweb='select'] > div { background-color: #ffffff !important; color: #0f172a !important; border: 1px solid #94a3b8 !important; border-radius: 9px !important; min-height: 40px !important; height: 40px !important; box-sizing: border-box !important; }",
     "[data-baseweb='textarea'], textarea { height: auto !important; min-height: 76px !important; }",
     "input::placeholder, textarea::placeholder { color: #64748b !important; opacity: 1 !important; font-size: 0.86rem !important; }",
@@ -730,21 +710,20 @@ css_lines = (
     "div[data-baseweb='popover'], ul[role='listbox'], li[role='option'], li[role='option'] * { background-color: #ffffff !important; color: #0f172a !important; }",
     "li[role='option']:hover, li[role='option']:hover * { background-color: #e0f2fe !important; color: #0369a1 !important; }",
     "[data-testid='stVerticalBlock']:has(.sticky-nav-marker) { position: sticky !important; top: 2.25rem !important; z-index: 999 !important; background-color: rgba(248, 250, 252, 0.98) !important; backdrop-filter: blur(6px) !important; padding: 4px 4px !important; border-bottom: 2px solid #d97706 !important; }",
-    ".stButton > button, .stDownloadButton > button { background-color: #1d4ed8 !important; color: #ffffff !important; border: none !important; border-radius: 9px !important; font-weight: 700 !important; min-height: 42px !important; width: 100% !important; display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; line-height: 1.2 !important; }",
-    ".stLinkButton > a { background-color: #ffffff !important; color: #0f172a !important; border: 1px solid #94a3b8 !important; border-radius: 9px !important; font-weight: 700 !important; min-height: 42px !important; width: 100% !important; display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; line-height: 1.2 !important; }",
+    ".stButton > button, .stDownloadButton > button { background-color: #1d4ed8 !important; color: #ffffff !important; border: none !important; border-radius: 9px !important; font-weight: 700 !important; min-height: 40px !important; width: 100% !important; display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; line-height: 1.2 !important; }",
+    ".stLinkButton > a { background-color: #ffffff !important; color: #0f172a !important; border: 1px solid #94a3b8 !important; border-radius: 9px !important; font-weight: 700 !important; min-height: 40px !important; width: 100% !important; display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; line-height: 1.2 !important; }",
     ".stLinkButton > a * { color: #0f172a !important; }",
     ".stButton > button *, .stDownloadButton > button * { color: #ffffff !important; }",
     ".png-toggle-btn .stButton > button { min-height: 30px !important; height: 30px !important; padding: 0 10px !important; width: auto !important; min-width: 64px !important; background-color: #0f172a !important; font-size: 0.78rem !important; }",
-    ".hero-box { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0f766e 100%); width: 100% !important; padding: 1.15rem 1rem; border-radius: 14px; text-align: center; margin-bottom: 0.55rem; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12); border-bottom: 4px solid #d97706; box-sizing: border-box !important; }",
-    ".hero-title { font-size: 1.5rem; font-weight: 900; margin-bottom: 0.3rem; color: #ffffff !important; line-height: 1.28; }",
-    ".hero-sub { font-size: 0.92rem; color: #e2e8f0 !important; max-width: 820px; margin: 0 auto; line-height: 1.45; }",
-    f".reading-card {{ width: 100% !important; background: #ffffff; border: 1px solid #cbd5e1; border-{border_side_ref}: 5px solid #0284c7; padding: 0.95rem 1.05rem; border-radius: 10px; margin-bottom: 0.55rem; line-height: 1.65; font-size: 0.98rem; color: #0f172a !important; box-shadow: 0 2px 8px rgba(0,0,0,0.03); text-align: {text_align_ref}; box-sizing: border-box !important; }}",
-    f".focused-card {{ border-color: #d97706 !important; border-{border_side_ref}: 6px solid #d97706 !important; background: #fffbeb !important; }}",
-    ".cal-bar-box { width: 100% !important; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 9px; padding: 0 12px; min-height: 42px; height: 42px; display: flex; align-items: center; justify-content: flex-start; font-weight: 700; box-sizing: border-box !important; }",
-    ".cat-badge { background: #e0f2fe; color: #0369a1 !important; border: 1px solid #38bdf8; padding: 2px 10px; border-radius: 16px; font-weight: bold; display: inline-block; margin-bottom: 6px; font-size: 0.82rem; }",
-    ".focus-badge { background: #fef3c7; color: #92400e !important; border: 1px solid #f59e0b; padding: 2px 10px; border-radius: 16px; font-weight: bold; display: inline-block; margin-bottom: 6px; margin-inline-start: 6px; font-size: 0.82rem; }",
+    ".hero-box { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0f766e 100%); width: 100% !important; padding: 1.05rem 0.95rem; border-radius: 14px; text-align: center; margin-bottom: 0.45rem; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12); border-bottom: 4px solid #d97706; box-sizing: border-box !important; }",
+    ".hero-title { font-size: 1.45rem; font-weight: 900; margin-bottom: 0.25rem; color: #ffffff !important; line-height: 1.28; }",
+    ".hero-sub { font-size: 0.9rem; color: #e2e8f0 !important; max-width: 820px; margin: 0 auto; line-height: 1.42; }",
+    f".reading-card {{ width: 100% !important; background: #ffffff; border: 1px solid #cbd5e1; border-{border_side_ref}: 5px solid #0284c7; padding: 0.9rem 1rem; border-radius: 10px; margin-bottom: 0.45rem; line-height: 1.62; font-size: 0.96rem; color: #0f172a !important; box-shadow: 0 2px 8px rgba(0,0,0,0.03); text-align: {text_align_ref}; box-sizing: border-box !important; }}",
+    ".cat-section-header { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 0.5rem 0.85rem; margin-top: 0.65rem; margin-bottom: 0.45rem; font-weight: 800; color: #1e3a8a !important; display: flex; align-items: center; justify-content: space-between; }",
+    ".cal-bar-box { width: 100% !important; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 9px; padding: 0 12px; min-height: 40px; height: 40px; display: flex; align-items: center; justify-content: flex-start; font-weight: 700; box-sizing: border-box !important; }",
+    ".cat-badge { background: #e0f2fe; color: #0369a1 !important; border: 1px solid #38bdf8; padding: 2px 10px; border-radius: 16px; font-weight: bold; display: inline-block; margin-bottom: 5px; font-size: 0.8rem; }",
     ".back-to-top { position: fixed; top: auto !important; bottom: 16px !important; right: 14px !important; left: auto !important; background: rgba(217, 119, 6, 0.94); color: #ffffff !important; padding: 5px 10px; border-radius: 50px; font-weight: 800; font-size: 0.78rem; text-decoration: none; z-index: 1000; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); }",
-    "@media (max-width: 768px) { .main .block-container { padding-bottom: 4.2rem !important; padding-left: 0.65rem !important; padding-right: 0.65rem !important; } .hero-box { padding: 0.9rem 0.75rem; border-radius: 12px; } .hero-title { font-size: 1.2rem; } .hero-sub { font-size: 0.84rem; } .reading-card { padding: 0.8rem 0.85rem; margin-bottom: 0.45rem; font-size: 0.94rem; } .stButton > button, .stDownloadButton > button, .stLinkButton > a { min-height: 40px !important; font-size: 0.84rem !important; } .png-toggle-btn .stButton > button { min-height: 30px !important; height: 30px !important; font-size: 0.76rem !important; } .back-to-top { bottom: 48px !important; right: 10px !important; padding: 4px 8px !important; font-size: 0.72rem !important; opacity: 0.94; } }",
+    "@media (max-width: 768px) { .main .block-container { padding-bottom: 4.2rem !important; padding-left: 0.6rem !important; padding-right: 0.6rem !important; } .hero-box { padding: 0.85rem 0.7rem; border-radius: 12px; } .hero-title { font-size: 1.18rem; } .hero-sub { font-size: 0.83rem; } .reading-card { padding: 0.75rem 0.85rem; margin-bottom: 0.4rem; font-size: 0.93rem; } .stButton > button, .stDownloadButton > button, .stLinkButton > a { min-height: 38px !important; font-size: 0.83rem !important; } .png-toggle-btn .stButton > button { min-height: 30px !important; height: 30px !important; font-size: 0.76rem !important; } .back-to-top { bottom: 48px !important; right: 10px !important; padding: 4px 8px !important; font-size: 0.72rem !important; opacity: 0.94; } }",
     '</style><a href="#top-anchor" class="back-to-top">⬆️ Top</a>',
 )
 st.markdown("\n".join(css_lines), unsafe_allow_html=True)
@@ -919,7 +898,7 @@ BASE_KB = (
     {"category": "cave", "title": "Ifri n'Ammar Cave (Afsou)", "img_query": "Ifri n Ammar", "fact": "175,000 years of continuous human occupation and 82,000 BP shell beads in Afsou.", "sources": "INSAP / DAI", "lat": 34.8667, "lon": -3.6500, "date_added": "2026-01-01"},
     {"category": "zenata", "title": "Oued Kert Estuary & Mauri Tumuli", "img_query": "Oued Kert", "fact": "Indigenous Mauri megalithic tumuli along Oued Kert.", "sources": "Youssef Bokbot", "lat": 35.1667, "lon": -3.5500, "date_added": "2026-01-01"},
     {"category": "cave", "title": "Tafoughalt / Taforalt Cave", "img_query": "Taforalt cave", "fact": "15,000-year-old ancient DNA confirming direct indigenous continuity.", "sources": "Science (2018)", "lat": 34.8167, "lon": -2.4167, "date_added": "2026-01-01"},
-    {"category": "fortress", "title": "Rusaddir & Tazuda Fortress (Gourougou)", "img_query": "Gourougou Melilla", "fact": "Independent Mauri urban centers and mountain fortress minting native coinage.", "sources": "INSAP Reports", "lat": 35.2923, "lon": -2.9381, "date_added": "2026-01-01"},
+    {"category": "fortress", "title": "Rusaddir & Tazuda Fortress (Gourougou)", "img_query": "Melilla la Vieja", "fact": "Independent Mauri urban centers and mountain fortress minting native coinage.", "sources": "INSAP Reports", "lat": 35.2923, "lon": -2.9381, "date_added": "2026-01-01"},
     {"category": "capital", "title": "Ajdir & Emirate of Nekor (Al Hoceima)", "img_query": "Al Hoceima", "fact": "Emirate of Nekor (710 CE) and Ajdir, capital of the Confederal Republic of the Rif (1921).", "sources": "Al-Bakri (1068)", "lat": 35.1972, "lon": -3.8614, "date_added": "2026-01-01"},
     {"category": "capital", "title": "Lixus (Larache) — Ancient Mauri Port", "img_query": "Lixus ruins", "fact": "Major Mauri royal city and Atlantic port of King Juba II with monumental Amazigh temples.", "sources": "INSAP / Tarradell", "lat": 35.1997, "lon": -6.1106, "date_added": "2026-01-01"},
     {"category": "zenata", "title": "Ghomara & Western Rif Mountains", "img_query": "Chefchaouen mountains", "fact": "Ancient Amazigh confederation spanning the western Rif mountains.", "sources": "Ibn Khaldun", "lat": 35.1688, "lon": -5.2636, "date_added": "2026-01-01"},
@@ -1044,6 +1023,9 @@ def _fetch_wikimedia_candidates(search_term, site_title=""):
             return []
 
         spec_keys = _extract_specific_keywords(f"{clean_q} {clean_t}")
+        if not spec_keys:
+            return []
+
         blocked_words = (
             "flag", "coat_of_arms", "blason", "map", "locator", "logo",
             "stamp", "coin", "diagram", "chart", "graph", "portrait", "person",
@@ -1078,7 +1060,7 @@ def _fetch_wikimedia_candidates(search_term, site_title=""):
                 img_u = first_info.get("thumburl") or first_info.get("url")
                 if not (isinstance(img_u, str) and img_u.startswith("https://")) or img_u in seen_local:
                     continue
-                if spec_keys and not any(k in title_l for k in spec_keys):
+                if not any(k in title_l for k in spec_keys):
                     continue
                 seen_local.add(img_u)
                 matched_urls.append(img_u)
@@ -1481,20 +1463,22 @@ if "nav_index" not in st.session_state:
     st.session_state.nav_index = 0
 if "map_focus" not in st.session_state:
     st.session_state.map_focus = ""
-if "focused_site_title" not in st.session_state:
-    st.session_state.focused_site_title = ""
-if "archive_page" not in st.session_state:
-    st.session_state.archive_page = 1
+if "active_map_site" not in st.session_state:
+    st.session_state.active_map_site = ""
 if "filter_sig" not in st.session_state:
     st.session_state.filter_sig = ""
 if "scroll_target" not in st.session_state:
-    st.session_state.scroll_target = "top"
+    st.session_state.scroll_target = "none"
 if "auto_cycle_active" not in st.session_state:
     st.session_state.auto_cycle_active = False
 if "auto_cycle_minutes" not in st.session_state:
     st.session_state.auto_cycle_minutes = 30
 if "last_auto_cycle_time" not in st.session_state:
     st.session_state.last_auto_cycle_time = time.time()
+
+for _ck in CATEGORY_ORDER:
+    if f"cat_idx_{_ck}" not in st.session_state:
+        st.session_state[f"cat_idx_{_ck}"] = 0
 
 with st.container():
     st.markdown('<div class="sticky-nav-marker"></div>', unsafe_allow_html=True)
@@ -1568,32 +1552,36 @@ with c1:
     if st.button(f"{T['s1_t']}\n{T['s1_d']}", key="btn_s1", use_container_width=True):
         st.session_state.nav_index = 0
         st.session_state.map_focus = "Afsou"
-        st.session_state.focused_site_title = ""
-        st.session_state.archive_page = 1
+        st.session_state.active_map_site = "Ifri n'Ammar Cave (Afsou)"
+        for _ck in CATEGORY_ORDER:
+            st.session_state[f"cat_idx_{_ck}"] = 0
         st.session_state.scroll_target = "content"
         st.rerun()
 with c2:
     if st.button(f"{T['s2_t']}\n{T['s2_d']}", key="btn_s2", use_container_width=True):
         st.session_state.nav_index = 0
         st.session_state.map_focus = "Tafoughalt"
-        st.session_state.focused_site_title = ""
-        st.session_state.archive_page = 1
+        st.session_state.active_map_site = "Tafoughalt / Taforalt Cave"
+        for _ck in CATEGORY_ORDER:
+            st.session_state[f"cat_idx_{_ck}"] = 0
         st.session_state.scroll_target = "content"
         st.rerun()
 with c3:
     if st.button(f"{T['s3_t']}\n{T['s3_d']}", key="btn_s3", use_container_width=True):
         st.session_state.nav_index = 0
         st.session_state.map_focus = "Amejjaou"
-        st.session_state.focused_site_title = ""
-        st.session_state.archive_page = 1
+        st.session_state.active_map_site = "Amejjaou Historical Fortress"
+        for _ck in CATEGORY_ORDER:
+            st.session_state[f"cat_idx_{_ck}"] = 0
         st.session_state.scroll_target = "content"
         st.rerun()
 with c4:
     if st.button(f"{len(FULL_KB)} {T['s4_t']}\n{T['s4_d']}", key="btn_s4", use_container_width=True):
         st.session_state.nav_index = 0
         st.session_state.map_focus = ""
-        st.session_state.focused_site_title = ""
-        st.session_state.archive_page = 1
+        st.session_state.active_map_site = ""
+        for _ck in CATEGORY_ORDER:
+            st.session_state[f"cat_idx_{_ck}"] = 0
         st.session_state.scroll_target = "content"
         st.rerun()
 
@@ -1612,8 +1600,9 @@ if section == T["nav"][0]:
         with col_sp_btn:
             if st.button(T["clear_spot"], key="btn_clear_spot", use_container_width=True):
                 st.session_state.map_focus = ""
-                st.session_state.focused_site_title = ""
-                st.session_state.archive_page = 1
+                st.session_state.active_map_site = ""
+                for _ck in CATEGORY_ORDER:
+                    st.session_state[f"cat_idx_{_ck}"] = 0
                 st.rerun()
         st.markdown(
             f'<div class="reading-card" style="border-color:#d97706;">{spot_html}</div>',
@@ -1622,14 +1611,12 @@ if section == T["nav"][0]:
         render_mini_share(spot_title, subtitle_override=T["sub"], key_suffix=f"spot_{focus_key}")
 
     st.subheader(f"{T['nav'][0]} ({len(FULL_KB)})")
-    col_m1, col_m2, col_m3 = st.columns((1.2, 1.4, 1.0))
+    col_m1, col_m2 = st.columns((1.3, 1.7))
     with col_m1:
         map_style = st.selectbox(T["map_layer"], (T["map_sat"], T["map_str"]))
     with col_m2:
         cat_options = (T["cat_all"],) + tuple(T["cats"].values())
         selected_cat_label = st.selectbox(T["cat_filter"], cat_options)
-    with col_m3:
-        per_page_val = st.selectbox(T["per_page_lbl"], (3, 6, 12), index=1)
 
     rev_cats = {v: k for k, v in T["cats"].items()}
     selected_cat_key = rev_cats.get(selected_cat_label, "all")
@@ -1642,14 +1629,17 @@ if section == T["nav"][0]:
     with col_s3:
         if st.button(T["clear_spot"], use_container_width=True):
             st.session_state.map_focus = ""
-            st.session_state.focused_site_title = ""
-            st.session_state.archive_page = 1
+            st.session_state.active_map_site = ""
+            for _ck in CATEGORY_ORDER:
+                st.session_state[f"cat_idx_{_ck}"] = 0
             st.rerun()
 
-    cur_filter_sig = f"{selected_cat_key}|{only_new}|{search_kb.strip().lower()}|{per_page_val}"
+    cur_filter_sig = f"{selected_cat_key}|{only_new}|{search_kb.strip().lower()}"
     if st.session_state.filter_sig != cur_filter_sig:
         st.session_state.filter_sig = cur_filter_sig
-        st.session_state.archive_page = 1
+        st.session_state.active_map_site = ""
+        for _ck in CATEGORY_ORDER:
+            st.session_state[f"cat_idx_{_ck}"] = 0
 
     filtered_kb = list(
         s
@@ -1669,14 +1659,14 @@ if section == T["nav"][0]:
         )
     )
 
-    focused_title = st.session_state.focused_site_title
-    focused_obj = next((x for x in filtered_kb if x.get("title") == focused_title), None) if focused_title else None
+    active_title = st.session_state.active_map_site
+    active_obj = next((x for x in filtered_kb if x.get("title") == active_title), None) if active_title else None
 
     center_lat, center_lon, zoom_lvl = (34.95, -3.80, 7)
-    if focused_obj:
-        center_lat, center_lon, zoom_lvl = (focused_obj["lat"], focused_obj["lon"], 12)
+    if active_obj:
+        center_lat, center_lon, zoom_lvl = (active_obj["lat"], active_obj["lon"], 11)
     elif len(filtered_kb) == 1:
-        center_lat, center_lon, zoom_lvl = (filtered_kb[0]["lat"], filtered_kb[0]["lon"], 12)
+        center_lat, center_lon, zoom_lvl = (filtered_kb[0]["lat"], filtered_kb[0]["lon"], 11)
 
     m = folium.Map(location=(center_lat, center_lon), zoom_start=zoom_lvl, tiles="OpenStreetMap")
     if map_style == T["map_sat"]:
@@ -1699,7 +1689,7 @@ if section == T["nav"][0]:
     for site in filtered_kb:
         c_key = site.get("category", "zenata")
         m_color, m_icon = cat_icons.get(c_key, ("red", "info-sign"))
-        is_target = bool(focused_obj and site.get("title") == focused_obj.get("title"))
+        is_target = bool(active_obj and site.get("title") == active_obj.get("title"))
         loc_t, loc_f, _ = localize_site_entry(
             site.get("title", ""),
             site.get("fact", ""),
@@ -1724,41 +1714,48 @@ if section == T["nav"][0]:
             tooltip=s_tit,
             icon=folium.Icon(color="darkred" if is_target else m_color, icon="ok-sign" if is_target else m_icon),
         ).add_to(m)
-    st_folium(m, width=None, height=430, returned_objects=list())
-
-    total_items = len(filtered_kb)
-    total_pages = max(1, (total_items + per_page_val - 1) // per_page_val)
-    cur_page = max(1, min(int(st.session_state.archive_page), total_pages))
-    st.session_state.archive_page = cur_page
-
-    start_idx = (cur_page - 1) * per_page_val
-    end_idx = start_idx + per_page_val
-    page_items = filtered_kb[start_idx:end_idx]
-
-    p_col1, p_col2, p_col3 = st.columns((1, 2, 1))
-    with p_col1:
-        if st.button(T["prev_page"], key="btn_prev_pg", disabled=(cur_page <= 1), use_container_width=True):
-            st.session_state.archive_page = cur_page - 1
-            st.rerun()
-    with p_col2:
-        st.markdown(
-            f"<div style='text-align:center; font-weight:700; padding-top:8px;'>"
-            f"{sanitize_text(T['page_of'].format(cur=cur_page, tot=total_pages, cnt=total_items), 120)}</div>",
-            unsafe_allow_html=True,
-        )
-    with p_col3:
-        if st.button(T["next_page"], key="btn_next_pg", disabled=(cur_page >= total_pages), use_container_width=True):
-            st.session_state.archive_page = cur_page + 1
-            st.rerun()
+    st_folium(m, width=None, height=410, returned_objects=list())
 
     used_page_images = set()
-    for rel_idx, site in enumerate(page_items):
-        abs_idx = start_idx + rel_idx
-        raw_title = site.get("title", "")
-        is_this_focused = bool(focused_title and raw_title == focused_title)
-        card_anchor_id = f"site-card-{abs_idx}"
-        st.markdown(f'<div id="{card_anchor_id}"></div>', unsafe_allow_html=True)
+    cats_to_render = CATEGORY_ORDER if selected_cat_key == "all" else (selected_cat_key,)
 
+    for c_key in cats_to_render:
+        cat_sites = [s for s in filtered_kb if s.get("category", "zenata") == c_key]
+        if not cat_sites:
+            continue
+
+        cat_label_txt = T["cats"].get(c_key, c_key)
+        idx_state_key = f"cat_idx_{c_key}"
+        cur_c_idx = max(0, min(int(st.session_state.get(idx_state_key, 0)), len(cat_sites) - 1))
+        st.session_state[idx_state_key] = cur_c_idx
+        site = cat_sites[cur_c_idx]
+
+        st.markdown(
+            f'<div class="cat-section-header">'
+            f'<span>{sanitize_text(cat_label_txt, 140)} ({len(cat_sites)})</span>'
+            f'<span style="font-size:0.85rem; color:#475569;">{sanitize_text(T["site_of"].format(cur=cur_c_idx + 1, tot=len(cat_sites)), 60)}</span>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+
+        if len(cat_sites) > 1:
+            nav_c1, nav_c2 = st.columns(2)
+            with nav_c1:
+                if st.button(T["prev_page"], key=f"prev_cat_{c_key}", use_container_width=True):
+                    new_i = (cur_c_idx - 1) % len(cat_sites)
+                    st.session_state[idx_state_key] = new_i
+                    st.session_state.active_map_site = cat_sites[new_i].get("title", "")
+                    st.session_state.scroll_target = "none"
+                    st.rerun()
+            with nav_c2:
+                if st.button(T["next_page"], key=f"next_cat_{c_key}", use_container_width=True):
+                    new_i = (cur_c_idx + 1) % len(cat_sites)
+                    st.session_state[idx_state_key] = new_i
+                    st.session_state.active_map_site = cat_sites[new_i].get("title", "")
+                    st.session_state.scroll_target = "none"
+                    st.rerun()
+
+        raw_title = site.get("title", "")
         loc_title, loc_fact, loc_sources = localize_site_entry(
             raw_title,
             site.get("fact", ""),
@@ -1767,45 +1764,29 @@ if section == T["nav"][0]:
             T["name"],
             api_key,
         )
-        cat_lbl = T["cats"].get(site.get("category", "zenata"), "")
         map_url = build_maps_link(site["lat"], site["lon"])
         img_url = pick_unique_site_image(site.get("img_query") or raw_title, raw_title, used_page_images)
 
-        col_img, col_txt = st.columns((1, 2))
-        with col_img:
-            if img_url:
+        card_html = (
+            f'<div class="reading-card">'
+            f'<span class="cat-badge">{sanitize_text(cat_label_txt, 100)}</span>'
+            f"<h4>{sanitize_text(loc_title, 200)}</h4>"
+            f"<p>{sanitize_text(loc_fact, 600)}</p>"
+            f'<small style="color:#475569;">{sanitize_text(T["sources_lbl"], 80)}: {sanitize_text(loc_sources, 200)} | '
+            f'<a href="{map_url}" target="_blank" rel="noopener noreferrer">{sanitize_text(T["map_sat"], 80)}</a></small>'
+            f"</div>"
+        )
+
+        if img_url:
+            col_img, col_txt = st.columns((1, 2))
+            with col_img:
                 st.image(img_url, use_container_width=True)
-            else:
-                st.markdown(
-                    f'<div class="reading-card" style="text-align:center; padding:1.1rem 0.6rem;">'
-                    f'<b>{sanitize_text(loc_title, 120)}</b><br><small>{site["lat"]}, {site["lon"]}</small></div>',
-                    unsafe_allow_html=True,
-                )
-        with col_txt:
-            focused_pill = f'<span class="focus-badge">{sanitize_text(T["focused_badge"], 60)}</span>' if is_this_focused else ""
-            card_cls = "reading-card focused-card" if is_this_focused else "reading-card"
-            st.markdown(
-                f'<div class="{card_cls}">'
-                f'<span class="cat-badge">{cat_lbl}</span>{focused_pill}'
-                f"<h4>{sanitize_text(loc_title, 200)}</h4>"
-                f"<p>{sanitize_text(loc_fact, 600)}</p>"
-                f'<small style="color:#475569;">{sanitize_text(T["sources_lbl"], 80)}: {sanitize_text(loc_sources, 200)} | '
-                f'<a href="{map_url}" target="_blank" rel="noopener noreferrer">{sanitize_text(T["map_sat"], 80)}</a></small>'
-                f"</div>",
-                unsafe_allow_html=True,
-            )
-            fc1, fc2 = st.columns((1.3, 2.7))
-            with fc1:
-                if st.button(
-                    T["clear_spot"] if is_this_focused else T["focus_site_btn"],
-                    key=f"btn_focus_{abs_idx}",
-                    use_container_width=True,
-                ):
-                    st.session_state.focused_site_title = "" if is_this_focused else raw_title
-                    st.session_state.scroll_target = f"card:{card_anchor_id}"
-                    st.rerun()
-            with fc2:
-                render_mini_share(loc_title, subtitle_override=loc_fact, key_suffix=f"kb_{abs_idx}")
+            with col_txt:
+                st.markdown(card_html, unsafe_allow_html=True)
+                render_mini_share(loc_title, subtitle_override=loc_fact, key_suffix=f"kb_{c_key}_{cur_c_idx}")
+        else:
+            st.markdown(card_html, unsafe_allow_html=True)
+            render_mini_share(loc_title, subtitle_override=loc_fact, key_suffix=f"kb_{c_key}_{cur_c_idx}")
 
     if len(filtered_kb) >= 2:
         with st.expander(T["compare_title"]):
@@ -2153,22 +2134,10 @@ with col_ft2:
             else:
                 st.success(T["sub_ok"])
 
-scroll_tgt = st.session_state.get("scroll_target", "top")
+scroll_tgt = st.session_state.get("scroll_target", "none")
 if scroll_tgt == "content":
     components.html(
         "<script>setTimeout(function(){var el=window.parent.document.getElementById('archive-content');if(el){el.scrollIntoView({behavior:'smooth',block:'start'});}}, 180);</script>",
         height=0,
     )
-    st.session_state.scroll_target = "top"
-elif isinstance(scroll_tgt, str) and scroll_tgt.startswith("card:"):
-    target_id = scroll_tgt.split(":", 1)[1].replace("'", "")
-    components.html(
-        f"<script>setTimeout(function(){{var el=window.parent.document.getElementById('{target_id}');if(el){{el.scrollIntoView({{behavior:'smooth',block:'center'}});}}}}, 180);</script>",
-        height=0,
-    )
-    st.session_state.scroll_target = "top"
-else:
-    components.html(
-        "<script>setTimeout(function(){window.parent.scrollTo(0, 0);}, 100);</script>",
-        height=0,
-    )
+    st.session_state.scroll_target = "none"
