@@ -1,7 +1,9 @@
 import csv
+import hashlib
 import html
 import io
 import json
+import math
 import os
 import re
 import time
@@ -16,20 +18,79 @@ import streamlit as st
 import streamlit.components.v1 as components
 from streamlit_folium import st_folium
 
-from autonomous_engine import (
-    ARCHIVE_FILE,
-    PENDING_FILE,
-    PUBLISH_LOG_FILE,
-    SUBSCRIBERS_FILE,
-    append_publish_log,
-    check_persistence_status,
-    commit_archive_entries,
-    generate_new_knowledge,
-    generate_publish_pack,
-    load_json_list,
-    normalize_entry,
-    save_json_list,
-)
+try:
+    from autonomous_engine import (
+        ARCHIVE_FILE,
+        PENDING_FILE,
+        PUBLISH_LOG_FILE,
+        SUBSCRIBERS_FILE,
+        append_publish_log,
+        check_persistence_status,
+        commit_archive_entries,
+        generate_new_knowledge,
+        generate_publish_pack,
+        load_json_list,
+        normalize_entry,
+        save_json_list,
+    )
+    AUTONOMOUS_ENGINE_AVAILABLE = True
+except Exception:
+    AUTONOMOUS_ENGINE_AVAILABLE = False
+    ARCHIVE_FILE = "archive_data.json"
+    PENDING_FILE = "pending_data.json"
+    PUBLISH_LOG_FILE = "publish_log.json"
+    SUBSCRIBERS_FILE = "subscribers.json"
+
+    def _local_load_list(path, _secret_fn=None):
+        if os.path.exists(path):
+            try:
+                with open(path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                return data if isinstance(data, list) else []
+            except Exception:
+                return []
+        return []
+
+    def _local_save_list(path, data, _msg="", _secret_fn=None):
+        try:
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False, indent=2)
+            return len(data), "local_only"
+        except Exception:
+            return 0, "local_only"
+
+    def load_json_list(path, secret_fn=None):
+        return _local_load_list(path, secret_fn)
+
+    def save_json_list(path, data, msg="", secret_fn=None):
+        return _local_save_list(path, data, msg, secret_fn)
+
+    def normalize_entry(d):
+        return d if isinstance(d, dict) else {}
+
+    def check_persistence_status(_secret_fn=None):
+        return False, "Local file fallback mode (autonomous_engine unavailable)"
+
+    def commit_archive_entries(items, secret_fn=None):
+        existing = _local_load_list(ARCHIVE_FILE, secret_fn)
+        existing.extend(items if isinstance(items, list) else [])
+        return _local_save_list(ARCHIVE_FILE, existing, "Commit archive", secret_fn)
+
+    def append_publish_log(title, channel, pack, secret_fn=None):
+        logs = _local_load_list(PUBLISH_LOG_FILE, secret_fn)
+        logs.append({
+            "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M"),
+            "title": title,
+            "channel": channel,
+            "pack": pack,
+        })
+        return _local_save_list(PUBLISH_LOG_FILE, logs, "Append log", secret_fn)
+
+    def generate_new_knowledge(_topic, _count, _ask_fn, _api_key, _kb):
+        return []
+
+    def generate_publish_pack(item, _lang_name, _url, _ask_fn, _api_key):
+        return f"{item.get('title', '')} — {item.get('fact', '')}"
 
 st.set_page_config(
     page_title="Greater Rif & Amazigh Global Portal",
@@ -37,7 +98,7 @@ st.set_page_config(
     layout="wide",
 )
 
-LANG_PIPELINE_VERSION = "v12_amejjaou_toponyms_clean_bidi_all_pages"
+LANG_PIPELINE_VERSION = "v14_optimized_map_cache_ondemand_audio"
 
 CATEGORY_ORDER = ("fortress", "capital", "cave", "zenata")
 
@@ -135,6 +196,7 @@ UI = {
         "export_lbl": "تصدير النتائج",
         "download_lbl": "تحميل الملف",
         "share_toggle_btn": "مشاركة",
+        "audio_btn": "استماع صوتي",
         "dossier_types": (
             "ملف ترشيح أولي للتراث العالمي لليونسكو",
             "ملف التراث الثقافي غير المادي لليونسكو",
@@ -238,6 +300,7 @@ UI = {
         "export_lbl": "Ssufeɣ igemmaḍ",
         "download_lbl": "Zdem afaylu",
         "share_toggle_btn": "Bḍu",
+        "audio_btn": "Sel i umesli",
         "dossier_types": (
             "Akaram n Tgemmi Tamaḍlant n UNESCO",
             "Akaram n Tgemmi Tadelsant War Tɣawsa n UNESCO",
@@ -341,6 +404,7 @@ UI = {
         "export_lbl": "Exporter les résultats",
         "download_lbl": "Télécharger",
         "share_toggle_btn": "Partager",
+        "audio_btn": "Écouter l'audio",
         "dossier_types": (
             "Proposition d'inscription sur la liste indicative du patrimoine mondial de l'UNESCO",
             "Dossier du patrimoine culturel immatériel de l'UNESCO",
@@ -444,6 +508,7 @@ UI = {
         "export_lbl": "Export results",
         "download_lbl": "Download file",
         "share_toggle_btn": "Share",
+        "audio_btn": "Listen audio",
         "dossier_types": (
             "UNESCO World Heritage Tentative Nomination",
             "UNESCO Intangible Cultural Heritage Dossier",
@@ -547,6 +612,7 @@ UI = {
         "export_lbl": "Exportar resultados",
         "download_lbl": "Descargar",
         "share_toggle_btn": "Compartir",
+        "audio_btn": "Escuchar audio",
         "dossier_types": (
             "Nominación tentativa a Patrimonio Mundial de la UNESCO",
             "Expediente de Patrimonio Cultural Inmaterial de la UNESCO",
@@ -650,6 +716,7 @@ UI = {
         "export_lbl": "Resultaten exporteren",
         "download_lbl": "Downloaden",
         "share_toggle_btn": "Delen",
+        "audio_btn": "Audio beluisteren",
         "dossier_types": (
             "Voorlopige UNESCO-werelderfgoednominatie",
             "UNESCO-dossier immaterieel cultureel erfgoed",
@@ -753,6 +820,7 @@ UI = {
         "export_lbl": "Ergebnisse exportieren",
         "download_lbl": "Herunterladen",
         "share_toggle_btn": "Teilen",
+        "audio_btn": "Audio anhören",
         "dossier_types": (
             "UNESCO-Welterbe-Vorschlagsliste",
             "UNESCO-Dossier zum immateriellen Kulturerbe",
@@ -769,11 +837,26 @@ UI = {
 def canonicalize_toponyms(text_val):
     if not isinstance(text_val, str) or not text_val:
         return ""
-    s = text_val
-    # Corrige les formes tronquées ou mal assemblées d'Amejjaou / أمجاو
-    s = re.sub(r"\bAmj(?:aw|ou|او)?\b", "Amejjaou", s, flags=re.IGNORECASE)
-    s = s.replace("Amjاو", "Amejjaou").replace("أمجاو", "أمجاو")
-    return s
+    s = re.sub(r"\bAmj(?:aw|ou|او)?\b", "Amejjaou", text_val, flags=re.IGNORECASE)
+    return s.replace("Amjاو", "Amejjaou")
+
+
+def sanitize_coords(lat_val, lon_val):
+    try:
+        lat_f = float(lat_val)
+        lon_f = float(lon_val)
+        if math.isfinite(lat_f) and math.isfinite(lon_f):
+            if -90.0 <= lat_f <= 90.0 and -180.0 <= lon_f <= 180.0:
+                return lat_f, lon_f
+    except (TypeError, ValueError):
+        pass
+    return 35.0650, -3.4950
+
+
+def key_signature(api_key_val):
+    if not api_key_val:
+        return "no_key"
+    return hashlib.sha256(api_key_val.encode("utf-8")).hexdigest()[:10]
 
 
 def get_amazigh_calendar(ui_dict):
@@ -1106,7 +1189,8 @@ GENERIC_STOPWORDS = {
 
 
 def build_maps_link(lat, lon):
-    return f"https://www.google.com/maps/search/?api=1&query={lat},{lon}"
+    lat_f, lon_f = sanitize_coords(lat, lon)
+    return f"https://www.google.com/maps/search/?api=1&query={lat_f:.6f},{lon_f:.6f}"
 
 
 def sanitize_text(val, max_len=3000):
@@ -1119,7 +1203,6 @@ def sanitize_text(val, max_len=3000):
 def wrap_latin_spans(escaped_text):
     if not is_rtl or not escaped_text:
         return escaped_text
-    # N'isole que les segments latins/numériques complets séparés par espaces sans couper les mots
     return re.sub(
         r"(?<![A-Za-zÀ-ÿ0-9])([A-Za-zÀ-ÿ0-9@._:/-]+(?:\s+[A-Za-zÀ-ÿ0-9@._:/()-]+)*)(?![A-Za-zÀ-ÿ0-9])",
         r'<span class="ltr-inline">\1</span>',
@@ -1158,17 +1241,22 @@ def render_title_toggle(title_txt, state_key, badge_txt=""):
 def get_secret(key_name):
     try:
         if key_name in st.secrets:
-            return st.secrets[key_name]
+            val = st.secrets[key_name]
+            if isinstance(val, str) and val.strip():
+                return val.strip()
     except Exception:
         pass
-    return os.environ.get(key_name, "")
+    return os.environ.get(key_name, "").strip()
 
 
 def ask_gemini(prompt_text, _api_key):
     if not _api_key:
         return None
     safe_prompt = prompt_text[:18000]
-    client = genai.Client(api_key=_api_key)
+    try:
+        client = genai.Client(api_key=_api_key)
+    except Exception:
+        return None
     for mdl in ("gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash"):
         try:
             res = client.models.generate_content(
@@ -1232,14 +1320,19 @@ def load_publish_log_safe(path=PUBLISH_LOG_FILE):
 
 def save_newsletter_subscriber(email_addr, pref_lang):
     email_clean = email_addr.strip().lower()[:150]
-    if "@" not in email_clean or "." not in email_clean.split("@")[-1]:
+    if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email_clean):
         return False, "invalid", "local_only"
-    subs = load_json_list(SUBSCRIBERS_FILE, get_secret)
-    if any(s.get("email") == email_clean for s in subs):
-        return True, "exists", "synced"
-    subs.append({"email": email_clean, "lang": pref_lang, "joined": datetime.now().strftime("%Y-%m-%d")})
-    _, mode = save_json_list(SUBSCRIBERS_FILE, subs, f"Add subscriber: {email_clean}", get_secret)
-    return True, "ok", mode
+    try:
+        subs = load_json_list(SUBSCRIBERS_FILE, get_secret)
+        if not isinstance(subs, list):
+            subs = []
+        if any(isinstance(s, dict) and s.get("email") == email_clean for s in subs):
+            return True, "exists", "synced"
+        subs.append({"email": email_clean, "lang": pref_lang, "joined": datetime.now().strftime("%Y-%m-%d")})
+        _, mode = save_json_list(SUBSCRIBERS_FILE, subs, f"Add subscriber: {email_clean}", get_secret)
+        return True, "ok", mode
+    except Exception:
+        return False, "error", "local_only"
 
 
 def _extract_specific_keywords(text_val):
@@ -1286,7 +1379,7 @@ def _fetch_wikimedia_candidates(search_term, site_title=""):
                 "iiurlwidth": 640,
                 "format": "json",
             }
-            r = requests.get(wiki_api, params=params, headers={"User-Agent": "AmazighBot/1.0"}, timeout=6)
+            r = requests.get(wiki_api, params=params, headers={"User-Agent": "AmazighBot/1.0"}, timeout=5)
             pages = r.json().get("query", {}).get("pages", {})
             for p in sorted(pages.values(), key=lambda x: x.get("index", 999)):
                 title_l = str(p.get("title", "")).lower()
@@ -1320,21 +1413,39 @@ def pick_unique_site_image(search_term, site_title, used_urls):
 
 
 def load_full_kb():
-    combined = [normalize_entry(x) for x in BASE_KB]
-    dynamic_items = load_json_list(ARCHIVE_FILE, get_secret)
+    combined = []
+    for x in BASE_KB:
+        lat_f, lon_f = sanitize_coords(x.get("lat"), x.get("lon"))
+        item = dict(x)
+        item["lat"] = lat_f
+        item["lon"] = lon_f
+        combined.append(item)
+
+    try:
+        dynamic_items = load_json_list(ARCHIVE_FILE, get_secret)
+    except Exception:
+        dynamic_items = []
+
     if isinstance(dynamic_items, list):
         for d in dynamic_items:
             if isinstance(d, dict):
-                norm_d = normalize_entry(d)
+                try:
+                    norm_d = normalize_entry(d)
+                except Exception:
+                    norm_d = d
+                lat_f, lon_f = sanitize_coords(norm_d.get("lat"), norm_d.get("lon"))
+                cat_v = str(norm_d.get("category", "zenata")).lower()
+                if cat_v not in CATEGORY_ORDER:
+                    cat_v = "zenata"
                 combined.append({
-                    "category": norm_d["category"],
-                    "title": canonicalize_toponyms(norm_d["title"][:200]),
-                    "img_query": canonicalize_toponyms(norm_d["img_query"][:100]),
-                    "fact": canonicalize_toponyms(norm_d["fact"][:600]),
-                    "sources": canonicalize_toponyms(norm_d["sources"][:200]),
-                    "date_added": norm_d["date_added"][:30],
-                    "lat": float(norm_d["lat"]),
-                    "lon": float(norm_d["lon"]),
+                    "category": cat_v,
+                    "title": canonicalize_toponyms(str(norm_d.get("title", ""))[:200]),
+                    "img_query": canonicalize_toponyms(str(norm_d.get("img_query", ""))[:100]),
+                    "fact": canonicalize_toponyms(str(norm_d.get("fact", ""))[:600]),
+                    "sources": canonicalize_toponyms(str(norm_d.get("sources", ""))[:200]),
+                    "date_added": str(norm_d.get("date_added", "2026-01-01"))[:30],
+                    "lat": lat_f,
+                    "lon": lon_f,
                 })
     return combined
 
@@ -1349,13 +1460,26 @@ def text_to_audio(text_content, tts_lang):
         fp = io.BytesIO()
         tts.write_to_fp(fp)
         fp.seek(0)
-        return fp
+        return fp.getvalue()
     except Exception:
         return None
 
 
+def render_ondemand_audio(text_content, tts_lang, audio_key, btn_label):
+    store_key = f"audio_bytes_{audio_key}"
+    if st.button(btn_label, key=f"btn_audio_{audio_key}"):
+        with st.spinner(T["loading_lbl"]):
+            audio_bytes = text_to_audio(text_content, tts_lang)
+        if audio_bytes:
+            st.session_state[store_key] = audio_bytes
+        else:
+            st.warning(T["req_error"])
+    if st.session_state.get(store_key):
+        st.audio(st.session_state[store_key], format="audio/mp3")
+
+
 @st.cache_data(ttl=86400, show_spinner=False)
-def translate_ui_block(text_block, target_lang_code, target_lang_name, _api_key, _ver=LANG_PIPELINE_VERSION):
+def translate_ui_block(text_block, target_lang_code, target_lang_name, _api_key, _key_sig="no_key", _ver=LANG_PIPELINE_VERSION):
     src_clean = canonicalize_toponyms(text_block)
     if not _api_key or not src_clean:
         return src_clean
@@ -1372,7 +1496,7 @@ def translate_ui_block(text_block, target_lang_code, target_lang_name, _api_key,
 
 
 @st.cache_data(ttl=86400, show_spinner=False)
-def render_spotlight_localized(focus_key, target_lang_code, target_lang_name, sources_label, _api_key, _ver=LANG_PIPELINE_VERSION):
+def render_spotlight_localized(focus_key, target_lang_code, target_lang_name, sources_label, _api_key, _key_sig="no_key", _ver=LANG_PIPELINE_VERSION):
     art = SPOTLIGHT_ARTICLES.get(focus_key)
     if not art:
         return "", "", ""
@@ -1404,7 +1528,7 @@ def render_spotlight_localized(focus_key, target_lang_code, target_lang_name, so
 
 
 @st.cache_data(ttl=86400, show_spinner=False)
-def localize_site_entry(title_str, fact_str, sources_str, target_lang_code, target_lang_name, _api_key, _ver=LANG_PIPELINE_VERSION):
+def localize_site_entry(title_str, fact_str, sources_str, target_lang_code, target_lang_name, _api_key, _key_sig="no_key", _ver=LANG_PIPELINE_VERSION):
     t_in = canonicalize_toponyms(title_str)
     f_in = canonicalize_toponyms(fact_str)
     s_in = canonicalize_toponyms(sources_str)
@@ -1441,14 +1565,11 @@ def localize_site_entry(title_str, fact_str, sources_str, target_lang_code, targ
             canonicalize_toponyms(str(data.get("sources") or s_in)),
         )
 
-    t_fb = translate_ui_block(t_in, target_lang_code, target_lang_name, _api_key, _ver)
-    f_fb = translate_ui_block(f_in, target_lang_code, target_lang_name, _api_key, _ver)
-    s_fb = translate_ui_block(s_in, target_lang_code, target_lang_name, _api_key, _ver)
-    return t_fb, f_fb, s_fb
+    return t_in, f_in, s_in
 
 
 @st.cache_data(ttl=86400, show_spinner=False)
-def generate_daily_briefing(date_str, target_lang_code, target_lang_name, _api_key, _refresh_nonce=0, _ver=LANG_PIPELINE_VERSION):
+def generate_daily_briefing(date_str, target_lang_code, target_lang_name, _api_key, _key_sig="no_key", _refresh_nonce=0, _ver=LANG_PIPELINE_VERSION):
     if not _api_key:
         return None
     lang_rule = (
@@ -1527,6 +1648,9 @@ def run_knowledge_cycle(topic_str, count_val, auto_commit_flag, lang_display_nam
             for k in ("title", "fact", "sources", "img_query"):
                 if isinstance(it.get(k), str):
                     it[k] = canonicalize_toponyms(it[k])
+            lat_f, lon_f = sanitize_coords(it.get("lat"), it.get("lon"))
+            it["lat"] = lat_f
+            it["lon"] = lon_f
     if auto_commit_flag:
         saved_n, sync_mode = commit_archive_entries(new_items, get_secret)
         for item in new_items:
@@ -1655,7 +1779,8 @@ def render_share_key(item_title, subtitle_override="", key_suffix=""):
     if st.session_state.get(open_key, False):
         share_target_url = f"{site_url}/?lang={lang_curr}"
         encoded_url = requests.utils.quote(share_target_url, safe="")
-        safe_txt = requests.utils.quote(f"{clean_title} | {t_curr['name']} | {share_target_url}")
+        share_msg = f"{clean_title} | {t_curr['name']} | {share_target_url}"
+        safe_txt = requests.utils.quote(share_msg)
 
         fb_u = f"https://www.facebook.com/sharer/sharer.php?u={encoded_url}&quote={safe_txt}"
         ig_u = "https://www.instagram.com/"
@@ -1686,6 +1811,7 @@ def render_share_key(item_title, subtitle_override="", key_suffix=""):
             f"</div>"
         )
         st.markdown(share_html, unsafe_allow_html=True)
+        st.code(share_msg, language="text")
         buf = build_identity_card_image(clean_title, sub_curr)
         st.image(buf, caption=clean_title, use_container_width=True)
         buf.seek(0)
@@ -1698,12 +1824,25 @@ def render_share_key(item_title, subtitle_override="", key_suffix=""):
         )
 
 
+def set_search_focus(focus_val):
+    st.session_state.map_focus = focus_val
+    st.session_state.kb_search_box = focus_val
+    st.session_state.active_map_site = ""
+    st.session_state.last_clicked_coords = None
+    for _ck in CATEGORY_ORDER:
+        st.session_state[f"cat_idx_{_ck}"] = 0
+
+
 if "nav_index" not in st.session_state:
     st.session_state.nav_index = 0
 if "map_focus" not in st.session_state:
     st.session_state.map_focus = ""
+if "kb_search_box" not in st.session_state:
+    st.session_state.kb_search_box = ""
 if "active_map_site" not in st.session_state:
     st.session_state.active_map_site = ""
+if "last_clicked_coords" not in st.session_state:
+    st.session_state.last_clicked_coords = None
 if "filter_sig" not in st.session_state:
     st.session_state.filter_sig = ""
 if "scroll_target" not in st.session_state:
@@ -1769,6 +1908,7 @@ with col_sh:
     render_share_key(T["hero"], subtitle_override=T["sub"], key_suffix="hero_bar")
 
 api_key = get_secret("GEMINI_API_KEY")
+api_sig = key_signature(api_key)
 
 if st.session_state.auto_cycle_active and api_key:
     interval_sec = max(5, int(st.session_state.auto_cycle_minutes)) * 60
@@ -1793,37 +1933,28 @@ c1, c2, c3, c4 = st.columns(4)
 with c1:
     if st.button(f"{T['s1_t']}\n{T['s1_d']}", key="btn_s1", use_container_width=True):
         st.session_state.nav_index = 0
-        st.session_state.map_focus = "Afsou"
+        set_search_focus("Afsou")
         st.session_state.active_map_site = "Ifri n'Ammar Cave (Afsou)"
-        for _ck in CATEGORY_ORDER:
-            st.session_state[f"cat_idx_{_ck}"] = 0
         st.session_state.scroll_target = "content"
         st.rerun()
 with c2:
     if st.button(f"{T['s2_t']}\n{T['s2_d']}", key="btn_s2", use_container_width=True):
         st.session_state.nav_index = 0
-        st.session_state.map_focus = "Tafoughalt"
+        set_search_focus("Tafoughalt")
         st.session_state.active_map_site = "Tafoughalt / Taforalt Cave"
-        for _ck in CATEGORY_ORDER:
-            st.session_state[f"cat_idx_{_ck}"] = 0
         st.session_state.scroll_target = "content"
         st.rerun()
 with c3:
     if st.button(f"{T['s3_t']}\n{T['s3_d']}", key="btn_s3", use_container_width=True):
         st.session_state.nav_index = 0
-        st.session_state.map_focus = "Amejjaou"
+        set_search_focus("Amejjaou")
         st.session_state.active_map_site = "Amejjaou Historical Fortress"
-        for _ck in CATEGORY_ORDER:
-            st.session_state[f"cat_idx_{_ck}"] = 0
         st.session_state.scroll_target = "content"
         st.rerun()
 with c4:
     if st.button(f"{len(FULL_KB)} {T['s4_t']}\n{T['s4_d']}", key="btn_s4", use_container_width=True):
         st.session_state.nav_index = 0
-        st.session_state.map_focus = ""
-        st.session_state.active_map_site = ""
-        for _ck in CATEGORY_ORDER:
-            st.session_state[f"cat_idx_{_ck}"] = 0
+        set_search_focus("")
         st.session_state.scroll_target = "content"
         st.rerun()
 
@@ -1833,16 +1964,15 @@ st.divider()
 if section == T["nav"][0]:
     focus_key = st.session_state.map_focus
     if focus_key in SPOTLIGHT_ARTICLES:
-        spot_title, spot_body, spot_src = render_spotlight_localized(focus_key, lang_code, T["name"], T["sources_lbl"], api_key)
+        spot_title, spot_body, spot_src = render_spotlight_localized(
+            focus_key, lang_code, T["name"], T["sources_lbl"], api_key, _key_sig=api_sig
+        )
         col_sp_head, col_sp_btn = st.columns((3.5, 1.2))
         with col_sp_head:
             st.markdown(f"**{T['spotlight_badge']} — {sanitize_text(spot_title, 220)}**")
         with col_sp_btn:
             if st.button(T["clear_spot"], key="btn_clear_spot", use_container_width=True):
-                st.session_state.map_focus = ""
-                st.session_state.active_map_site = ""
-                for _ck in CATEGORY_ORDER:
-                    st.session_state[f"cat_idx_{_ck}"] = 0
+                set_search_focus("")
                 st.rerun()
         if render_title_toggle(spot_title, f"spot_open_{focus_key}", badge_txt=T["spotlight_badge"]):
             render_styled_card(
@@ -1873,45 +2003,55 @@ if section == T["nav"][0]:
     with col_s1:
         search_kb = st.text_input(
             T["search_ph"],
-            value=st.session_state.map_focus,
             max_chars=120,
             label_visibility="collapsed",
             placeholder=T["search_ph"],
+            key="kb_search_box",
         )
+        st.session_state.map_focus = search_kb
     with col_s2:
         only_new = st.checkbox(T["only_new_lbl"], value=False)
     with col_s3:
         if st.button(T["clear_spot"], use_container_width=True):
-            st.session_state.map_focus = ""
-            st.session_state.active_map_site = ""
-            for _ck in CATEGORY_ORDER:
-                st.session_state[f"cat_idx_{_ck}"] = 0
+            set_search_focus("")
             st.rerun()
 
-    cur_filter_sig = f"{selected_cat_key}|{only_new}|{search_kb.strip().lower()}"
+    cur_filter_sig = f"{selected_cat_key}|{only_new}|{search_kb.strip().lower()}|{lang_code}"
     if st.session_state.filter_sig != cur_filter_sig:
         st.session_state.filter_sig = cur_filter_sig
         st.session_state.active_map_site = ""
+        st.session_state.last_clicked_coords = None
         for _ck in CATEGORY_ORDER:
             st.session_state[f"cat_idx_{_ck}"] = 0
 
-    filtered_kb = list(
-        s
-        for s in reversed(FULL_KB)
-        if (selected_cat_key == "all" or s.get("category") == selected_cat_key)
-        and (not only_new or str(s.get("date_added", "")) != "2026-01-01")
-        and (
-            not search_kb
-            or search_kb.lower()
-            in (
-                canonicalize_toponyms(str(s.get("title", "")))
-                + " "
-                + canonicalize_toponyms(str(s.get("fact", "")))
-                + " "
-                + canonicalize_toponyms(str(s.get("sources", "")))
+    q_low = canonicalize_toponyms(search_kb).strip().lower()
+    filtered_kb = []
+    for s in reversed(FULL_KB):
+        if selected_cat_key != "all" and s.get("category") != selected_cat_key:
+            continue
+        if only_new and str(s.get("date_added", "")) == "2026-01-01":
+            continue
+        if q_low:
+            raw_haystack = (
+                f"{canonicalize_toponyms(str(s.get('title', '')))} "
+                f"{canonicalize_toponyms(str(s.get('fact', '')))} "
+                f"{canonicalize_toponyms(str(s.get('sources', '')))}"
             ).lower()
-        )
-    )
+            ar_tr = AR_SITE_TRANSLATIONS.get(s.get("title", ""), {})
+            ar_haystack = (
+                f"{canonicalize_toponyms(str(ar_tr.get('title', '')))} "
+                f"{canonicalize_toponyms(str(ar_tr.get('fact', '')))} "
+                f"{canonicalize_toponyms(str(ar_tr.get('sources', '')))}"
+            ).lower()
+            if q_low not in raw_haystack and q_low not in ar_haystack:
+                loc_t_chk, loc_f_chk, loc_s_chk = localize_site_entry(
+                    s.get("title", ""), s.get("fact", ""), s.get("sources", ""),
+                    lang_code, T["name"], api_key, _key_sig=api_sig
+                )
+                loc_haystack = f"{loc_t_chk} {loc_f_chk} {loc_s_chk}".lower()
+                if q_low not in loc_haystack:
+                    continue
+        filtered_kb.append(s)
 
     active_title = st.session_state.active_map_site
     active_obj = next((x for x in filtered_kb if x.get("title") == active_title), None) if active_title else None
@@ -1951,6 +2091,7 @@ if section == T["nav"][0]:
             lang_code,
             T["name"],
             api_key,
+            _key_sig=api_sig,
         )
         s_tit = sanitize_text(loc_t, 220)
         s_fct = sanitize_text(loc_f, 700)
@@ -1959,7 +2100,7 @@ if section == T["nav"][0]:
             f'<div dir="{content_dir}" style="width:240px; text-align:{text_align_ref}; font-family:sans-serif; color:#0f172a;">'
             f'<b style="color:#0f172a;">{s_tit}</b><br>'
             f'<small style="color:#334155;">{s_fct}</small><br>'
-            f'<small style="color:#475569;">{site["lat"]}, {site["lon"]}</small><br>'
+            f'<small style="color:#475569;">{site["lat"]:.4f}, {site["lon"]:.4f}</small><br>'
             f'<a href="{map_link}" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8; font-weight:bold;">{sanitize_text(T["map_sat"], 80)}</a></div>'
         )
         folium.Marker(
@@ -1968,7 +2109,37 @@ if section == T["nav"][0]:
             tooltip=s_tit,
             icon=folium.Icon(color="darkred" if is_target else m_color, icon="ok-sign" if is_target else m_icon),
         ).add_to(m)
-    st_folium(m, width=None, height=390, returned_objects=list())
+
+    map_out = st_folium(
+        m,
+        use_container_width=True,
+        height=390,
+        returned_objects=["last_object_clicked"],
+        key=f"main_kb_map_{lang_code}_{map_style}",
+    )
+
+    clicked = (map_out or {}).get("last_object_clicked") if isinstance(map_out, dict) else None
+    if isinstance(clicked, dict) and clicked.get("lat") is not None and clicked.get("lng") is not None:
+        try:
+            clat, clng = round(float(clicked["lat"]), 6), round(float(clicked["lng"]), 6)
+            click_pair = (clat, clng)
+            if click_pair != st.session_state.last_clicked_coords and filtered_kb:
+                st.session_state.last_clicked_coords = click_pair
+                nearest = min(
+                    filtered_kb,
+                    key=lambda x: (x["lat"] - clat) ** 2 + (x["lon"] - clng) ** 2,
+                )
+                if nearest.get("title") and nearest.get("title") != st.session_state.active_map_site:
+                    st.session_state.active_map_site = nearest["title"]
+                    ncat = nearest.get("category", "zenata")
+                    cat_list = [s for s in filtered_kb if s.get("category", "zenata") == ncat]
+                    for idx_n, item_n in enumerate(cat_list):
+                        if item_n.get("title") == nearest.get("title"):
+                            st.session_state[f"cat_idx_{ncat}"] = idx_n
+                            break
+                    st.rerun()
+        except (TypeError, ValueError):
+            pass
 
     used_page_images = set()
     cats_to_render = CATEGORY_ORDER if selected_cat_key == "all" else (selected_cat_key,)
@@ -2018,6 +2189,7 @@ if section == T["nav"][0]:
             lang_code,
             T["name"],
             api_key,
+            _key_sig=api_sig,
         )
         localized_export_rows.append({
             "title": loc_title,
@@ -2030,7 +2202,6 @@ if section == T["nav"][0]:
         })
 
         map_url = build_maps_link(site["lat"], site["lon"])
-        img_url = pick_unique_site_image(site.get("img_query") or raw_title, raw_title, used_page_images)
         src_clean = wrap_latin_spans(sanitize_text(loc_sources, 250))
         foot_html = (
             f"{sanitize_text(T['sources_lbl'], 80)}: {src_clean} | "
@@ -2043,6 +2214,7 @@ if section == T["nav"][0]:
             badge_txt=cat_label_txt,
         )
         if site_open:
+            img_url = pick_unique_site_image(site.get("img_query") or raw_title, raw_title, used_page_images)
             if img_url:
                 col_img, col_txt = st.columns((1, 2))
                 with col_img:
@@ -2064,8 +2236,8 @@ if section == T["nav"][0]:
                 s_b = st.selectbox(T["compare_title"] + " B", titles_list, index=min(1, len(titles_list) - 1), key="cmp_b", label_visibility="collapsed")
             obj_a = next((x for x in filtered_kb if canonicalize_toponyms(x.get("title", "")) == s_a), filtered_kb[0])
             obj_b = next((x for x in filtered_kb if canonicalize_toponyms(x.get("title", "")) == s_b), filtered_kb[-1])
-            ta, fa, sa = localize_site_entry(obj_a.get("title", ""), obj_a.get("fact", ""), obj_a.get("sources", ""), lang_code, T["name"], api_key)
-            tb, fb, sb = localize_site_entry(obj_b.get("title", ""), obj_b.get("fact", ""), obj_b.get("sources", ""), lang_code, T["name"], api_key)
+            ta, fa, sa = localize_site_entry(obj_a.get("title", ""), obj_a.get("fact", ""), obj_a.get("sources", ""), lang_code, T["name"], api_key, _key_sig=api_sig)
+            tb, fb, sb = localize_site_entry(obj_b.get("title", ""), obj_b.get("fact", ""), obj_b.get("sources", ""), lang_code, T["name"], api_key, _key_sig=api_sig)
             d1, d2 = st.columns(2)
             with d1:
                 render_styled_card(title_txt=ta, body_txt=fa, footer_html=wrap_latin_spans(sanitize_text(sa, 220)))
@@ -2088,16 +2260,14 @@ elif section == T["nav"][1]:
     else:
         if "messages" not in st.session_state:
             st.session_state.messages = list()
-        for msg in st.session_state.messages:
+        for idx_m, msg in enumerate(st.session_state.messages):
             with st.chat_message(msg["role"]):
                 msg_clean = canonicalize_toponyms(msg["content"])
                 st.markdown(f'<div dir="{content_dir}" style="text-align:{text_align_ref};">', unsafe_allow_html=True)
                 st.markdown(msg_clean)
                 st.markdown("</div>", unsafe_allow_html=True)
                 if msg["role"] == "assistant":
-                    audio_fp = text_to_audio(msg_clean, T["tts"])
-                    if audio_fp:
-                        st.audio(audio_fp, format="audio/mp3")
+                    render_ondemand_audio(msg_clean, T["tts"], f"chat_{lang_code}_{idx_m}", T["audio_btn"])
         if prompt := st.chat_input(T["chat_ph"], max_chars=1500):
             safe_q = canonicalize_toponyms(prompt.strip())
             st.session_state.messages.append({"role": "user", "content": safe_q})
@@ -2123,16 +2293,16 @@ elif section == T["nav"][1]:
                     st.markdown(f'<div dir="{content_dir}" style="text-align:{text_align_ref};">', unsafe_allow_html=True)
                     st.markdown(ans)
                     st.markdown("</div>", unsafe_allow_html=True)
-                    audio_fp = text_to_audio(ans, T["tts"])
-                    if audio_fp:
-                        st.audio(audio_fp, format="audio/mp3")
                     st.session_state.messages.append({"role": "assistant", "content": ans})
+                    render_ondemand_audio(ans, T["tts"], f"chat_{lang_code}_{len(st.session_state.messages) - 1}", T["audio_btn"])
                 else:
                     st.error(T["req_error"])
 
 elif section == T["nav"][2]:
     st.subheader(f"{T['nav'][2]} ({T['name']})")
-    if api_key:
+    if not api_key:
+        st.warning(T["api_missing"])
+    else:
         suspect_text = st.text_area(T["audit_label"], height=100, max_chars=2000)
         if st.button(T["audit_btn"]) and suspect_text.strip():
             with st.spinner(T["loading_lbl"]):
@@ -2150,10 +2320,14 @@ elif section == T["nav"][2]:
                     render_styled_card(title_txt=T["nav"][2], body_txt=res_txt)
                     render_share_key(T["nav"][2], subtitle_override=res_txt[:240], key_suffix="audit")
                     st.download_button(T["download_lbl"], data=res_txt, file_name=f"fact_check_{lang_code}.txt")
+                else:
+                    st.error(T["req_error"])
 
 elif section == T["nav"][3]:
     st.subheader(f"{T['nav'][3]} ({T['name']})")
-    if api_key:
+    if not api_key:
+        st.warning(T["api_missing"])
+    else:
         dossier_type = st.selectbox(T["cat_filter"], T["dossier_types"])
         subject_input = st.text_input(T["search_ph"], max_chars=250, label_visibility="collapsed", placeholder=T["search_ph"])
         target_un_lang = st.selectbox(T["lang_lbl"], T["dossier_langs"])
@@ -2171,10 +2345,14 @@ elif section == T["nav"][3]:
                     render_styled_card(title_txt=subj_clean, body_txt=res_txt)
                     render_share_key(subj_clean, subtitle_override=dossier_type, key_suffix="dossier")
                     st.download_button(T["download_lbl"], data=res_txt, file_name=f"dossier_{datetime.now().strftime('%Y%m%d')}.txt")
+                else:
+                    st.error(T["req_error"])
 
 elif section == T["nav"][4]:
     st.subheader(f"{T['nav'][4]} ({T['name']})")
-    if api_key:
+    if not api_key:
+        st.warning(T["api_missing"])
+    else:
         vid_topic = st.text_input(T["search_ph"], max_chars=250, label_visibility="collapsed", placeholder=T["search_ph"])
         vid_duration = st.selectbox(T["map_layer"], T["durations"])
         if st.button(T["nav"][4]) and vid_topic.strip():
@@ -2192,12 +2370,20 @@ elif section == T["nav"][4]:
                 res_txt = ask_gemini(v_prompt, api_key)
                 if res_txt:
                     res_txt = canonicalize_toponyms(res_txt)
-                    render_styled_card(title_txt=vid_clean, body_txt=res_txt)
-                    render_share_key(vid_clean, subtitle_override=vid_duration, key_suffix="video")
-                    audio_fp = text_to_audio(res_txt, T["tts"])
-                    if audio_fp:
-                        st.audio(audio_fp, format="audio/mp3")
-                    st.download_button(T["download_lbl"], data=res_txt, file_name=f"script_{lang_code}.txt")
+                    st.session_state["last_doc_script"] = res_txt
+                    st.session_state["last_doc_title"] = vid_clean
+                    st.session_state["last_doc_dur"] = vid_duration
+                else:
+                    st.error(T["req_error"])
+
+        if st.session_state.get("last_doc_script"):
+            d_txt = st.session_state["last_doc_script"]
+            d_tit = st.session_state.get("last_doc_title", T["nav"][4])
+            d_dur = st.session_state.get("last_doc_dur", "")
+            render_styled_card(title_txt=d_tit, body_txt=d_txt)
+            render_share_key(d_tit, subtitle_override=d_dur, key_suffix="video")
+            render_ondemand_audio(d_txt, T["tts"], f"doc_{lang_code}_{abs(hash(d_tit))}", T["audio_btn"])
+            st.download_button(T["download_lbl"], data=d_txt, file_name=f"script_{lang_code}.txt")
 
 elif section == T["nav"][5]:
     st.subheader(f"{T['nav'][5]} ({T['name']})")
@@ -2207,9 +2393,9 @@ elif section == T["nav"][5]:
         m_fact = canonicalize_toponyms(m["fact"])
         m_src = canonicalize_toponyms(m["sources"])
         if lang_code not in ("ar", "en") and api_key:
-            m_title = translate_ui_block(m_title, lang_code, T["name"], api_key)
-            m_fact = translate_ui_block(m_fact, lang_code, T["name"], api_key)
-            m_src = translate_ui_block(m_src, lang_code, T["name"], api_key)
+            m_title = translate_ui_block(m_title, lang_code, T["name"], api_key, _key_sig=api_sig)
+            m_fact = translate_ui_block(m_fact, lang_code, T["name"], api_key, _key_sig=api_sig)
+            m_src = translate_ui_block(m_src, lang_code, T["name"], api_key, _key_sig=api_sig)
         plain_text = f"{T['myth_lbl']}: {m_title}\n\n{T['fact_lbl']}: {m_fact}\n\n{T['sources_lbl']}: {m_src}"
         if render_title_toggle(m_title, f"myth_open_{lang_code}_{idx}", badge_txt=T["myth_lbl"]):
             render_styled_card(
@@ -2230,7 +2416,7 @@ elif section == T["nav"][6]:
         chosen_site_title = st.selectbox(T["search_ph"], site_titles, key="dyn_cite_sel")
         if st.button(T["cite_site_btn"], key="btn_dyn_cite"):
             sel_obj = next((x for x in FULL_KB if canonicalize_toponyms(x.get("title", "")) == chosen_site_title), FULL_KB[0])
-            lt, lf, ls = localize_site_entry(sel_obj.get("title", ""), sel_obj.get("fact", ""), sel_obj.get("sources", ""), lang_code, T["name"], api_key)
+            lt, lf, ls = localize_site_entry(sel_obj.get("title", ""), sel_obj.get("fact", ""), sel_obj.get("sources", ""), lang_code, T["name"], api_key, _key_sig=api_sig)
             apa_out, bib_out = build_site_citation(lt, lf, ls)
             render_styled_card(title_txt=lt, body_txt=apa_out)
             st.code(bib_out, language="bibtex")
@@ -2240,7 +2426,7 @@ elif section == T["nav"][6]:
         topic_txt = canonicalize_toponyms(c["topic"])
         apa_txt = canonicalize_toponyms(c["apa"])
         if lang_code not in ("ar", "en") and api_key:
-            topic_txt = translate_ui_block(topic_txt, lang_code, T["name"], api_key)
+            topic_txt = translate_ui_block(topic_txt, lang_code, T["name"], api_key, _key_sig=api_sig)
         if render_title_toggle(topic_txt, f"apa_open_{lang_code}_{idx}"):
             render_styled_card(title_txt=topic_txt, body_txt=apa_txt)
             render_share_key(topic_txt, subtitle_override=apa_txt[:240], key_suffix=f"apa_{idx}")
@@ -2249,7 +2435,9 @@ elif section == T["nav"][6]:
 
 elif section == T["nav"][7]:
     st.subheader(f"{T['nav'][7]} ({T['name']})")
-    if api_key:
+    if not api_key:
+        st.warning(T["api_missing"])
+    else:
         if st.button(T["quiz_gen_btn"]) or "quiz_data" not in st.session_state:
             with st.spinner(T["loading_lbl"]):
                 lang_rule = (
@@ -2263,7 +2451,12 @@ elif section == T["nav"][7]:
                     '{"question": "...", "options": ["A", "B", "C", "D"], "answer": "exact matching option string", "explanation": "..."}'
                 )
                 parsed = parse_json_loose(ask_gemini(q_prompt, api_key))
-                if parsed and all(k in parsed for k in ("question", "options", "answer", "explanation")) and isinstance(parsed["options"], list):
+                if (
+                    parsed
+                    and all(k in parsed for k in ("question", "options", "answer", "explanation"))
+                    and isinstance(parsed["options"], list)
+                    and len(parsed["options"]) >= 2
+                ):
                     for k in ("question", "answer", "explanation"):
                         parsed[k] = canonicalize_toponyms(str(parsed[k]))
                     parsed["options"] = [canonicalize_toponyms(str(o)) for o in parsed["options"]]
@@ -2288,9 +2481,9 @@ elif section == T["nav"][8]:
         tit_t = canonicalize_toponyms(item["title"])
         det_t = canonicalize_toponyms(item["detail"])
         if lang_code not in ("ar", "en") and api_key:
-            era_t = translate_ui_block(era_t, lang_code, T["name"], api_key)
-            tit_t = translate_ui_block(tit_t, lang_code, T["name"], api_key)
-            det_t = translate_ui_block(det_t, lang_code, T["name"], api_key)
+            era_t = translate_ui_block(era_t, lang_code, T["name"], api_key, _key_sig=api_sig)
+            tit_t = translate_ui_block(tit_t, lang_code, T["name"], api_key, _key_sig=api_sig)
+            det_t = translate_ui_block(det_t, lang_code, T["name"], api_key, _key_sig=api_sig)
         heading_line = f"{era_t} — {tit_t}"
         if render_title_toggle(heading_line, f"time_open_{lang_code}_{idx}"):
             render_styled_card(title_txt=heading_line, body_txt=det_t)
@@ -2307,12 +2500,12 @@ elif section == T["nav"][9]:
             lang_code,
             T["name"],
             api_key,
+            _key_sig=api_sig,
             _refresh_nonce=st.session_state.brief_refresh_nonce,
         )
         if daily:
             render_styled_card(title_txt=today, body_txt=daily)
             render_share_key(today, subtitle_override=daily[:240], key_suffix="briefing")
-    if api_key:
         txt = st.text_area(T["tr_ph"], height=72, max_chars=1500, label_visibility="collapsed", placeholder=T["tr_ph"])
         if st.button(T["tr_btn"]) and txt.strip():
             txt_clean = canonicalize_toponyms(txt.strip())
@@ -2323,6 +2516,9 @@ elif section == T["nav"][9]:
             if res_txt:
                 render_styled_card(title_txt=T["tr_btn"], body_txt=res_txt)
                 render_share_key(txt_clean[:120], subtitle_override=res_txt[:240], key_suffix="tr_res")
+    else:
+        st.warning(T["api_missing"])
+
     c_t1, c_t2 = st.columns(2)
     with c_t1:
         t_in = st.text_area(T["tif_lbl"], height=72, max_chars=1000)
@@ -2335,6 +2531,8 @@ elif section == T["nav"][9]:
 
 elif section == T["nav"][10]:
     st.subheader(f"{T['nav'][10]} ({T['name']})")
+    if not AUTONOMOUS_ENGINE_AVAILABLE:
+        st.warning("Module autonomous_engine non chargé : mode local actif.")
     if persist_ok:
         st.success(persist_label)
     else:
@@ -2437,6 +2635,8 @@ with col_ft2:
                 st.error(T["invalid_email"])
             elif status == "exists":
                 st.info(T["exists_email"])
+            elif not ok:
+                st.error(T["req_error"])
             else:
                 st.success(T["sub_ok"])
 
