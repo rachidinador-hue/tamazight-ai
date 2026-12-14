@@ -1,419 +1,358 @@
 import base64
-import datetime
 import json
+import math
 import os
 import re
-import urllib.error
-import urllib.parse
-import urllib.request
-from typing import Any, Callable, Dict, List, Optional, Tuple
+import tempfile
+from datetime import datetime
+from urllib.parse import quote
+
+import requests
 
 ARCHIVE_FILE = "archive_data.json"
-PENDING_FILE = "pending_archive.json"
-SUBSCRIBERS_FILE = "subscribers.json"
+PENDING_FILE = "pending_data.json"
 PUBLISH_LOG_FILE = "publish_log.json"
+SUBSCRIBERS_FILE = "subscribers.json"
 
-LAT_MIN = 33.40
-LAT_MAX = 36.00
-LON_MIN = -6.50
-LON_MAX = -1.00
-
-REQUIRED_FIELDS: List[str] = [
-    "title",
-    "tifinagh",
-    "category",
-    "img_query",
-    "fact",
-    "tarifit",
-    "sources",
-    "lat",
-    "lon",
-    "date_added",
-]
-
-KNOWN_RIF_COORDINATES: Dict[str, Tuple[float, float]] = {
-    "badis": (35.1667, -4.2833),
-    "bades": (35.1667, -4.2833),
-    "qalat sanhaja": (35.1500, -3.9000),
-    "midar": (35.1667, -3.5500),
-    "oued kert": (35.1667, -3.5500),
-    "amejjaou": (35.0650, -3.4950),
-    "nador": (35.1681, -2.9335),
-    "al hoceima": (35.2517, -3.9372),
-    "ifri n ammar": (34.8667, -3.6500),
-    "tafoughalt": (34.8167, -2.4167),
-    "volubilis": (34.0726, -5.5542),
-    "walili": (34.0726, -5.5542),
-    "lixus": (35.1997, -6.1106),
-}
+VALID_CATEGORIES = ("fortress", "capital", "cave", "zenata")
+MAX_LOG_ENTRIES = 500
 
 
-def _get_gh_config(get_secret_fn: Optional[Callable[[str], str]] = None) -> Tuple[bool, str, str, str]:
-    def _read(k: str) -> str:
-        if callable(get_secret_fn):
-            try:
-                v = get_secret_fn(k)
-                if v:
-                    return str(v).strip()
-            except Exception:
-                pass
-        return str(os.environ.get(k, "")).strip()
-
-    token = _read("GITHUB_TOKEN")
-    repo = _read("GITHUB_REPO")
-    branch = _read("GITHUB_BRANCH") or "main"
-    return bool(token and repo), token, repo, branch
+def canonicalize_toponyms(text_val):
+    if not isinstance(text_val, str) or not text_val:
+        return ""
+    cleaned = re.sub(r"\bAmj(?:aw|ou|او)?\b", "Amejjaou", text_val, flags=re.IGNORECASE)
+    return cleaned.replace("Amjاو", "Amejjaou").strip()
 
 
-def check_persistence_status(get_secret_fn: Optional[Callable[[str], str]] = None) -> Tuple[bool, str]:
-    active, _, repo, branch = _get_gh_config(get_secret_fn)
-    if active:
-        return True, f"GitHub Sync Active ({repo} @ {branch})"
-    return False, "Local Session Only (configure GITHUB_TOKEN & GITHUB_REPO in Secrets)"
+def _title_fingerprint(title_val):
+    s = canonicalize_toponyms(str(title_val or "")).lower()
+    s = re.sub(r"[^\w\u0600-\u06FF\u2D30-\u2D7F]+", " ", s)
+    return re.sub(r"\s+", " ", s).strip()
 
 
-def _clamp_coord(val: float, low: float, high: float) -> float:
-    return round(max(low, min(high, val)), 4)
-
-
-def _to_float(val: Any) -> Optional[float]:
-    if val is None or isinstance(val, bool):
-        return None
+def _sanitize_coords(lat_val, lon_val):
     try:
-        num = float(str(val).strip().replace(",", "."))
-        if num != num or num in (float("inf"), float("-inf")):
-            return None
-        return num
-    except (ValueError, TypeError):
-        return None
+        lat_f = float(lat_val)
+        lon_f = float(lon_val)
+        if math.isfinite(lat_f) and math.isfinite(lon_f):
+            if -90.0 <= lat_f <= 90.0 and -180.0 <= lon_f <= 180.0:
+                return round(lat_f, 6), round(lon_f, 6)
+    except (TypeError, ValueError):
+        pass
+    return 35.0650, -3.4950
 
 
-def _resolve_rif_coords(entry: Dict[str, Any]) -> Tuple[float, float]:
-    haystack = f"{entry.get('title', '')} {entry.get('fact', '')}".lower()
-    for key, coords in KNOWN_RIF_COORDINATES.items():
-        if re.search(rf"\b{re.escape(key)}\b", haystack):
-            return coords[0], coords[1]
-
-    lat = _to_float(entry.get("lat"))
-    lon = _to_float(entry.get("lon"))
-
-    if lat is not None and lon is not None:
-        if -7.0 <= lat <= 0.0 and 33.0 <= lon <= 36.5:
-            lat, lon = lon, lat
-
-    if lat is None:
-        lat = 35.1500
-    if lon is None:
-        lon = -3.6500
-
-    return _clamp_coord(lat, LAT_MIN, LAT_MAX), _clamp_coord(lon, LON_MIN, LON_MAX)
+def _default_secret_lookup(key_name):
+    return os.environ.get(key_name, "").strip()
 
 
-def _clean_str(val: Any, fallback: str) -> str:
-    if val is None:
-        return fallback
-    txt = " ".join(str(val).strip().split())
-    return txt if txt else fallback
+def _github_config(secret_fn=None):
+    lookup = secret_fn or _default_secret_lookup
+    token = (lookup("GITHUB_TOKEN") or "").strip()
+    repo = (lookup("GITHUB_REPO") or "").strip()
+    branch = (lookup("GITHUB_BRANCH") or "main").strip() or "main"
+    base_dir = (lookup("GITHUB_DATA_DIR") or "").strip().strip("/")
+    return token, repo, branch, base_dir
 
 
-def normalize_entry(raw: Dict[str, Any], default_topic: str = "Greater Rif Heritage") -> Dict[str, Any]:
-    item = raw if isinstance(raw, dict) else {}
-    today_str = datetime.date.today().isoformat()
-
-    raw_cat = _clean_str(item.get("category"), "zenata").lower().replace(" ", "_")
-    valid_cats = {"fortress", "cave", "capital", "zenata"}
-    category = raw_cat if raw_cat in valid_cats else "zenata"
-
-    title = _clean_str(item.get("title"), f"Greater Rif Site ({default_topic})")
-    tifinagh = _clean_str(item.get("tifinagh"), "ⴰⴷⵔⴰⵙ ⴰⵎⴰⵣⵉⵖ")
-    img_query = _clean_str(item.get("img_query"), f"{title} Rif Morocco")
-    fact = _clean_str(
-        item.get("fact"),
-        f"Historical and cultural heritage entry in the Greater Rif: {title}.",
-    )
-    tarifit = _clean_str(item.get("tarifit"), f"Adras amaziɣ n {title} deg Arrif.")
-    sources = _clean_str(item.get("sources"), "INSAP; Historical Archives of the Greater Rif")
-    lat, lon = _resolve_rif_coords(item)
-    date_added = _clean_str(item.get("date_added"), today_str)
-    if not re.match(r"^\d{4}-\d{2}-\d{2}$", date_added):
-        date_added = today_str
-
-    return {
-        "title": title,
-        "tifinagh": tifinagh,
-        "category": category,
-        "img_query": img_query,
-        "fact": fact,
-        "tarifit": tarifit,
-        "sources": sources,
-        "lat": lat,
-        "lon": lon,
-        "date_added": date_added,
-    }
+def _repo_path(filename, base_dir=""):
+    safe_name = os.path.basename(str(filename or "")).strip()
+    if not safe_name:
+        return "data.json"
+    return f"{base_dir}/{safe_name}" if base_dir else safe_name
 
 
-def normalize_archive_entries(
-    entries: List[Dict[str, Any]], default_topic: str = "Greater Rif Heritage"
-) -> List[Dict[str, Any]]:
-    result: List[Dict[str, Any]] = []
-    seen = set()
-    for raw in entries or []:
-        norm = normalize_entry(raw, default_topic=default_topic)
-        key = (norm["title"].strip().lower(), round(norm["lat"], 3), round(norm["lon"], 3))
-        if key in seen:
-            continue
-        seen.add(key)
-        result.append(norm)
-    return result
-
-
-def _github_get_file(
-    file_path: str, get_secret_fn: Optional[Callable[[str], str]] = None
-) -> Tuple[bool, Any, Optional[str]]:
-    active, token, repo, branch = _get_gh_config(get_secret_fn)
-    if not active:
-        return False, None, None
-
-    enc_path = urllib.parse.quote(file_path)
-    enc_branch = urllib.parse.quote(branch)
-    url = f"https://api.github.com/repos/{repo}/contents/{enc_path}?ref={enc_branch}"
-    headers = {
-        "Authorization": f"Bearer {token}",
-        "Accept": "application/vnd.github+json",
-        "User-Agent": "Greater-Rif-Autonomous-Engine",
-    }
-    req = urllib.request.Request(url, headers=headers, method="GET")
+def _write_local_json(path, payload):
+    parent = os.path.dirname(os.path.abspath(path))
+    os.makedirs(parent, exist_ok=True)
+    fd, tmp_path = tempfile.mkstemp(prefix=".tmp_engine_", suffix=".json", dir=parent)
     try:
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            payload = json.loads(resp.read().decode("utf-8"))
-            sha = payload.get("sha") if isinstance(payload, dict) else None
-            content_b64 = str(payload.get("content", "")).replace("\n", "") if isinstance(payload, dict) else ""
-            if content_b64:
-                decoded = json.loads(base64.b64decode(content_b64).decode("utf-8"))
-                return True, decoded, sha
-            return True, [], sha
-    except urllib.error.HTTPError as exc:
-        if exc.code == 404:
-            return True, [], None
-        return False, None, None
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False, indent=2)
+        os.replace(tmp_path, path)
     except Exception:
-        return False, None, None
+        try:
+            if os.path.exists(tmp_path):
+                os.remove(tmp_path)
+        except Exception:
+            pass
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False, indent=2)
 
 
-def _github_put_file(
-    file_path: str,
-    data_obj: Any,
-    commit_msg: str,
-    get_secret_fn: Optional[Callable[[str], str]] = None,
-) -> Tuple[bool, str]:
-    active, token, repo, branch = _get_gh_config(get_secret_fn)
-    if not active:
-        return False, "local_only"
+def _read_local_json(path):
+    if not os.path.exists(path):
+        return []
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, list) else []
+    except Exception:
+        return []
 
-    _, _, existing_sha = _github_get_file(file_path, get_secret_fn)
-    enc_path = urllib.parse.quote(file_path)
-    url = f"https://api.github.com/repos/{repo}/contents/{enc_path}"
+
+def _github_get_file(token, repo, repo_path, branch):
+    url = f"https://api.github.com/repos/{repo}/contents/{quote(repo_path)}"
     headers = {
         "Authorization": f"Bearer {token}",
         "Accept": "application/vnd.github+json",
-        "Content-Type": "application/json",
-        "User-Agent": "Greater-Rif-Autonomous-Engine",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "GreaterRifAutonomousEngine/1.0",
     }
-    serialized = json.dumps(data_obj, ensure_ascii=False, indent=2)
-    b64 = base64.b64encode(serialized.encode("utf-8")).decode("ascii")
-    body: Dict[str, Any] = {
-        "message": commit_msg,
-        "content": b64,
+    resp = requests.get(url, headers=headers, params={"ref": branch}, timeout=10)
+    if resp.status_code == 404:
+        return None, None
+    resp.raise_for_status()
+    body = resp.json()
+    sha = body.get("sha")
+    content_b64 = body.get("content", "")
+    if not content_b64:
+        return [], sha
+    decoded = base64.b64decode(content_b64).decode("utf-8")
+    parsed = json.loads(decoded)
+    return (parsed if isinstance(parsed, list) else []), sha
+
+
+def _github_put_file(token, repo, repo_path, branch, payload, message, sha=None):
+    url = f"https://api.github.com/repos/{repo}/contents/{quote(repo_path)}"
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "GreaterRifAutonomousEngine/1.0",
+    }
+    serialized = json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8")
+    data = {
+        "message": message[:120] or f"Update {repo_path}",
+        "content": base64.b64encode(serialized).decode("ascii"),
         "branch": branch,
     }
-    if existing_sha:
-        body["sha"] = existing_sha
-
-    req = urllib.request.Request(
-        url, data=json.dumps(body).encode("utf-8"), headers=headers, method="PUT"
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=25) as resp:
-            if resp.status in (200, 201):
-                return True, "synced"
-            return False, "local_only"
-    except Exception:
-        return False, "local_only"
+    if sha:
+        data["sha"] = sha
+    resp = requests.put(url, headers=headers, json=data, timeout=12)
+    if resp.status_code == 409:
+        _, latest_sha = _github_get_file(token, repo, repo_path, branch)
+        if latest_sha and latest_sha != sha:
+            data["sha"] = latest_sha
+            resp = requests.put(url, headers=headers, json=data, timeout=12)
+    resp.raise_for_status()
 
 
-def load_json_list(
-    file_path: str, get_secret_fn: Optional[Callable[[str], str]] = None
-) -> List[Dict[str, Any]]:
-    gh_ok, gh_data, _ = _github_get_file(file_path, get_secret_fn)
-    if gh_ok and isinstance(gh_data, list):
-        return gh_data
-
-    if os.path.exists(file_path):
-        try:
-            with open(file_path, "r", encoding="utf-8") as f:
-                data = json.load(f)
-                if isinstance(data, list):
-                    return data
-        except Exception:
-            pass
-    return []
+def check_persistence_status(secret_fn=None):
+    token, repo, branch, _ = _github_config(secret_fn)
+    if token and repo and "/" in repo:
+        return True, f"GitHub sync enabled ({repo}@{branch})"
+    return False, "Local storage active (set GITHUB_TOKEN and GITHUB_REPO for cloud persistence)"
 
 
-def save_json_list(
-    file_path: str,
-    data_list: List[Dict[str, Any]],
-    commit_msg: str = "Update JSON data",
-    get_secret_fn: Optional[Callable[[str], str]] = None,
-) -> Tuple[bool, str]:
-    clean_list = list(data_list) if isinstance(data_list, list) else []
-    try:
-        with open(file_path, "w", encoding="utf-8") as f:
-            json.dump(clean_list, f, ensure_ascii=False, indent=2)
-    except Exception:
-        pass
+def normalize_entry(raw_entry):
+    if not isinstance(raw_entry, dict):
+        return {
+            "category": "zenata",
+            "title": "Untitled Greater Rif Heritage Entry",
+            "img_query": "Central Rif mountains",
+            "fact": "",
+            "sources": "INSAP / Greater Rif Archive",
+            "date_added": datetime.now().strftime("%Y-%m-%d"),
+            "lat": 35.0650,
+            "lon": -3.4950,
+        }
 
-    ok, mode = _github_put_file(file_path, clean_list, commit_msg, get_secret_fn)
-    return ok, mode
+    cat = str(raw_entry.get("category", "zenata")).strip().lower()
+    if cat not in VALID_CATEGORIES:
+        cat = "zenata"
 
+    title = canonicalize_toponyms(str(raw_entry.get("title", "")))[:200]
+    if not title:
+        title = "Amejjaou & Greater Rif Site"
 
-def _parse_json_items(raw_text: str) -> List[Dict[str, Any]]:
-    if not raw_text:
-        return []
-    txt = raw_text.strip()
-    txt = re.sub(r"^```(?:json)?\s*", "", txt, flags=re.IGNORECASE)
-    txt = re.sub(r"\s*```$", "", txt)
-    try:
-        parsed = json.loads(txt)
-        if isinstance(parsed, list):
-            return [x for x in parsed if isinstance(x, dict)]
-        if isinstance(parsed, dict):
-            for k in ("entries", "items", "sites", "data"):
-                if isinstance(parsed.get(k), list):
-                    return [x for x in parsed[k] if isinstance(x, dict)]
-            return [parsed]
-    except Exception:
-        pass
-    match = re.search(r"\[[\s\S]*\]", txt)
-    if match:
-        try:
-            arr = json.loads(match.group(0))
-            if isinstance(arr, list):
-                return [x for x in arr if isinstance(x, dict)]
-        except Exception:
-            pass
-    return []
+    img_query = canonicalize_toponyms(str(raw_entry.get("img_query", "")))[:100]
+    if not img_query:
+        img_query = title
 
+    fact = canonicalize_toponyms(str(raw_entry.get("fact", "")))[:800]
+    sources = canonicalize_toponyms(str(raw_entry.get("sources", "")))[:240]
+    if not sources:
+        sources = "INSAP / Archaeological & Historical Archive"
 
-def generate_new_knowledge(
-    topic: str,
-    count: int,
-    ask_gemini_fn: Callable[[str, str], Optional[str]],
-    api_key: str,
-    existing_kb: Optional[List[Dict[str, Any]]] = None,
-) -> List[Dict[str, Any]]:
-    safe_n = max(1, min(10, int(count)))
-    today_str = datetime.date.today().isoformat()
-    existing_titles = {
-        str(x.get("title", "")).strip().lower()
-        for x in (existing_kb or [])
-        if isinstance(x, dict)
+    date_added = str(raw_entry.get("date_added") or datetime.now().strftime("%Y-%m-%d")).strip()[:30]
+    lat_f, lon_f = _sanitize_coords(raw_entry.get("lat"), raw_entry.get("lon"))
+
+    return {
+        "category": cat,
+        "title": title,
+        "img_query": img_query,
+        "fact": fact,
+        "sources": sources,
+        "date_added": date_added,
+        "lat": lat_f,
+        "lon": lon_f,
     }
 
-    prompt = (
-        f"Generate a JSON array of {safe_n} distinct historical, archaeological, or cultural heritage entries "
-        f"strictly in the Greater Rif and Northern Morocco (lat between 33.40 and 36.00, lon between -6.50 and -1.00). "
-        f"Topic: {topic}. "
-        f"Each object must use these exact 10 keys: "
-        f"title, tifinagh, category (fortress|cave|capital|zenata), img_query, fact, tarifit, sources, lat, lon, date_added ('{today_str}'). "
-        f"Return ONLY valid JSON."
-    )
-    raw = ask_gemini_fn(prompt, api_key)
-    parsed_items = _parse_json_items(raw or "")
 
-    unique_new: List[Dict[str, Any]] = []
-    for raw_item in parsed_items:
-        norm = normalize_entry(raw_item, default_topic=topic)
-        t_key = norm["title"].strip().lower()
-        if t_key in existing_titles:
-            continue
-        existing_titles.add(t_key)
-        unique_new.append(norm)
-    return unique_new
+def load_json_list(path, secret_fn=None):
+    local_items = _read_local_json(path)
+    token, repo, branch, base_dir = _github_config(secret_fn)
+    if token and repo and "/" in repo:
+        try:
+            remote_items, _ = _github_get_file(token, repo, _repo_path(path, base_dir), branch)
+            if isinstance(remote_items, list):
+                _write_local_json(path, remote_items)
+                return remote_items
+        except Exception:
+            pass
+    return local_items
 
 
-def commit_archive_entries(
-    new_entries: List[Dict[str, Any]],
-    get_secret_fn: Optional[Callable[[str], str]] = None,
-) -> Tuple[int, str]:
-    current = load_json_list(ARCHIVE_FILE, get_secret_fn)
-    norm_current = normalize_archive_entries(current)
-    existing_keys = {
-        (x["title"].strip().lower(), round(x["lat"], 3), round(x["lon"], 3))
-        for x in norm_current
+def save_json_list(path, data, msg="", secret_fn=None):
+    safe_list = data if isinstance(data, list) else []
+    _write_local_json(path, safe_list)
+
+    token, repo, branch, base_dir = _github_config(secret_fn)
+    if token and repo and "/" in repo:
+        try:
+            r_path = _repo_path(path, base_dir)
+            _, sha = _github_get_file(token, repo, r_path, branch)
+            commit_msg = msg.strip() or f"Update {r_path} ({datetime.now().strftime('%Y-%m-%d %H:%M')})"
+            _github_put_file(token, repo, r_path, branch, safe_list, commit_msg, sha=sha)
+            return len(safe_list), "github_synced"
+        except Exception:
+            return len(safe_list), "local_fallback"
+    return len(safe_list), "local_only"
+
+
+def commit_archive_entries(items, secret_fn=None):
+    incoming = items if isinstance(items, list) else []
+    existing = load_json_list(ARCHIVE_FILE, secret_fn)
+    seen_fingerprints = {
+        _title_fingerprint(x.get("title", ""))
+        for x in existing
+        if isinstance(x, dict) and _title_fingerprint(x.get("title", ""))
     }
-
-    added = 0
-    for raw in new_entries or []:
+    added_count = 0
+    for raw in incoming:
         norm = normalize_entry(raw)
-        k = (norm["title"].strip().lower(), round(norm["lat"], 3), round(norm["lon"], 3))
-        if k in existing_keys:
+        fp = _title_fingerprint(norm["title"])
+        if not norm["fact"] or not fp or fp in seen_fingerprints:
             continue
-        norm_current.append(norm)
-        existing_keys.add(k)
-        added += 1
+        existing.append(norm)
+        seen_fingerprints.add(fp)
+        added_count += 1
 
-    final_list = normalize_archive_entries(norm_current)
     _, mode = save_json_list(
         ARCHIVE_FILE,
-        final_list,
-        f"Update {ARCHIVE_FILE} (+{added} entries)",
-        get_secret_fn,
+        existing,
+        f"Commit {added_count} archive entries ({datetime.now().strftime('%Y-%m-%d')})",
+        secret_fn,
     )
-    return added, mode
+    return added_count, mode
 
 
-def generate_publish_pack(
-    entry: Dict[str, Any],
-    lang_name: str,
-    site_url: str,
-    ask_gemini_fn: Callable[[str, str], Optional[str]],
-    api_key: str,
-) -> str:
-    norm = normalize_entry(entry)
-    fallback_pack = (
-        f"{norm['title']} ({norm['tifinagh']}) — {norm['fact']} "
-        f"[{norm['lat']}, {norm['lon']}] | {site_url}"
-    )
-    if not api_key:
-        return fallback_pack
+def append_publish_log(title, channel, pack, secret_fn=None):
+    logs = load_json_list(PUBLISH_LOG_FILE, secret_fn)
+    entry = {
+        "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M"),
+        "title": canonicalize_toponyms(str(title or ""))[:200],
+        "channel": str(channel or "manual")[:60],
+        "pack": canonicalize_toponyms(str(pack or ""))[:3000],
+    }
+    logs.append(entry)
+    if len(logs) > MAX_LOG_ENTRIES:
+        logs = logs[-MAX_LOG_ENTRIES:]
+    return save_json_list(PUBLISH_LOG_FILE, logs, f"Log publish: {entry['title'][:60]}", secret_fn)
+
+
+def _extract_json_payload(raw_text):
+    if not raw_text:
+        return None
+    txt = raw_text.strip()
+    if txt.startswith("```"):
+        txt = re.sub(r"^```(?:json)?\s*", "", txt, flags=re.IGNORECASE)
+        txt = re.sub(r"\s*```$", "", txt).strip()
+    try:
+        return json.loads(txt)
+    except Exception:
+        pass
+    for pattern in (r"\{.*\}", r"\[.*\]"):
+        match = re.search(pattern, txt, flags=re.DOTALL)
+        if match:
+            try:
+                return json.loads(match.group(0))
+            except Exception:
+                continue
+    return None
+
+
+def generate_new_knowledge(topic, count, ask_fn, api_key, kb):
+    if not api_key or not callable(ask_fn):
+        return []
+    safe_count = max(1, min(int(count or 1), 5))
+    clean_topic = canonicalize_toponyms(str(topic or "Greater Rif & Amazigh Heritage"))[:200]
+    existing_titles = [
+        canonicalize_toponyms(str(item.get("title", "")))
+        for item in (kb or [])
+        if isinstance(item, dict) and item.get("title")
+    ][-30:]
+
     prompt = (
-        f"Create a concise academic & social dissemination pack in {lang_name} for this Greater Rif heritage entry:\n"
-        f"{json.dumps(norm, ensure_ascii=False)}\n"
-        f"Include key historical fact, Tarifit/Tifinagh reference, and portal link: {site_url}"
+        f"Generate {safe_count} new, historically and archaeologically grounded heritage entries about: {clean_topic}.\n"
+        "Focus on Greater Rif, Amejjaou, Oued Kert, Mauri kingdoms, Nekor, or Zenata domains.\n"
+        "Always spell the place name as Amejjaou. Do not repeat titles already in this list:\n"
+        f"{json.dumps(existing_titles, ensure_ascii=False)}\n\n"
+        "Return ONLY a JSON object with a single key 'entries' containing a list of objects with keys:\n"
+        "'category' (one of: fortress, capital, cave, zenata), 'title', 'img_query', 'fact', 'sources', 'lat' (float), 'lon' (float)."
     )
-    res = ask_gemini_fn(prompt, api_key)
-    return res.strip() if res and res.strip() else fallback_pack
+    raw_out = ask_fn(prompt, api_key)
+    parsed = _extract_json_payload(raw_out)
+
+    raw_items = []
+    if isinstance(parsed, dict) and isinstance(parsed.get("entries"), list):
+        raw_items = parsed["entries"]
+    elif isinstance(parsed, list):
+        raw_items = parsed
+
+    normalized_items = []
+    seen_local = {_title_fingerprint(t) for t in existing_titles if _title_fingerprint(t)}
+    for item in raw_items:
+        if not isinstance(item, dict):
+            continue
+        norm = normalize_entry(item)
+        fp = _title_fingerprint(norm["title"])
+        if norm["fact"] and fp and fp not in seen_local:
+            normalized_items.append(norm)
+            seen_local.add(fp)
+        if len(normalized_items) >= safe_count:
+            break
+
+    return normalized_items
 
 
-def append_publish_log(
-    title: str,
-    channel: str,
-    pack: str,
-    get_secret_fn: Optional[Callable[[str], str]] = None,
-) -> Tuple[bool, str]:
-    logs = load_json_list(PUBLISH_LOG_FILE, get_secret_fn)
-    logs.append(
-        {
-            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
-            "title": str(title or "")[:200],
-            "channel": str(channel or "")[:80],
-            "pack": str(pack or "")[:1500],
-        }
+def generate_publish_pack(item, lang_name, url, ask_fn, api_key):
+    norm = normalize_entry(item if isinstance(item, dict) else {})
+    safe_lang = str(lang_name or "English")[:50]
+    safe_url = str(url or "[https://tamazight-rif.streamlit.app](https://tamazight-rif.streamlit.app)")[:250]
+
+    fallback_pack = (
+        f"{norm['title']} ({norm['category'].upper()})\n"
+        f"{norm['fact']}\n"
+        f"Sources: {norm['sources']}\n"
+        f"Portal: {safe_url}"
     )
-    logs = logs[-100:]
-    return save_json_list(
-        PUBLISH_LOG_FILE,
-        logs,
-        f"Log publication: {str(title or '')[:80]}",
-        get_secret_fn,
+
+    if not api_key or not callable(ask_fn):
+        return fallback_pack
+
+    prompt = (
+        f"Create a concise, structured social and institutional publication pack in {safe_lang} for this heritage entry:\n"
+        f"Title: {norm['title']}\n"
+        f"Category: {norm['category']}\n"
+        f"Fact: {norm['fact']}\n"
+        f"Sources: {norm['sources']}\n"
+        f"Link: {safe_url}\n"
+        "Always spell Amejjaou as Amejjaou and include the link at the end."
     )
+    generated = ask_fn(prompt, api_key)
+    if generated and generated.strip():
+        return canonicalize_toponyms(generated.strip())
+    return fallback_pack
