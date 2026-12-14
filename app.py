@@ -37,7 +37,7 @@ st.set_page_config(
     layout="wide",
 )
 
-LANG_PIPELINE_VERSION = "v8_strict_single_lang_audited"
+LANG_PIPELINE_VERSION = "v9_audited_markdown_fastpng_localized_export"
 
 CATEGORY_ORDER = ("fortress", "capital", "cave", "zenata")
 
@@ -66,7 +66,7 @@ UI = {
         "quick_jump_lbl": "انتقال سريع للقسم",
         "spotlight_badge": "ملف مختار",
         "clear_spot": "عرض الكل",
-        "refresh_lbl": "تحديث المحتوى",
+        "refresh_lbl": "تحديث موجز اليوم",
         "hero": "البوابة العالمية للهوية الأمازيغية وتاريخ الريف الكبير والمور",
         "sub": "منظومة أكاديمية ودبلوماسية ذاتية التوسع لتوثيق حضارة الريف وأمجاو والمور أمام العالم والمؤسسات الدولية",
         "support_btn": "دعم الأرشيف",
@@ -122,6 +122,7 @@ UI = {
         "adm_count_lbl": "عدد العناصر",
         "adm_mins_lbl": "الفاصل بالدقائق",
         "adm_auto_lbl": "نشر تلقائي فوري",
+        "adm_cycle_lbl": "تفعيل الدورة التلقائية أثناء الجلسة",
         "adm_run_lbl": "توليد وتحديث المعرفة",
         "no_logs": "لا يوجد سجل نشر متاح حالياً.",
         "no_new_items": "لم يتم توليد عناصر جديدة حالياً.",
@@ -177,7 +178,7 @@ UI = {
         "quick_jump_lbl": "Anekcum arurad ɣer uḥric",
         "spotlight_badge": "Akaram Ufrin",
         "clear_spot": "Sken Akk",
-        "refresh_lbl": "Sḍeq agbur",
+        "refresh_lbl": "Sḍeq agbur n wass",
         "hero": "Tawwurt Tameqqrant n Tmagit Tamaziɣt, Imuriyen d Umezruy n Arrif Ameqqran",
         "sub": "Anagraw ussnan d udiblumasi i uḥraz n tɣerma n Arrif, Amjaw d Imuriyen zdat tuddsiwin timaḍlanin",
         "support_btn": "Adhal n Uɣrab",
@@ -233,6 +234,7 @@ UI = {
         "adm_count_lbl": "Amḍan",
         "adm_mins_lbl": "Tadqiqin",
         "adm_auto_lbl": "Fsar Awurman Srid",
+        "adm_cycle_lbl": "Rmed anagraw awurman deg tɣimit",
         "adm_run_lbl": "Sker d Uqqen Tussna",
         "no_logs": "Ulac aɣmis n ufsar i yellan imir-a.",
         "no_new_items": "Ulac iferdisen imaynuten i yettwasken imir-a.",
@@ -288,7 +290,7 @@ UI = {
         "quick_jump_lbl": "Accès rapide à la section",
         "spotlight_badge": "Dossier sélectionné",
         "clear_spot": "Tout afficher",
-        "refresh_lbl": "Actualiser le contenu",
+        "refresh_lbl": "Actualiser le briefing du jour",
         "hero": "Portail Mondial de l'Identité Amazighe, des Maures et du Grand Rif",
         "sub": "Référence académique et diplomatique documentant la civilisation du Rif, d'Amejjaou et des Maures auprès des institutions internationales",
         "support_btn": "Soutenir l'archive",
@@ -344,6 +346,7 @@ UI = {
         "adm_count_lbl": "Nombre",
         "adm_mins_lbl": "Minutes",
         "adm_auto_lbl": "Publication automatique immédiate",
+        "adm_cycle_lbl": "Activer le cycle automatique pendant la session",
         "adm_run_lbl": "Générer et mettre à jour les connaissances",
         "no_logs": "Aucun journal de publication disponible pour le moment.",
         "no_new_items": "Aucun nouvel élément généré pour le moment.",
@@ -399,7 +402,7 @@ UI = {
         "quick_jump_lbl": "Quick section jump",
         "spotlight_badge": "Featured Dossier",
         "clear_spot": "Show All",
-        "refresh_lbl": "Refresh content",
+        "refresh_lbl": "Refresh today's briefing",
         "hero": "Global Portal of Amazigh Identity, the Mauri, and Greater Rif History",
         "sub": "Self-expanding academic and diplomatic system documenting Rif, Amejjaou, and Mauri civilization for global institutions",
         "support_btn": "Support Archive",
@@ -455,6 +458,7 @@ UI = {
         "adm_count_lbl": "Count",
         "adm_mins_lbl": "Minutes",
         "adm_auto_lbl": "Immediate Auto-Publish",
+        "adm_cycle_lbl": "Enable periodic cycle during session",
         "adm_run_lbl": "Generate & Update Knowledge",
         "no_logs": "No publication log available yet.",
         "no_new_items": "No new items generated yet.",
@@ -510,7 +514,7 @@ UI = {
         "quick_jump_lbl": "Acceso rápido a la sección",
         "spotlight_badge": "Expediente destacado",
         "clear_spot": "Mostrar todo",
-        "refresh_lbl": "Actualizar contenido",
+        "refresh_lbl": "Actualizar briefing del día",
         "hero": "Portal Global de la Identidad Amazigh, los Mauros y la Historia del Gran Rif",
         "sub": "Sistema académico y diplomático de expansión continua para documentar la civilización del Rif, Amejjaou y los Mauros",
         "support_btn": "Apoyar el archivo",
@@ -566,6 +570,7 @@ UI = {
         "adm_count_lbl": "Cantidad",
         "adm_mins_lbl": "Minutos",
         "adm_auto_lbl": "Publicación automática inmediata",
+        "adm_cycle_lbl": "Activar ciclo periódico durante la sesión",
         "adm_run_lbl": "Generar y actualizar conocimiento",
         "no_logs": "No hay registro de publicación disponible por ahora.",
         "no_new_items": "No se generaron elementos nuevos por ahora.",
@@ -621,7 +626,7 @@ UI = {
         "quick_jump_lbl": "Snelle sectieschakelaar",
         "spotlight_badge": "Uitgelicht dossier",
         "clear_spot": "Alles tonen",
-        "refresh_lbl": "Inhoud vernieuwen",
+        "refresh_lbl": "Dagelijks overzicht vernieuwen",
         "hero": "Wereldportaal voor Amazigh-identiteit, de Mauri en de Geschiedenis van het Grote Rif",
         "sub": "Zelfuitbreidend academisch en diplomatiek systeem om de beschaving van het Rif, Amejjaou en de Mauri te documenteren",
         "support_btn": "Steun het archief",
@@ -677,6 +682,7 @@ UI = {
         "adm_count_lbl": "Aantal",
         "adm_mins_lbl": "Minuten",
         "adm_auto_lbl": "Direct automatisch publiceren",
+        "adm_cycle_lbl": "Periodieke cyclus activeren tijdens sessie",
         "adm_run_lbl": "Kennis genereren en bijwerken",
         "no_logs": "Nog geen publicatielogboek beschikbaar.",
         "no_new_items": "Nog geen nieuwe items gegenereerd.",
@@ -732,7 +738,7 @@ UI = {
         "quick_jump_lbl": "Schnellwahl Bereich",
         "spotlight_badge": "Ausgewähltes Dossier",
         "clear_spot": "Alle anzeigen",
-        "refresh_lbl": "Inhalt aktualisieren",
+        "refresh_lbl": "Tagesbericht aktualisieren",
         "hero": "Weltportal für Amazigh-Identität, die Mauren und die Geschichte des Großen Rif",
         "sub": "Selbsterweiterndes akademisches und diplomatisches System zur Dokumentation der Rif-, Amejjaou- und Mauren-Zivilisation",
         "support_btn": "Archiv unterstützen",
@@ -788,6 +794,7 @@ UI = {
         "adm_count_lbl": "Anzahl",
         "adm_mins_lbl": "Minuten",
         "adm_auto_lbl": "Sofortige automatische Veröffentlichung",
+        "adm_cycle_lbl": "Periodischen Zyklus während der Sitzung aktivieren",
         "adm_run_lbl": "Wissen generieren und aktualisieren",
         "no_logs": "Noch kein Veröffentlichungsprotokoll verfügbar.",
         "no_new_items": "Noch keine neuen Einträge erzeugt.",
@@ -1157,6 +1164,15 @@ def sanitize_text(val, max_len=2000):
     return html.escape(val.strip()[:max_len])
 
 
+def render_md_card(markdown_text, border_color="#0284c7"):
+    st.markdown(
+        f'<div class="reading-card" style="border-{border_side_ref}-color:{border_color};">',
+        unsafe_allow_html=True,
+    )
+    st.markdown(markdown_text)
+    st.markdown("</div>", unsafe_allow_html=True)
+
+
 def get_secret(key_name):
     try:
         if key_name in st.secrets:
@@ -1206,6 +1222,12 @@ def parse_json_loose(raw_text):
         except Exception:
             pass
     return None
+
+
+def _norm_answer(val):
+    s = re.sub(r"\s+", " ", str(val or "").strip().lower())
+    s = re.sub(r"^[a-d][\)\.\:\-]\s*", "", s)
+    return s.strip(" .،؛:")
 
 
 def load_publish_log_safe(path=PUBLISH_LOG_FILE):
@@ -1338,7 +1360,7 @@ def load_full_kb():
 def text_to_audio(text_content, tts_lang):
     try:
         clean = "".join(ch for ch in text_content if ord(ch) < 0x2D30 or ord(ch) > 0x2D7F)
-        clean = clean.replace("*", "").replace("#", "")[:1200]
+        clean = re.sub(r"[*_#`]+", " ", clean)[:1200]
         if not clean.strip():
             return None
         tts = gTTS(text=clean, lang=tts_lang, slow=False)
@@ -1377,12 +1399,8 @@ def render_spotlight_localized(focus_key, target_lang_code, target_lang_name, so
         f"Sources: {art['sources']}"
     )
     if target_lang_code == "ar":
-        html_body = (
-            f"<h4>{sanitize_text(art['title'], 220)}</h4>"
-            f"<p>{sanitize_text(art['body'], 1400)}</p>"
-            f"<small style='color:#475569;'>{sanitize_text(sources_label, 80)}: {sanitize_text(art['sources'], 260)}</small>"
-        )
-        return art["title"], html_body
+        md_out = f"#### {art['title']}\n\n{art['body']}\n\n**{sources_label}:** {art['sources']}"
+        return art["title"], md_out
 
     if _api_key:
         script_note = (
@@ -1399,19 +1417,9 @@ def render_spotlight_localized(focus_key, target_lang_code, target_lang_name, so
             t_out = str(data.get("title") or art["title"])
             b_out = str(data.get("body") or art["body"])
             src_out = str(data.get("sources") or art["sources"])
-            html_body = (
-                f"<h4>{sanitize_text(t_out, 220)}</h4>"
-                f"<p>{sanitize_text(b_out, 1400)}</p>"
-                f"<small style='color:#475569;'>{sanitize_text(sources_label, 80)}: {sanitize_text(src_out, 260)}</small>"
-            )
-            return t_out, html_body
+            return t_out, f"#### {t_out}\n\n{b_out}\n\n**{sources_label}:** {src_out}"
 
-    html_body = (
-        f"<h4>{sanitize_text(art['title'], 220)}</h4>"
-        f"<p>{sanitize_text(art['body'], 1400)}</p>"
-        f"<small style='color:#475569;'>{sanitize_text(sources_label, 80)}: {sanitize_text(art['sources'], 260)}</small>"
-    )
-    return art["title"], html_body
+    return art["title"], f"#### {art['title']}\n\n{art['body']}\n\n**{sources_label}:** {art['sources']}"
 
 
 @st.cache_data(ttl=86400, show_spinner=False)
@@ -1455,7 +1463,7 @@ def localize_site_entry(title_str, fact_str, sources_str, target_lang_code, targ
 
 
 @st.cache_data(ttl=86400, show_spinner=False)
-def generate_daily_briefing(date_str, target_lang_code, target_lang_name, _api_key, _ver=LANG_PIPELINE_VERSION):
+def generate_daily_briefing(date_str, target_lang_code, target_lang_name, _api_key, _refresh_nonce=0, _ver=LANG_PIPELINE_VERSION):
     if not _api_key:
         return None
     lang_rule = (
@@ -1541,17 +1549,14 @@ def run_knowledge_cycle(topic_str, count_val, auto_commit_flag, lang_display_nam
 def build_identity_card_image(title_text, subtitle_text):
     w, h = 1200, 630
     img = Image.new("RGB", (w, h), (15, 23, 42))
-    px = img.load()
-    for y in range(h):
-        ty = y / max(1, h - 1)
-        for x in range(w):
-            tx = x / max(1, w - 1)
-            r = int(15 * (1 - ty) + 30 * ty * (1 - tx) + 15 * tx * ty)
-            g = int(23 * (1 - ty) + 58 * ty * (1 - tx) + 118 * tx * ty)
-            b = int(42 * (1 - ty) + 138 * ty * (1 - tx) + 110 * tx * ty)
-            px[x, y] = (min(255, r), min(255, g), min(255, b))
-
     draw = ImageDraw.Draw(img)
+    steps = max(1, h - 16)
+    for y in range(steps):
+        ty = y / steps
+        r = int(15 * (1 - ty) + 28 * ty)
+        g = int(23 * (1 - ty) + 76 * ty)
+        b = int(42 * (1 - ty) + 124 * ty)
+        draw.line([(0, y), (w, y)], fill=(r, g, b))
     draw.rectangle([0, h - 16, w, h], fill=(217, 119, 6))
 
     font_paths = (
@@ -1711,6 +1716,8 @@ if "auto_cycle_minutes" not in st.session_state:
     st.session_state.auto_cycle_minutes = 30
 if "last_auto_cycle_time" not in st.session_state:
     st.session_state.last_auto_cycle_time = time.time()
+if "brief_refresh_nonce" not in st.session_state:
+    st.session_state.brief_refresh_nonce = 0
 
 for _ck in CATEGORY_ORDER:
     if f"cat_idx_{_ck}" not in st.session_state:
@@ -1828,7 +1835,7 @@ st.divider()
 if section == T["nav"][0]:
     focus_key = st.session_state.map_focus
     if focus_key in SPOTLIGHT_ARTICLES:
-        spot_title, spot_html = render_spotlight_localized(focus_key, lang_code, T["name"], T["sources_lbl"], api_key)
+        spot_title, spot_md = render_spotlight_localized(focus_key, lang_code, T["name"], T["sources_lbl"], api_key)
         col_sp_head, col_sp_btn = st.columns((3.5, 1.2))
         with col_sp_head:
             st.markdown(f"**{T['spotlight_badge']} — {sanitize_text(spot_title, 180)}**")
@@ -1839,10 +1846,7 @@ if section == T["nav"][0]:
                 for _ck in CATEGORY_ORDER:
                     st.session_state[f"cat_idx_{_ck}"] = 0
                 st.rerun()
-        st.markdown(
-            f'<div class="reading-card" style="border-color:#d97706;">{spot_html}</div>',
-            unsafe_allow_html=True,
-        )
+        render_md_card(spot_md, border_color="#d97706")
 
     st.subheader(f"{T['nav'][0]} ({len(FULL_KB)})")
     col_m1, col_m2, col_m3 = st.columns((1.2, 1.4, 1.1))
@@ -1863,7 +1867,13 @@ if section == T["nav"][0]:
 
     col_s1, col_s2, col_s3 = st.columns((2.6, 1.1, 1.0))
     with col_s1:
-        search_kb = st.text_input(T["search_ph"], value=st.session_state.map_focus, max_chars=120, label_visibility="collapsed", placeholder=T["search_ph"])
+        search_kb = st.text_input(
+            T["search_ph"],
+            value=st.session_state.map_focus,
+            max_chars=120,
+            label_visibility="collapsed",
+            placeholder=T["search_ph"],
+        )
     with col_s2:
         only_new = st.checkbox(T["only_new_lbl"], value=False)
     with col_s3:
@@ -1958,6 +1968,7 @@ if section == T["nav"][0]:
 
     used_page_images = set()
     cats_to_render = CATEGORY_ORDER if selected_cat_key == "all" else (selected_cat_key,)
+    localized_export_rows = []
 
     for c_key in cats_to_render:
         cat_sites = [s for s in filtered_kb if s.get("category", "zenata") == c_key]
@@ -2004,17 +2015,24 @@ if section == T["nav"][0]:
             T["name"],
             api_key,
         )
+        localized_export_rows.append({
+            "title": loc_title,
+            "category": cat_label_txt,
+            "fact": loc_fact,
+            "sources": loc_sources,
+            "lat": site.get("lat", ""),
+            "lon": site.get("lon", ""),
+            "date_added": site.get("date_added", ""),
+        })
+
         map_url = build_maps_link(site["lat"], site["lon"])
         img_url = pick_unique_site_image(site.get("img_query") or raw_title, raw_title, used_page_images)
 
-        card_html = (
-            f'<div class="reading-card">'
-            f'<span class="cat-badge">{sanitize_text(cat_label_txt, 100)}</span>'
-            f"<h4>{sanitize_text(loc_title, 200)}</h4>"
-            f"<p>{sanitize_text(loc_fact, 600)}</p>"
-            f'<small style="color:#475569;">{sanitize_text(T["sources_lbl"], 80)}: {sanitize_text(loc_sources, 200)} | '
-            f'<a href="{map_url}" target="_blank" rel="noopener noreferrer">{sanitize_text(T["map_sat"], 80)}</a></small>'
-            f"</div>"
+        card_md = (
+            f'<span class="cat-badge">{sanitize_text(cat_label_txt, 100)}</span>\n\n'
+            f"#### {loc_title}\n\n"
+            f"{loc_fact}\n\n"
+            f"**{T['sources_lbl']}:** {loc_sources} | [{T['map_sat']}]({map_url})"
         )
 
         if img_url:
@@ -2022,10 +2040,10 @@ if section == T["nav"][0]:
             with col_img:
                 st.image(img_url, use_container_width=True)
             with col_txt:
-                st.markdown(card_html, unsafe_allow_html=True)
+                render_md_card(card_md)
                 render_share_key(loc_title, subtitle_override=loc_fact, key_suffix=f"kb_{c_key}_{cur_c_idx}")
         else:
-            st.markdown(card_html, unsafe_allow_html=True)
+            render_md_card(card_md)
             render_share_key(loc_title, subtitle_override=loc_fact, key_suffix=f"kb_{c_key}_{cur_c_idx}")
 
     if len(filtered_kb) >= 2:
@@ -2042,16 +2060,17 @@ if section == T["nav"][0]:
             tb, fb, sb = localize_site_entry(obj_b.get("title", ""), obj_b.get("fact", ""), obj_b.get("sources", ""), lang_code, T["name"], api_key)
             d1, d2 = st.columns(2)
             with d1:
-                st.markdown(f'<div class="reading-card"><b>{sanitize_text(ta, 180)}</b><br>{sanitize_text(fa, 500)}<br><small>{obj_a.get("lat")}, {obj_a.get("lon")} | {sanitize_text(sa, 180)}</small></div>', unsafe_allow_html=True)
+                render_md_card(f"**{ta}**\n\n{fa}\n\n*{obj_a.get('lat')}, {obj_a.get('lon')} | {sa}*")
             with d2:
-                st.markdown(f'<div class="reading-card"><b>{sanitize_text(tb, 180)}</b><br>{sanitize_text(fb, 500)}<br><small>{obj_b.get("lat")}, {obj_b.get("lon")} | {sanitize_text(sb, 180)}</small></div>', unsafe_allow_html=True)
+                render_md_card(f"**{tb}**\n\n{fb}\n\n*{obj_b.get('lat')}, {obj_b.get('lon')} | {sb}*")
 
-    if filtered_kb:
+    rows_for_export = localized_export_rows if localized_export_rows else filtered_kb
+    if rows_for_export:
         ex_c1, ex_c2 = st.columns((1.5, 2.5))
         with ex_c1:
             ex_fmt = st.selectbox(T["export_lbl"], ("JSON", "CSV", "TXT"), key="exp_fmt_sel")
         with ex_c2:
-            payload_str, mime_str, file_nm = build_export_payload(filtered_kb, ex_fmt)
+            payload_str, mime_str, file_nm = build_export_payload(rows_for_export, ex_fmt)
             st.download_button(f"{T['export_lbl']} ({ex_fmt})", data=payload_str, file_name=file_nm, mime=mime_str, key="btn_exp_dl")
 
 elif section == T["nav"][1]:
@@ -2063,7 +2082,9 @@ elif section == T["nav"][1]:
             st.session_state.messages = list()
         for msg in st.session_state.messages:
             with st.chat_message(msg["role"]):
-                st.markdown(f'<div dir="{content_dir}" style="text-align:{text_align_ref};">{msg["content"]}</div>', unsafe_allow_html=True)
+                st.markdown(f'<div dir="{content_dir}" style="text-align:{text_align_ref};">', unsafe_allow_html=True)
+                st.markdown(msg["content"])
+                st.markdown("</div>", unsafe_allow_html=True)
                 if msg["role"] == "assistant":
                     audio_fp = text_to_audio(msg["content"], T["tts"])
                     if audio_fp:
@@ -2089,7 +2110,9 @@ elif section == T["nav"][1]:
                 )
                 ans = ask_gemini(f"{sys_prompt}\n\nQuestion: {safe_q}", api_key)
                 if ans:
-                    st.markdown(f'<div dir="{content_dir}" style="text-align:{text_align_ref};">{ans}</div>', unsafe_allow_html=True)
+                    st.markdown(f'<div dir="{content_dir}" style="text-align:{text_align_ref};">', unsafe_allow_html=True)
+                    st.markdown(ans)
+                    st.markdown("</div>", unsafe_allow_html=True)
                     audio_fp = text_to_audio(ans, T["tts"])
                     if audio_fp:
                         st.audio(audio_fp, format="audio/mp3")
@@ -2113,7 +2136,7 @@ elif section == T["nav"][2]:
                 )
                 res_txt = ask_gemini(audit_prompt, api_key)
                 if res_txt:
-                    st.markdown(f'<div class="reading-card">{res_txt}</div>', unsafe_allow_html=True)
+                    render_md_card(res_txt)
                     render_share_key(T["nav"][2], subtitle_override=res_txt[:240], key_suffix="audit")
                     st.download_button(T["download_lbl"], data=res_txt, file_name=f"fact_check_{lang_code}.txt")
 
@@ -2132,7 +2155,7 @@ elif section == T["nav"][3]:
                 )
                 res_txt = ask_gemini(doc_prompt, api_key)
                 if res_txt:
-                    st.markdown(f'<div class="reading-card">{res_txt}</div>', unsafe_allow_html=True)
+                    render_md_card(res_txt)
                     render_share_key(subject_input.strip(), subtitle_override=dossier_type, key_suffix="dossier")
                     st.download_button(T["download_lbl"], data=res_txt, file_name=f"dossier_{datetime.now().strftime('%Y%m%d')}.txt")
 
@@ -2154,7 +2177,7 @@ elif section == T["nav"][4]:
                 )
                 res_txt = ask_gemini(v_prompt, api_key)
                 if res_txt:
-                    st.markdown(f'<div class="reading-card">{res_txt}</div>', unsafe_allow_html=True)
+                    render_md_card(res_txt)
                     render_share_key(vid_topic.strip(), subtitle_override=vid_duration, key_suffix="video")
                     audio_fp = text_to_audio(res_txt, T["tts"])
                     if audio_fp:
@@ -2165,18 +2188,10 @@ elif section == T["nav"][5]:
     st.subheader(f"{T['nav'][5]} ({T['name']})")
     source_myths = AR_MYTH_BUSTERS if lang_code == "ar" else MYTH_BUSTERS
     for idx, m in enumerate(source_myths):
-        raw_text = (
-            f"<b>{sanitize_text(T['myth_lbl'], 80)}:</b> {sanitize_text(m['myth'], 300)}<br><br>"
-            f"<b>{sanitize_text(T['fact_lbl'], 80)}:</b> {sanitize_text(m['fact'], 900)}<br><br>"
-            f"<small><b>{sanitize_text(T['sources_lbl'], 80)}:</b> {sanitize_text(m['sources'], 260)}</small>"
-        )
         plain_text = f"{T['myth_lbl']}: {m['myth']}\n\n{T['fact_lbl']}: {m['fact']}\n\n{T['sources_lbl']}: {m['sources']}"
         if lang_code not in ("ar", "en") and api_key:
             plain_text = translate_ui_block(plain_text, lang_code, T["name"], api_key)
-            card_body = f'<div class="reading-card">{sanitize_text(plain_text, 1600).replace(chr(10), "<br>")}</div>'
-        else:
-            card_body = f'<div class="reading-card">{raw_text}</div>'
-        st.markdown(card_body, unsafe_allow_html=True)
+        render_md_card(plain_text)
         c_s, c_d = st.columns((1, 1))
         with c_s:
             render_share_key(m["myth"], subtitle_override=m["fact"][:240], key_suffix=f"myth_{idx}")
@@ -2192,7 +2207,7 @@ elif section == T["nav"][6]:
             sel_obj = next((x for x in FULL_KB if x.get("title") == chosen_site_title), FULL_KB[0])
             lt, lf, ls = localize_site_entry(sel_obj.get("title", ""), sel_obj.get("fact", ""), sel_obj.get("sources", ""), lang_code, T["name"], api_key)
             apa_out, bib_out = build_site_citation(lt, lf, ls)
-            st.markdown(f'<div class="reading-card">{sanitize_text(apa_out, 800)}</div>', unsafe_allow_html=True)
+            render_md_card(apa_out)
             st.code(bib_out, language="bibtex")
 
     source_cites = AR_ACADEMIC_CITATIONS if lang_code == "ar" else ACADEMIC_CITATIONS
@@ -2201,7 +2216,7 @@ elif section == T["nav"][6]:
         apa_txt = c["apa"]
         if lang_code not in ("ar", "en") and api_key:
             topic_txt = translate_ui_block(topic_txt, lang_code, T["name"], api_key)
-        st.markdown(f'<div class="reading-card"><b>{sanitize_text(topic_txt, 240)}</b><br>{sanitize_text(apa_txt, 800)}</div>', unsafe_allow_html=True)
+        render_md_card(f"**{topic_txt}**\n\n{apa_txt}")
         render_share_key(topic_txt, subtitle_override=apa_txt[:240], key_suffix=f"apa_{idx}")
         with st.expander("BibTeX"):
             st.code(c["bibtex"], language="bibtex")
@@ -2226,11 +2241,12 @@ elif section == T["nav"][7]:
                     st.session_state.quiz_data = parsed
         if "quiz_data" in st.session_state:
             qd = st.session_state.quiz_data
-            st.markdown(f'<div class="reading-card"><h4>{sanitize_text(qd["question"], 500)}</h4></div>', unsafe_allow_html=True)
+            render_md_card(f"#### {qd['question']}")
             render_share_key(qd["question"], subtitle_override=qd["explanation"][:240], key_suffix="quiz_q")
             choice = st.selectbox(T["quiz_opt_lbl"], qd["options"], key="quiz_select", label_visibility="collapsed")
             if st.button(T["quiz_verify_btn"]):
-                if choice == qd["answer"]:
+                is_correct = (choice == qd["answer"]) or (_norm_answer(choice) == _norm_answer(qd["answer"]))
+                if is_correct:
                     st.success(qd["explanation"])
                 else:
                     st.error(f"{qd['answer']}\n\n{qd['explanation']}")
@@ -2239,12 +2255,10 @@ elif section == T["nav"][8]:
     st.subheader(f"{T['nav'][8]} ({T['name']})")
     source_timeline = AR_COSMIC_TIMELINE if lang_code == "ar" else COSMIC_TIMELINE
     for idx, item in enumerate(source_timeline):
-        raw_text = f"**{item['era']} — {item['title']}**\n\n{item['detail']}"
+        rendered = f"**{item['era']} — {item['title']}**\n\n{item['detail']}"
         if lang_code not in ("ar", "en") and api_key:
-            rendered = translate_ui_block(raw_text, lang_code, T["name"], api_key)
-        else:
-            rendered = raw_text
-        st.markdown(f'<div class="reading-card">{sanitize_text(rendered, 1400).replace(chr(10), "<br>")}</div>', unsafe_allow_html=True)
+            rendered = translate_ui_block(rendered, lang_code, T["name"], api_key)
+        render_md_card(rendered)
         render_share_key(f"{item['era']}: {item['title']}", subtitle_override=item["detail"][:240], key_suffix=f"time_{idx}")
 
 elif section == T["nav"][9]:
@@ -2252,10 +2266,16 @@ elif section == T["nav"][9]:
     st.subheader(f"{today} — {T['nav'][9]} ({T['name']})")
     if api_key:
         if st.button(T["refresh_lbl"], key="btn_refresh_brief"):
-            st.cache_data.clear()
-        daily = generate_daily_briefing(today, lang_code, T["name"], api_key)
+            st.session_state.brief_refresh_nonce += 1
+        daily = generate_daily_briefing(
+            today,
+            lang_code,
+            T["name"],
+            api_key,
+            _refresh_nonce=st.session_state.brief_refresh_nonce,
+        )
         if daily:
-            st.markdown(f'<div class="reading-card">{daily}</div>', unsafe_allow_html=True)
+            render_md_card(daily)
             render_share_key(today, subtitle_override=daily[:240], key_suffix="briefing")
     if api_key:
         txt = st.text_area(T["tr_ph"], height=72, max_chars=1500, label_visibility="collapsed", placeholder=T["tr_ph"])
@@ -2265,7 +2285,7 @@ elif section == T["nav"][9]:
                 api_key,
             )
             if res_txt:
-                st.markdown(f'<div class="reading-card">{res_txt}</div>', unsafe_allow_html=True)
+                render_md_card(res_txt)
                 render_share_key(txt.strip()[:120], subtitle_override=res_txt[:240], key_suffix="tr_res")
     c_t1, c_t2 = st.columns(2)
     with c_t1:
@@ -2303,7 +2323,7 @@ elif section == T["nav"][10]:
         col_c1, col_c2 = st.columns((2, 1))
         with col_c1:
             ac_toggle = st.checkbox(
-                T["adm_auto_lbl"],
+                T["adm_cycle_lbl"],
                 value=bool(st.session_state.auto_cycle_active),
                 key="ac_toggle_chk",
             )
@@ -2329,7 +2349,7 @@ elif section == T["nav"][10]:
                 st.success(f"{T['added_prefix']}: +{saved_n} ({sync_mode})")
 
         if "last_publish_pack" in st.session_state:
-            st.markdown(f'<div class="reading-card">{sanitize_text(st.session_state["last_publish_pack"], 2000)}</div>', unsafe_allow_html=True)
+            render_md_card(str(st.session_state["last_publish_pack"])[:2000])
 
         pending_list = load_json_list(PENDING_FILE, get_secret)
         if pending_list:
@@ -2359,12 +2379,7 @@ elif section == T["nav"][10]:
             log_title = lg.get("title") or lg.get("entry") or ""
             log_channel = lg.get("channel") or lg.get("source") or ""
             log_detail = lg.get("pack") or lg.get("details") or ""
-            st.markdown(
-                f'<div class="reading-card"><b>{sanitize_text(str(log_ts), 40)}</b> | '
-                f"<b>{sanitize_text(str(log_title), 200)}</b> ({sanitize_text(str(log_channel), 60)})<br>"
-                f"<small>{sanitize_text(str(log_detail), 600)}</small></div>",
-                unsafe_allow_html=True,
-            )
+            render_md_card(f"**{log_ts}** | **{log_title}** (*{log_channel}*)\n\n{str(log_detail)[:600]}")
 
 col_ft1, col_ft2 = st.columns((1.1, 2.9))
 with col_ft1:
