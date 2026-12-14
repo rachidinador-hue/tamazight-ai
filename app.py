@@ -37,7 +37,7 @@ st.set_page_config(
     layout="wide",
 )
 
-LANG_PIPELINE_VERSION = "v11_full_unabridged_expand_on_title_strict_rtl"
+LANG_PIPELINE_VERSION = "v12_amejjaou_toponyms_clean_bidi_all_pages"
 
 CATEGORY_ORDER = ("fortress", "capital", "cave", "zenata")
 
@@ -59,7 +59,7 @@ UI = {
         "clear_spot": "عرض الكل",
         "refresh_lbl": "تحديث موجز اليوم",
         "hero": "البوابة العالمية للهوية الأمازيغية وتاريخ الريف الكبير والمور",
-        "sub": "منظومة أكاديمية ودبلوماسية ذاتية التوسع لتوثيق حضارة الريف وأمجاو والمور أمام العالم والمؤسسات الدولية",
+        "sub": "منظومة أكاديمية ودبلوماسية ذاتية التوسع لتوثيق حضارة الريف وأمجاو (Amejjaou) والمور أمام العالم والمؤسسات الدولية",
         "support_btn": "دعم الأرشيف",
         "nl_ph": "بريدك الإلكتروني للنشرة",
         "nl_btn": "اشتراك",
@@ -68,7 +68,7 @@ UI = {
         "s2_t": "15,000 سنة",
         "s2_d": "تافوغالت (الحمض النووي)",
         "s3_t": "7,600 سنة",
-        "s3_d": "إفري أودادان وأمجاو",
+        "s3_d": "إفري أودادان وأمجاو (Amejjaou)",
         "s4_t": "موقعاً موثقاً",
         "s4_d": "الخريطة والأرشيف",
         "nav": (
@@ -84,8 +84,8 @@ UI = {
             "المرصد اليومي والمترجم",
             "الإدارة والنشر الذاتي (AI)",
         ),
-        "chat_ph": "اسأل عن الريف، أمجاو، المور، وليلي...",
-        "search_ph": "ابحث (أمجاو، وليلي، تافوغالت، نكور)...",
+        "chat_ph": "اسأل عن الريف، أمجاو (Amejjaou)، المور، وليلي...",
+        "search_ph": "ابحث (Amejjaou، أمجاو، وليلي، تافوغالت، نكور)...",
         "cat_filter": "تصنيف المواقع حسب الطبيعة:",
         "cat_all": "جميع الفئات",
         "cats": {
@@ -162,7 +162,7 @@ UI = {
         "clear_spot": "Sken Akk",
         "refresh_lbl": "Sḍeq agbur n wass",
         "hero": "Tawwurt Tameqqrant n Tmagit Tamaziɣt, Imuriyen d Umezruy n Arrif Ameqqran",
-        "sub": "Anagraw ussnan d udiblumasi i uḥraz n tɣerma n Arrif, Amjaw d Imuriyen zdat tuddsiwin timaḍlanin",
+        "sub": "Anagraw ussnan d udiblumasi i uḥraz n tɣerma n Arrif, Amejjaou d Imuriyen zdat tuddsiwin timaḍlanin",
         "support_btn": "Adhal n Uɣrab",
         "nl_ph": "Email nnek i tebrat n yisalan",
         "nl_btn": "Jerred",
@@ -171,7 +171,7 @@ UI = {
         "s2_t": "15,000 Iseggusa",
         "s2_d": "Tafuɣalt (DNA Amaziɣ)",
         "s3_t": "7,600 Iseggusa",
-        "s3_d": "Ifri Udadane d Amjaw",
+        "s3_d": "Ifri Udadane d Amejjaou",
         "s4_t": "Imukan Yettwattren",
         "s4_d": "Takarḍa d Uɣrab",
         "nav": (
@@ -187,8 +187,8 @@ UI = {
             "Anmezray n Wass d Unsuɣal",
             "Asefrek d Ufsar Awurman (AI)",
         ),
-        "chat_ph": "Seqsa ɣef Arrif, Amjaw, Imuriyen, Walili...",
-        "search_ph": "Nadi (Amjaw, Walili, Tafuɣalt, Nkur)...",
+        "chat_ph": "Seqsa ɣef Arrif, Amejjaou, Imuriyen, Walili...",
+        "search_ph": "Nadi (Amejjaou, Walili, Tafuɣalt, Nkur)...",
         "cat_filter": "Asesmel n yimukan s wudem nsen:",
         "cat_all": "Akk Taggayin",
         "cats": {
@@ -766,6 +766,16 @@ UI = {
 }
 
 
+def canonicalize_toponyms(text_val):
+    if not isinstance(text_val, str) or not text_val:
+        return ""
+    s = text_val
+    # Corrige les formes tronquées ou mal assemblées d'Amejjaou / أمجاو
+    s = re.sub(r"\bAmj(?:aw|ou|او)?\b", "Amejjaou", s, flags=re.IGNORECASE)
+    s = s.replace("Amjاو", "Amejjaou").replace("أمجاو", "أمجاو")
+    return s
+
+
 def get_amazigh_calendar(ui_dict):
     now = datetime.now()
     amazigh_year = now.year + 950 if (now.month > 1 or now.day >= 13) else now.year + 949
@@ -855,7 +865,7 @@ css_lines = (
     f".cat-section-header {{ direction: {content_dir} !important; text-align: {text_align_ref} !important; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 0.36rem 0.72rem; margin-top: 0.42rem; margin-bottom: 0.26rem; font-weight: 800; color: #1e3a8a !important; display: flex; align-items: center; justify-content: space-between; }}",
     f".cal-bar-box {{ direction: {content_dir} !important; text-align: {text_align_ref} !important; width: 100% !important; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 10px; min-height: 36px; display: flex; align-items: center; font-weight: 700; font-size: 0.88rem; box-sizing: border-box !important; }}",
     ".cat-badge { background: #e0f2fe; color: #0369a1 !important; border: 1px solid #38bdf8; padding: 1px 8px; border-radius: 14px; font-weight: bold; display: inline-block; margin-bottom: 4px; font-size: 0.78rem; }",
-    ".ltr-inline { direction: ltr !important; unicode-bidi: isolate !important; display: inline-block; }",
+    ".ltr-inline { direction: ltr !important; unicode-bidi: isolate !important; display: inline; }",
     ".back-to-top { position: fixed; top: auto !important; bottom: 14px !important; right: 12px !important; left: auto !important; background: rgba(217, 119, 6, 0.94); color: #ffffff !important; padding: 4px 9px; border-radius: 50px; font-weight: 800; font-size: 0.76rem; text-decoration: none; z-index: 1000; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2); }",
     "@media (max-width: 768px) { .main .block-container { padding-bottom: 3.4rem !important; padding-left: 0.5rem !important; padding-right: 0.5rem !important; } .hero-box { padding: 0.72rem 0.65rem; border-radius: 10px; } .hero-title { font-size: 1.12rem; } .hero-sub { font-size: 0.8rem; } .reading-card { padding: 0.56rem 0.7rem; margin-bottom: 0.24rem; font-size: 0.91rem; line-height: 1.42; } .stButton > button, .stDownloadButton > button, .stLinkButton > a { min-height: 34px !important; font-size: 0.81rem !important; } .back-to-top { bottom: 42px !important; right: 8px !important; padding: 4px 7px !important; font-size: 0.7rem !important; } }",
     f'</style><a href="#top-anchor" class="back-to-top">{html.escape(T["top_btn"])}</a>',
@@ -874,17 +884,17 @@ LATIN_TO_TIFINAGH = {v: k for k, v in TIFINAGH_TO_LATIN.items()}
 
 AR_SITE_TRANSLATIONS = {
     "Amejjaou Historical Fortress": {
-        "title": "قلعة أمجاو التاريخية",
-        "fact": "حصن ريفي ساحلي استراتيجي في أمجاو (آيت سعيد) يطل على بحر البوران، ويدافع عن الملاحة والسيادة الريفية عبر حوضي نكور وكرت.",
+        "title": "قلعة أمجاو (Amejjaou) التاريخية",
+        "fact": "حصن ريفي ساحلي استراتيجي في أمجاو / Amejjaou (آيت سعيد) يطل على بحر البوران، ويدافع عن الملاحة والسيادة الريفية عبر حوضي نكور وكرت.",
         "sources": "البكري (1068)؛ التراث الأثري الريفي",
     },
     "Ifri Oudadane Cave (Amejjaou)": {
-        "title": "مغارة إفري أودادان (أمجاو)",
-        "fact": "أقدم حبوب العدس المدجّنة في شمال إفريقيا (7,600 سنة قبل الحاضر) على ساحل أمجاو (آيت سعيد).",
+        "title": "مغارة إفري أودادان — أمجاو (Amejjaou)",
+        "fact": "أقدم حبوب العدس المدجّنة في شمال إفريقيا (7,600 سنة قبل الحاضر) على ساحل أمجاو / Amejjaou (آيت سعيد).",
         "sources": "Linstädter et al. (2012)",
     },
     "Volubilis (Walili) — Royal Capital of the Mauri": {
-        "title": "وليلي (واليلي) — العاصمة الملكية للمور",
+        "title": "وليلي (Walili) — العاصمة الملكية للمور",
         "fact": "أسسها المور الأمازيغ الأصليون في القرن الثالث قبل الميلاد؛ وكانت عاصمة ملكية للملكين يوبا الثاني وبطليموس وتحمل نقوشاً ليبية-بربرية.",
         "sources": "المعهد الوطني لعلوم الآثار والتراث (INSAP) / Jodin (1987)",
     },
@@ -899,8 +909,8 @@ AR_SITE_TRANSLATIONS = {
         "sources": "سترابون؛ غابرييل كامبس",
     },
     "Ifri n'Ammar Cave (Afsou)": {
-        "title": "مغارة إفري ن عمار (أفسو)",
-        "fact": "175,000 سنة من الاستقرار البشري المتواصل وحليّ أصداف تعود إلى 82,000 سنة في أفسو.",
+        "title": "مغارة إفري ن عمار (أفسو / Afsou)",
+        "fact": "175,000 سنة من الاستقرار البشري المتواصل وحليّ أصداف تعود إلى 82,000 سنة في أفسو (Afsou).",
         "sources": "INSAP / المعهد الألماني للآثار (DAI)",
     },
     "Oued Kert Estuary & Mauri Tumuli": {
@@ -909,22 +919,22 @@ AR_SITE_TRANSLATIONS = {
         "sources": "يوسف بوكبوط",
     },
     "Tafoughalt / Taforalt Cave": {
-        "title": "مغارة تافوغالت (مغارة الحمام)",
+        "title": "مغارة تافوغالت (Taforalt / مغارة الحمام)",
         "fact": "حمض نووي قديم يعود إلى 15,000 سنة يؤكد الاستمرارية الجينية الأصلية المباشرة.",
         "sources": "مجلة Science (2018)",
     },
     "Rusaddir & Tazuda Fortress (Gourougou)": {
-        "title": "روسادير وقلعة تازودا (غوروغو)",
+        "title": "روسادير وقلعة تازودا (غوروغو / Gourougou)",
         "fact": "حواضر مور مستقلة وحصن جبلي كان يسك عملة محلية.",
         "sources": "تقارير INSAP",
     },
     "Ajdir & Emirate of Nekor (Al Hoceima)": {
-        "title": "أجدير وإمارة نكور (الحسيمة)",
+        "title": "أجدير وإمارة نكور (الحسيمة / Al Hoceima)",
         "fact": "إمارة نكور (710م) وأجدير عاصمة جمهورية الريف الكونفدرالية (1921م).",
         "sources": "البكري (1068)",
     },
     "Lixus (Larache) — Ancient Mauri Port": {
-        "title": "ليكسوس (العرائش) — ميناء المور القديم",
+        "title": "ليكسوس (العرائش / Larache) — ميناء المور القديم",
         "fact": "مدينة ملكية مور كبرى وميناء أطلسي للملك يوبا الثاني يضم معابد أمازيغية ضخمة.",
         "sources": "INSAP / Tarradell",
     },
@@ -934,12 +944,12 @@ AR_SITE_TRANSLATIONS = {
         "sources": "ابن خلدون",
     },
     "Tingis (Tangier) & Achakar Caves": {
-        "title": "طنجة (تينجيس) ومغارات أشقار",
+        "title": "طنجة (تينجيس / Tingis) ومغارات أشقار",
         "fact": "عاصمة موريطنية الطنجية والحد الغربي للمجال الريفي-الموري.",
         "sources": "INSAP / Jodin (1958)",
     },
     "Beni Snous & Trara": {
-        "title": "بني سنوس وترارة",
+        "title": "بني سنوس وترارة (Trara)",
         "fact": "الامتداد اللغوي الشرقي للمجال الريفي-الزناتي الكبير.",
         "sources": "Edmond Destaing (1907)",
     },
@@ -959,14 +969,14 @@ COSMIC_TIMELINE = (
 
 AR_COSMIC_TIMELINE = (
     {"era": "قبل 5.33 مليون سنة", "title": "التشكّل الجيولوجي لقوس الريف وبحر البوران", "detail": "انفتاح مضيق جبل طارق بعد أزمة ملوحة البحر المتوسط، ليشكّل الريف الكبير جسراً طبيعياً بين حوض المتوسط والأطلسي."},
-    {"era": "قبل 175,000 سنة", "title": "أقدم استقرار بشري متواصل في مغارة إفري ن عمار (أفسو)", "detail": "يوثّق 175,000 سنة من الوجود البشري الأصيل المتواصل في الريف."},
-    {"era": "قبل 82,000 سنة", "title": "أقدم حليّ رمزية في العالم من الأصداف", "detail": "حبات أصداف مثقوبة ومصبوغة بالمغرة الحمراء في تافوغالت وإفري ن عمار، وتُعد من أقدم شواهد الفكر الرمزي البشري."},
-    {"era": "قبل 15,000 سنة", "title": "استمرارية جينية عميقة (الحمض النووي في تافوغالت)", "detail": "أبحاث علم الجينوم المحكّمة تؤكد الاستمرارية الجينية المباشرة للأمازيغ في شمال إفريقيا دون إحلال سكاني."},
-    {"era": "قبل 7,600 سنة", "title": "أقدم زراعة محلية في مغارة إفري أودادان (أمجاو)", "detail": "أقدم بقايا عدس مدجّن في شمال إفريقيا، وتُثبت الابتكار الزراعي المحلي في أمجاو (آيت سعيد بالريف)."},
-    {"era": "الألفية الأولى قبل الميلاد", "title": "ممالك المور السيادية (وليلي، روسادير، تازودا، طنجة، ليكسوس)", "detail": "ممالك أمازيغية-مورية مستقلة امتد نفوذها من الريف الأوسط إلى وليلي، وسكّت عملتها وشادت صروحها."},
-    {"era": "710م", "title": "إمارة نكور، قلعة أمجاو وحلف زناتة (مكناسة، تازة)", "detail": "أول دولة مستقلة في العصر الوسيط بالمغرب انطلقت من الريف، وحمتها حصون ساحلية كقلعة أمجاو إلى جانب اتحادات زناتة في مكناسة وتازة."},
-    {"era": "1921 - 1926م", "title": "جمهورية الريف الكونفدرالية (أجدير)", "detail": "أول تجربة جمهورية دستورية حديثة مناهضة للاستعمار في شمال إفريقيا بقيادة محمد بن عبد الكريم الخطابي."},
-    {"era": "2026 وما بعدها", "title": "الاعتراف المؤسسي الدولي والسيادة الرقمية", "detail": "حماية تراث الريف وأمجاو والمور ضمن أطر اليونسكو وإعلان الأمم المتحدة لحقوق الشعوب الأصلية وتطوير الذكاء الاصطناعي الأمازيغي."},
+    {"era": "قبل 175,000 سنة", "title": "أقدم استقرار بشري متواصل في مغارة إفري ن عمار (أفسو / Afsou)", "detail": "يوثّق 175,000 سنة من الوجود البشري الأصيل المتواصل في الريف."},
+    {"era": "قبل 82,000 سنة", "title": "أقدم حليّ رمزية في العالم من الأصداف", "detail": "حبات أصداف مثقوبة ومصبوغة بالمغرة الحمراء في تافوغالت (Taforalt) وإفري ن عمار، وتُعد من أقدم شواهد الفكر الرمزي البشري."},
+    {"era": "قبل 15,000 سنة", "title": "استمرارية جينية عميقة (الحمض النووي في تافوغالت / Taforalt)", "detail": "أبحاث علم الجينوم المحكّمة تؤكد الاستمرارية الجينية المباشرة للأمازيغ في شمال إفريقيا دون إحلال سكاني."},
+    {"era": "قبل 7,600 سنة", "title": "أقدم زراعة محلية في مغارة إفري أودادان — أمجاو (Amejjaou)", "detail": "أقدم بقايا عدس مدجّن في شمال إفريقيا، وتُثبت الابتكار الزراعي المحلي في أمجاو / Amejjaou (آيت سعيد بالريف)."},
+    {"era": "الألفية الأولى قبل الميلاد", "title": "ممالك المور السيادية (وليلي / Volubilis، روسادير، تازودا، طنجة، ليكسوس)", "detail": "ممالك أمازيغية-مورية مستقلة امتد نفوذها من الريف الأوسط إلى وليلي (Volubilis)، وسكّت عملتها وشادت صروحها."},
+    {"era": "710م", "title": "إمارة نكور، قلعة أمجاو (Amejjaou) وحلف زناتة (مكناسة، تازة)", "detail": "أول دولة مستقلة في العصر الوسيط بالمغرب انطلقت من الريف، وحمتها حصون ساحلية كقلعة أمجاو (Amejjaou) إلى جانب اتحادات زناتة في مكناسة وتازة."},
+    {"era": "1921 - 1926م", "title": "جمهورية الريف الكونفدرالية (أجدير / Ajdir)", "detail": "أول تجربة جمهورية دستورية حديثة مناهضة للاستعمار في شمال إفريقيا بقيادة محمد بن عبد الكريم الخطابي."},
+    {"era": "2026 وما بعدها", "title": "الاعتراف المؤسسي الدولي والسيادة الرقمية", "detail": "حماية تراث الريف وأمجاو (Amejjaou) والمور ضمن أطر اليونسكو وإعلان الأمم المتحدة لحقوق الشعوب الأصلية وتطوير الذكاء الاصطناعي الأمازيغي."},
 )
 
 MYTH_BUSTERS = (
@@ -989,18 +999,18 @@ MYTH_BUSTERS = (
 
 AR_MYTH_BUSTERS = (
     {
-        "myth": "أن مدينة وليلي (واليلي) كانت مدينة رومانية النشأة",
-        "fact": "تُثبت التنقيبات الأثرية أن المور الأمازيغ الأصليين أسسوا وليلي في القرن الثالث قبل الميلاد، وكانت عاصمة ملكية للملكين الموريين يوبا الثاني وبطليموس مع نقوش ليبية-بربرية سابقة للضم الروماني.",
+        "myth": "أن مدينة وليلي (Walili) كانت مدينة رومانية النشأة",
+        "fact": "تُثبت التنقيبات الأثرية أن المور الأمازيغ الأصليين أسسوا وليلي (Volubilis) في القرن الثالث قبل الميلاد، وكانت عاصمة ملكية للملكين الموريين يوبا الثاني وبطليموس مع نقوش ليبية-بربرية سابقة للضم الروماني.",
         "sources": "حفريات INSAP؛ Jodin (1987)؛ غابرييل كامبس (1980)",
     },
     {
         "myth": "أن المور وفدوا إلى الريف وشمال إفريقيا من خارجها",
-        "fact": "يؤكد المؤرخون الكلاسيكيون (سترابون، سالوست، بليني) والحمض النووي القديم في تافوغالت وإفري أودادان (أمجاو) أن المور هم السكان الأمازيغ الأصليون المباشرون للريف وشمال المغرب.",
+        "fact": "يؤكد المؤرخون الكلاسيكيون (سترابون، سالوست، بليني) والحمض النووي القديم في تافوغالت (Taforalt) وإفري أودادان في أمجاو (Amejjaou) أن المور هم السكان الأمازيغ الأصليون المباشرون للريف وشمال المغرب.",
         "sources": "سترابون؛ دراسة van de Loosdrecht et al. (2018) في مجلة Science",
     },
     {
-        "myth": "أن حواضر ريفية مثل روسادير (مليلية) وطنجة أسسها الفينيقيون",
-        "fact": "تُظهر الحفريات الأثرية في تازودا (غوروغو) وروسادير وواد كرت وجود حواضر مورية مستقلة تسك عملتها واستقراراً نيوليتياً مستمراً قبل النشاط التجاري العابر.",
+        "myth": "أن حواضر ريفية مثل روسادير (مليلية) وطنجة (Tingis) أسسها الفينيقيون",
+        "fact": "تُظهر الحفريات الأثرية في تازودا (غوروغو / Gourougou) وروسادير وواد كرت (Oued Kert) وجود حواضر مورية مستقلة تسك عملتها واستقراراً نيوليتياً مستمراً قبل النشاط التجاري العابر.",
         "sources": "يوسف بوكبوط؛ تقارير INSAP",
     },
 )
@@ -1025,17 +1035,17 @@ ACADEMIC_CITATIONS = (
 
 AR_ACADEMIC_CITATIONS = (
     {
-        "topic": "الحمض النووي القديم في تافوغالت والاستمرارية الجينية الأصلية (15,000 سنة)",
+        "topic": "الحمض النووي القديم في تافوغالت (Taforalt) والاستمرارية الجينية الأصلية (15,000 سنة)",
         "apa": "van de Loosdrecht, M., Bouzouggar, A., Humphrey, L., Posth, C., Barton, N., Aximu-Petri, A., ... & Krause, J. (2018). Pleistocene North African genomes link Near Eastern and sub-Saharan African human populations. Science, 360(6388), 548-552.",
         "bibtex": "@article{vandeloosdrecht2018,\n  title={Pleistocene North African genomes link Near Eastern and sub-Saharan African human populations},\n  author={van de Loosdrecht, Marieke and Bouzouggar, Abdeljalil and others},\n  journal={Science},\n  volume={360},\n  pages={548--552},\n  year={2018}\n}",
     },
     {
-        "topic": "أقدم زراعة في شمال إفريقيا في إفري أودادان — أمجاو (7,600 سنة)",
+        "topic": "أقدم زراعة في شمال إفريقيا في إفري أودادان — أمجاو / Amejjaou (7,600 سنة)",
         "apa": "Morales, J., Pérez-Jordà, G., Peña-Chocarro, L., Zapata, L., Ruíz-Alonso, M., López-Sáez, J. A., & Linstädter, J. (2013). The origins of agriculture in North-West Africa: macro-botanical remains from Epipalaeolithic and Early Neolithic levels of Ifri Oudadane (Morocco). Journal of Archaeological Science, 40(6), 2659-2669.",
         "bibtex": "@article{morales2013ifri,\n  title={The origins of agriculture in North-West Africa: Ifri Oudadane},\n  author={Morales, Jacob and Linstadter, Jorg and others},\n  journal={Journal of Archaeological Science},\n  volume={40},\n  pages={2659--2669},\n  year={2013}\n}",
     },
     {
-        "topic": "مغارة إفري ن عمار (أفسو): 175,000 سنة من الاستيطان وحليّ الأصداف (82,000 سنة)",
+        "topic": "مغارة إفري ن عمار (أفسو / Afsou): 175,000 سنة من الاستيطان وحليّ الأصداف (82,000 سنة)",
         "apa": "Nami, M., & Moser, J. (2010). La Grotte d'Ifri n'Ammar: Tome 2, Le Paléolithique Moyen. Reichert Verlag / INSAP.",
         "bibtex": "@book{nami2010ifri,\n  title={La Grotte d'Ifri n'Ammar: Le Paleolithique Moyen},\n  author={Nami, Mustapha and Moser, Johannes},\n  year={2010},\n  publisher={Reichert Verlag / INSAP}\n}",
     },
@@ -1043,29 +1053,29 @@ AR_ACADEMIC_CITATIONS = (
 
 SPOTLIGHT_ARTICLES = {
     "Afsou": {
-        "title": "مغارة إفري ن عمار (أفسو — الريف): 175,000 سنة من الاستقرار البشري المتواصل",
+        "title": "مغارة إفري ن عمار (أفسو / Afsou — الريف): 175,000 سنة من الاستقرار البشري المتواصل",
         "body": (
-            "تُعد مغارة إفري ن عمار (Ifri n'Ammar) الواقعة بجماعة أفسو في إقليم الناظور (الريف الكبير) واحدة من أهم المواقع الأركيولوجية في تاريخ البشرية جمعاء. "
+            "تُعد مغارة إفري ن عمار (Ifri n'Ammar) الواقعة بجماعة أفسو (Afsou) في إقليم الناظور (الريف الكبير) واحدة من أهم المواقع الأركيولوجية في تاريخ البشرية جمعاء. "
             "فقد أثبتت الحفريات العلمية المشتركة بين المعهد الوطني لعلوم الآثار والتراث (INSAP) والمعهد الألماني للآثار (DAI) وجود تسلسل طبقي متواصل للاستيطان البشري الأصيل يمتد لأكثر من 175,000 سنة. "
             "كما اكتُشفت فيها أقدم الحلي الرمزية في العالم (أصداف مثقوبة ومصبوغة بالمغرة الحمراء تعود إلى 82,000 سنة)، مما يُثبت أن الإنسان الأمازيغي بالريف كان رائداً في الفكر الرمزي واللغة والفن قبل عشرات الآلاف من السنين."
         ),
         "sources": "INSAP / German Archaeological Institute (DAI) — Nami & Moser (2010)",
     },
     "Tafoughalt": {
-        "title": "مغارة تافوغالت (آيت يزناسن — الريف الكبير): الدليل الجيني القاطع على الأصالة الأمازيغية",
+        "title": "مغارة تافوغالت (Taforalt — آيت يزناسن — الريف الكبير): الدليل الجيني القاطع على الأصالة الأمازيغية",
         "body": (
-            "في مغارة تافوغالت (مغارة الحمام) بجبال آيت يزناسن بالريف الكبير، نجح علماء الوراثة والآثار في استخراج أقدم حمض نووي بشري كامل في إفريقيا يعود إلى 15,000 سنة. "
+            "في مغارة تافوغالت (Taforalt / مغارة الحمام) بجبال آيت يزناسن بالريف الكبير، نجح علماء الوراثة والآثار في استخراج أقدم حمض نووي بشري كامل في إفريقيا يعود إلى 15,000 سنة. "
             "وقد نُشرت النتائج في أرقى المجلات العلمية العالمية (Science و Nature)، مؤكدةً وجود استمرارية جينية مباشرة وغير منقطعة بين سكان شمال إفريقيا القدامى (الإنسان الإيبيروموريزي) والأمازيغ المعاصرين، "
             "مما ينسف بشكل علمي نهائي كل الأساطير الاستعمارية والأيديولوجية التي تدّعي أن الأمازيغ وفدوا من خارج أرضهم."
         ),
         "sources": "Science (2018) van de Loosdrecht et al.; Nature (2023) Simões et al.",
     },
     "Amejjaou": {
-        "title": "أمجاو (آيت سعيد — الريف): أقدم زراعة محلية في شمال إفريقيا وقلعة السيادة البحرية",
+        "title": "أمجاو / Amejjaou (آيت سعيد — الريف): أقدم زراعة محلية في شمال إفريقيا وقلعة السيادة البحرية",
         "body": (
-            "تجمع منطقة أمجاو الساحلية بقبيلة آيت سعيد بالريف بين عراقة ما قبل التاريخ وبطولات الدفاع عن السيادة البحرية. "
-            "ففي مغارة إفري أودادان (Ifri Oudadane) بأمجاو، اكتشف الباحثون أقدم حبوب العدس المدجّنة في شمال إفريقيا (7,600 سنة قبل الحاضر)، وهو ما يُثبت أن الأمازيغ في الريف طوّروا الزراعة محلياً دون انتظار أي وافد خارجي. "
-            "وإلى جانبها شامخة تقف قلعة أمجاو التاريخية (Taɣremt n Amjaw) المطلّة على بحر البوران، التي شكّلت حصناً منيعاً لحماية سواحل الريف وموانئ إمارة نكور وحوض كرت."
+            "تجمع منطقة أمجاو / Amejjaou الساحلية بقبيلة آيت سعيد بالريف بين عراقة ما قبل التاريخ وبطولات الدفاع عن السيادة البحرية. "
+            "ففي مغارة إفري أودادان (Ifri Oudadane) في أمجاو / Amejjaou، اكتشف الباحثون أقدم حبوب العدس المدجّنة في شمال إفريقيا (7,600 سنة قبل الحاضر)، وهو ما يُثبت أن الأمازيغ في الريف طوّروا الزراعة محلياً دون انتظار أي وافد خارجي. "
+            "وإلى جانبها شامخة تقف قلعة أمجاو التاريخية (Taɣremt n Amejjaou) المطلّة على بحر البوران، التي شكّلت حصناً منيعاً لحماية سواحل الريف وموانئ إمارة نكور وحوض كرت."
         ),
         "sources": "Linstädter et al. (2012); Morales et al. (2013); Al-Bakri (1068)",
     },
@@ -1102,14 +1112,16 @@ def build_maps_link(lat, lon):
 def sanitize_text(val, max_len=3000):
     if not isinstance(val, str):
         return ""
-    return html.escape(val.strip()[:max_len])
+    cleaned = canonicalize_toponyms(val.strip()[:max_len])
+    return html.escape(cleaned)
 
 
 def wrap_latin_spans(escaped_text):
-    if not is_rtl:
+    if not is_rtl or not escaped_text:
         return escaped_text
+    # N'isole que les segments latins/numériques complets séparés par espaces sans couper les mots
     return re.sub(
-        r"([A-Za-zÀ-ÿ0-9@._:/-]{2,}(?:\s+[A-Za-zÀ-ÿ0-9@._:/()-]{1,}){1,})",
+        r"(?<![A-Za-zÀ-ÿ0-9])([A-Za-zÀ-ÿ0-9@._:/-]+(?:\s+[A-Za-zÀ-ÿ0-9@._:/()-]+)*)(?![A-Za-zÀ-ÿ0-9])",
         r'<span class="ltr-inline">\1</span>',
         escaped_text,
     )
@@ -1132,7 +1144,8 @@ def render_styled_card(title_txt="", body_txt="", badge_txt="", footer_html="", 
 
 
 def render_title_toggle(title_txt, state_key, badge_txt=""):
-    label = f"{badge_txt} — {title_txt}" if badge_txt else title_txt
+    clean_title = canonicalize_toponyms(title_txt)
+    label = f"{badge_txt} — {clean_title}" if badge_txt else clean_title
     st.markdown('<div class="title-trigger-btn">', unsafe_allow_html=True)
     clicked = st.button(label, key=f"toggle_btn_{state_key}", use_container_width=True)
     st.markdown("</div>", unsafe_allow_html=True)
@@ -1164,7 +1177,7 @@ def ask_gemini(prompt_text, _api_key):
                 config={"temperature": 0.25},
             )
             if res and res.text and res.text.strip():
-                return res.text.strip()
+                return canonicalize_toponyms(res.text.strip())
         except Exception:
             continue
     return None
@@ -1315,10 +1328,10 @@ def load_full_kb():
                 norm_d = normalize_entry(d)
                 combined.append({
                     "category": norm_d["category"],
-                    "title": norm_d["title"][:200],
-                    "img_query": norm_d["img_query"][:100],
-                    "fact": norm_d["fact"][:600],
-                    "sources": norm_d["sources"][:200],
+                    "title": canonicalize_toponyms(norm_d["title"][:200]),
+                    "img_query": canonicalize_toponyms(norm_d["img_query"][:100]),
+                    "fact": canonicalize_toponyms(norm_d["fact"][:600]),
+                    "sources": canonicalize_toponyms(norm_d["sources"][:200]),
                     "date_added": norm_d["date_added"][:30],
                     "lat": float(norm_d["lat"]),
                     "lon": float(norm_d["lon"]),
@@ -1328,7 +1341,7 @@ def load_full_kb():
 
 def text_to_audio(text_content, tts_lang):
     try:
-        clean = "".join(ch for ch in text_content if ord(ch) < 0x2D30 or ord(ch) > 0x2D7F)
+        clean = "".join(ch for ch in canonicalize_toponyms(text_content) if ord(ch) < 0x2D30 or ord(ch) > 0x2D7F)
         clean = re.sub(r"[*_#`]+", " ", clean)[:1200]
         if not clean.strip():
             return None
@@ -1343,18 +1356,19 @@ def text_to_audio(text_content, tts_lang):
 
 @st.cache_data(ttl=86400, show_spinner=False)
 def translate_ui_block(text_block, target_lang_code, target_lang_name, _api_key, _ver=LANG_PIPELINE_VERSION):
-    if not _api_key or not text_block:
-        return text_block
+    src_clean = canonicalize_toponyms(text_block)
+    if not _api_key or not src_clean:
+        return src_clean
     extra_rule = (
-        " Use Tifinagh script."
+        " Use Tifinagh script. Always spell the place name as Amejjaou."
         if target_lang_code == "zgh"
-        else f" Write strictly and exclusively in {target_lang_name} without mixing any other language."
+        else f" Write strictly and exclusively in {target_lang_name} without mixing any other language. Always spell the place name as Amejjaou (never Amj or Amjaw)."
     )
     res_txt = ask_gemini(
-        f"Translate the following text into {target_lang_name}. Return ONLY the translated text with no extra commentary.{extra_rule}\n\n{text_block}",
+        f"Translate the following text into {target_lang_name}. Return ONLY the translated text with no extra commentary.{extra_rule}\n\n{src_clean}",
         _api_key,
     )
-    return res_txt.strip() if res_txt and res_txt.strip() else text_block
+    return canonicalize_toponyms(res_txt.strip()) if res_txt and res_txt.strip() else src_clean
 
 
 @st.cache_data(ttl=86400, show_spinner=False)
@@ -1362,19 +1376,18 @@ def render_spotlight_localized(focus_key, target_lang_code, target_lang_name, so
     art = SPOTLIGHT_ARTICLES.get(focus_key)
     if not art:
         return "", "", ""
-    base_payload = (
-        f"Title: {art['title']}\n"
-        f"Body: {art['body']}\n"
-        f"Sources: {art['sources']}"
-    )
+    t_base = canonicalize_toponyms(art["title"])
+    b_base = canonicalize_toponyms(art["body"])
+    s_base = canonicalize_toponyms(art["sources"])
+    base_payload = f"Title: {t_base}\nBody: {b_base}\nSources: {s_base}"
     if target_lang_code == "ar":
-        return art["title"], art["body"], f"{sources_label}: {art['sources']}"
+        return t_base, b_base, f"{sources_label}: {s_base}"
 
     if _api_key:
         script_note = (
-            "Write strictly in Tarifit Amazigh using Tifinagh script."
+            "Write strictly in Tarifit Amazigh using Tifinagh script. Always write Amejjaou."
             if target_lang_code == "zgh"
-            else f"Write strictly and exclusively in {target_lang_name} without mixing any other language."
+            else f"Write strictly and exclusively in {target_lang_name} without mixing any other language. Always write Amejjaou (never Amj or Amjaw)."
         )
         prompt = (
             f"Translate this heritage dossier into {target_lang_name}. {script_note} "
@@ -1382,51 +1395,55 @@ def render_spotlight_localized(focus_key, target_lang_code, target_lang_name, so
         )
         data = parse_json_loose(ask_gemini(prompt, _api_key))
         if data:
-            t_out = str(data.get("title") or art["title"])
-            b_out = str(data.get("body") or art["body"])
-            src_out = str(data.get("sources") or art["sources"])
+            t_out = canonicalize_toponyms(str(data.get("title") or t_base))
+            b_out = canonicalize_toponyms(str(data.get("body") or b_base))
+            src_out = canonicalize_toponyms(str(data.get("sources") or s_base))
             return t_out, b_out, f"{sources_label}: {src_out}"
 
-    return art["title"], art["body"], f"{sources_label}: {art['sources']}"
+    return t_base, b_base, f"{sources_label}: {s_base}"
 
 
 @st.cache_data(ttl=86400, show_spinner=False)
 def localize_site_entry(title_str, fact_str, sources_str, target_lang_code, target_lang_name, _api_key, _ver=LANG_PIPELINE_VERSION):
+    t_in = canonicalize_toponyms(title_str)
+    f_in = canonicalize_toponyms(fact_str)
+    s_in = canonicalize_toponyms(sources_str)
+
     if target_lang_code == "ar" and title_str in AR_SITE_TRANSLATIONS:
         ar_item = AR_SITE_TRANSLATIONS[title_str]
         return (
-            ar_item.get("title") or title_str,
-            ar_item.get("fact") or fact_str,
-            ar_item.get("sources") or sources_str,
+            canonicalize_toponyms(ar_item.get("title") or t_in),
+            canonicalize_toponyms(ar_item.get("fact") or f_in),
+            canonicalize_toponyms(ar_item.get("sources") or s_in),
         )
 
     if target_lang_code == "en" and title_str not in AR_SITE_TRANSLATIONS:
-        return title_str, fact_str, sources_str
+        return t_in, f_in, s_in
 
     if not _api_key:
-        return title_str, fact_str, sources_str
+        return t_in, f_in, s_in
 
     script_note = (
-        "Write strictly in Tarifit Amazigh using Tifinagh script."
+        "Write strictly in Tarifit Amazigh using Tifinagh script. Always write Amejjaou."
         if target_lang_code == "zgh"
-        else f"Write strictly and exclusively in {target_lang_name} without mixing any other language."
+        else f"Write strictly and exclusively in {target_lang_name} without mixing any other language. Always write Amejjaou (never Amj or Amjaw)."
     )
     prompt = (
         f"Translate this archive entry into {target_lang_name}. {script_note} "
         f"Return ONLY valid JSON with keys 'title', 'fact', 'sources':\n"
-        f'{json.dumps({"title": title_str, "fact": fact_str, "sources": sources_str}, ensure_ascii=False)}'
+        f'{json.dumps({"title": t_in, "fact": f_in, "sources": s_in}, ensure_ascii=False)}'
     )
     data = parse_json_loose(ask_gemini(prompt, _api_key))
     if data:
         return (
-            str(data.get("title") or title_str),
-            str(data.get("fact") or fact_str),
-            str(data.get("sources") or sources_str),
+            canonicalize_toponyms(str(data.get("title") or t_in)),
+            canonicalize_toponyms(str(data.get("fact") or f_in)),
+            canonicalize_toponyms(str(data.get("sources") or s_in)),
         )
 
-    t_fb = translate_ui_block(title_str, target_lang_code, target_lang_name, _api_key, _ver)
-    f_fb = translate_ui_block(fact_str, target_lang_code, target_lang_name, _api_key, _ver)
-    s_fb = translate_ui_block(sources_str, target_lang_code, target_lang_name, _api_key, _ver)
+    t_fb = translate_ui_block(t_in, target_lang_code, target_lang_name, _api_key, _ver)
+    f_fb = translate_ui_block(f_in, target_lang_code, target_lang_name, _api_key, _ver)
+    s_fb = translate_ui_block(s_in, target_lang_code, target_lang_name, _api_key, _ver)
     return t_fb, f_fb, s_fb
 
 
@@ -1435,9 +1452,9 @@ def generate_daily_briefing(date_str, target_lang_code, target_lang_name, _api_k
     if not _api_key:
         return None
     lang_rule = (
-        "Write the entire briefing strictly in Tarifit Amazigh using Tifinagh script."
+        "Write the entire briefing strictly in Tarifit Amazigh using Tifinagh script. Always write Amejjaou."
         if target_lang_code == "zgh"
-        else f"Write the entire briefing strictly and exclusively in {target_lang_name} without mixing any other language."
+        else f"Write the entire briefing strictly and exclusively in {target_lang_name} without mixing any other language. Always write Amejjaou (never Amj or Amjaw)."
     )
     prompt = (
         f"Today is {date_str}. {lang_rule} Write a full daily research briefing about Greater Rif, Amejjaou, Mauri kingdoms, and Amazigh history:\n"
@@ -1450,14 +1467,17 @@ def generate_daily_briefing(date_str, target_lang_code, target_lang_name, _api_k
 
 
 def build_site_citation(title_val, fact_val, sources_val):
+    t_c = canonicalize_toponyms(title_val)
+    f_c = canonicalize_toponyms(fact_val)
+    s_c = canonicalize_toponyms(sources_val)
     yr = datetime.now().year
-    apa_txt = f"{title_val}. ({yr}). {fact_val} [{sources_val}]."
-    slug = re.sub(r"[^a-zA-Z0-9]+", "_", title_val).strip("_").lower() or "archive_site"
+    apa_txt = f"{t_c}. ({yr}). {f_c} [{s_c}]."
+    slug = re.sub(r"[^a-zA-Z0-9]+", "_", t_c).strip("_").lower() or "archive_site"
     bib_txt = (
         f"@misc{{{slug}_{yr},\n"
-        f"  title={{{title_val}}},\n"
-        f"  note={{{fact_val}}},\n"
-        f"  howpublished={{{sources_val}}},\n"
+        f"  title={{{t_c}}},\n"
+        f"  note={{{f_c}}},\n"
+        f"  howpublished={{{s_c}}},\n"
         f"  year={{{yr}}}\n"
         f"}}"
     )
@@ -1472,14 +1492,14 @@ def build_export_payload(rows, fmt):
         writer = csv.DictWriter(buf, fieldnames=["title", "category", "fact", "sources", "lat", "lon", "date_added"])
         writer.writeheader()
         for r in rows:
-            writer.writerow({k: r.get(k, "") for k in writer.fieldnames})
+            writer.writerow({k: canonicalize_toponyms(str(r.get(k, ""))) if isinstance(r.get(k, ""), str) else r.get(k, "") for k in writer.fieldnames})
         return buf.getvalue(), "text/csv", "archive_results.csv"
     lines = []
     for r in rows:
         lines.append(
-            f"- {r.get('title', '')} ({r.get('lat', '')}, {r.get('lon', '')})\n"
-            f"  {r.get('fact', '')}\n"
-            f"  [{r.get('sources', '')}]"
+            f"- {canonicalize_toponyms(str(r.get('title', '')))} ({r.get('lat', '')}, {r.get('lon', '')})\n"
+            f"  {canonicalize_toponyms(str(r.get('fact', '')))}\n"
+            f"  [{canonicalize_toponyms(str(r.get('sources', '')))}]"
         )
     return "\n\n".join(lines), "text/plain", "archive_results.txt"
 
@@ -1487,7 +1507,7 @@ def build_export_payload(rows, fmt):
 def tifinagh_to_latin(text):
     for t, l in sorted(TIFINAGH_TO_LATIN.items(), key=lambda x: -len(next(iter(x)))):
         text = text.replace(t, l)
-    return text
+    return canonicalize_toponyms(text)
 
 
 def latin_to_tifinagh(text):
@@ -1498,13 +1518,20 @@ def latin_to_tifinagh(text):
 
 
 def run_knowledge_cycle(topic_str, count_val, auto_commit_flag, lang_display_name, portal_url, current_kb, gemini_key):
-    new_items = generate_new_knowledge(topic_str, count_val, ask_gemini, gemini_key, current_kb)
+    clean_topic = canonicalize_toponyms(topic_str)
+    new_items = generate_new_knowledge(clean_topic, count_val, ask_gemini, gemini_key, current_kb)
     if not new_items:
         return 0, "none", []
+    for it in new_items:
+        if isinstance(it, dict):
+            for k in ("title", "fact", "sources", "img_query"):
+                if isinstance(it.get(k), str):
+                    it[k] = canonicalize_toponyms(it[k])
     if auto_commit_flag:
         saved_n, sync_mode = commit_archive_entries(new_items, get_secret)
         for item in new_items:
             pack = generate_publish_pack(item, lang_display_name, portal_url, ask_gemini, gemini_key)
+            pack = canonicalize_toponyms(pack or "")
             append_publish_log(item["title"], f"auto_{sync_mode}", pack, get_secret)
             st.session_state["last_publish_pack"] = pack
         return saved_n, sync_mode, new_items
@@ -1515,6 +1542,8 @@ def run_knowledge_cycle(topic_str, count_val, auto_commit_flag, lang_display_nam
 
 
 def build_identity_card_image(title_text, subtitle_text):
+    title_text = canonicalize_toponyms(title_text)
+    subtitle_text = canonicalize_toponyms(subtitle_text)
     w, h = 1200, 630
     img = Image.new("RGB", (w, h), (15, 23, 42))
     draw = ImageDraw.Draw(img)
@@ -1612,8 +1641,9 @@ site_url = f"https://{site_host}"
 def render_share_key(item_title, subtitle_override="", key_suffix=""):
     lang_curr = st.session_state.get("selected_lang", "ar")
     t_curr = UI.get(lang_curr, UI["ar"])
-    sub_curr = subtitle_override or t_curr["sub"]
-    open_key = f"share_open_{abs(hash((item_title, lang_curr, key_suffix)))}"
+    clean_title = canonicalize_toponyms(item_title)
+    sub_curr = canonicalize_toponyms(subtitle_override) or t_curr["sub"]
+    open_key = f"share_open_{abs(hash((clean_title, lang_curr, key_suffix)))}"
     is_open = bool(st.session_state.get(open_key, False))
 
     st.markdown('<div class="compact-share-btn">', unsafe_allow_html=True)
@@ -1625,7 +1655,7 @@ def render_share_key(item_title, subtitle_override="", key_suffix=""):
     if st.session_state.get(open_key, False):
         share_target_url = f"{site_url}/?lang={lang_curr}"
         encoded_url = requests.utils.quote(share_target_url, safe="")
-        safe_txt = requests.utils.quote(f"{item_title} | {t_curr['name']} | {share_target_url}")
+        safe_txt = requests.utils.quote(f"{clean_title} | {t_curr['name']} | {share_target_url}")
 
         fb_u = f"https://www.facebook.com/sharer/sharer.php?u={encoded_url}&quote={safe_txt}"
         ig_u = "https://www.instagram.com/"
@@ -1656,8 +1686,8 @@ def render_share_key(item_title, subtitle_override="", key_suffix=""):
             f"</div>"
         )
         st.markdown(share_html, unsafe_allow_html=True)
-        buf = build_identity_card_image(item_title, sub_curr)
-        st.image(buf, caption=item_title, use_container_width=True)
+        buf = build_identity_card_image(clean_title, sub_curr)
+        st.image(buf, caption=clean_title, use_container_width=True)
         buf.seek(0)
         st.download_button(
             f"{t_curr['download_lbl']} (PNG)",
@@ -1874,11 +1904,11 @@ if section == T["nav"][0]:
             not search_kb
             or search_kb.lower()
             in (
-                str(s.get("title", ""))
+                canonicalize_toponyms(str(s.get("title", "")))
                 + " "
-                + str(s.get("fact", ""))
+                + canonicalize_toponyms(str(s.get("fact", "")))
                 + " "
-                + str(s.get("sources", ""))
+                + canonicalize_toponyms(str(s.get("sources", "")))
             ).lower()
         )
     )
@@ -1980,7 +2010,7 @@ if section == T["nav"][0]:
                     st.session_state.scroll_target = "none"
                     st.rerun()
 
-        raw_title = site.get("title", "")
+        raw_title = canonicalize_toponyms(site.get("title", ""))
         loc_title, loc_fact, loc_sources = localize_site_entry(
             raw_title,
             site.get("fact", ""),
@@ -2026,14 +2056,14 @@ if section == T["nav"][0]:
 
     if len(filtered_kb) >= 2:
         with st.expander(T["compare_title"]):
-            titles_list = [s.get("title", "") for s in filtered_kb]
+            titles_list = [canonicalize_toponyms(s.get("title", "")) for s in filtered_kb]
             cc1, cc2 = st.columns(2)
             with cc1:
                 s_a = st.selectbox(T["compare_title"] + " A", titles_list, index=0, key="cmp_a", label_visibility="collapsed")
             with cc2:
                 s_b = st.selectbox(T["compare_title"] + " B", titles_list, index=min(1, len(titles_list) - 1), key="cmp_b", label_visibility="collapsed")
-            obj_a = next((x for x in filtered_kb if x.get("title") == s_a), filtered_kb[0])
-            obj_b = next((x for x in filtered_kb if x.get("title") == s_b), filtered_kb[-1])
+            obj_a = next((x for x in filtered_kb if canonicalize_toponyms(x.get("title", "")) == s_a), filtered_kb[0])
+            obj_b = next((x for x in filtered_kb if canonicalize_toponyms(x.get("title", "")) == s_b), filtered_kb[-1])
             ta, fa, sa = localize_site_entry(obj_a.get("title", ""), obj_a.get("fact", ""), obj_a.get("sources", ""), lang_code, T["name"], api_key)
             tb, fb, sb = localize_site_entry(obj_b.get("title", ""), obj_b.get("fact", ""), obj_b.get("sources", ""), lang_code, T["name"], api_key)
             d1, d2 = st.columns(2)
@@ -2060,23 +2090,24 @@ elif section == T["nav"][1]:
             st.session_state.messages = list()
         for msg in st.session_state.messages:
             with st.chat_message(msg["role"]):
+                msg_clean = canonicalize_toponyms(msg["content"])
                 st.markdown(f'<div dir="{content_dir}" style="text-align:{text_align_ref};">', unsafe_allow_html=True)
-                st.markdown(msg["content"])
+                st.markdown(msg_clean)
                 st.markdown("</div>", unsafe_allow_html=True)
                 if msg["role"] == "assistant":
-                    audio_fp = text_to_audio(msg["content"], T["tts"])
+                    audio_fp = text_to_audio(msg_clean, T["tts"])
                     if audio_fp:
                         st.audio(audio_fp, format="audio/mp3")
         if prompt := st.chat_input(T["chat_ph"], max_chars=1500):
-            safe_q = prompt.strip()
+            safe_q = canonicalize_toponyms(prompt.strip())
             st.session_state.messages.append({"role": "user", "content": safe_q})
             with st.chat_message("user"):
                 st.markdown(f'<div dir="{content_dir}" style="text-align:{text_align_ref};">{sanitize_text(safe_q, 1500)}</div>', unsafe_allow_html=True)
             with st.chat_message("assistant"):
                 lang_rule = (
-                    "Respond strictly in Tarifit Amazigh using Tifinagh script."
+                    "Respond strictly in Tarifit Amazigh using Tifinagh script. Always spell the place name as Amejjaou."
                     if lang_code == "zgh"
-                    else f"Respond strictly and exclusively in {T['name']} without mixing any other language."
+                    else f"Respond strictly and exclusively in {T['name']} without mixing any other language. Always spell the place name as Amejjaou (never Amj or Amjaw)."
                 )
                 sys_prompt = (
                     "You are an academic historian, archaeologist, and international heritage expert representing the Greater Rif, Amejjaou, Mauri kingdoms (Volubilis, Lixus, Tingis, Rusaddir), and Zenata sphere (Meknassa, Taza, Beni Snous) before global institutions (UNESCO, UNPFII, universities).\n"
@@ -2088,6 +2119,7 @@ elif section == T["nav"][1]:
                 )
                 ans = ask_gemini(f"{sys_prompt}\n\nQuestion: {safe_q}", api_key)
                 if ans:
+                    ans = canonicalize_toponyms(ans)
                     st.markdown(f'<div dir="{content_dir}" style="text-align:{text_align_ref};">', unsafe_allow_html=True)
                     st.markdown(ans)
                     st.markdown("</div>", unsafe_allow_html=True)
@@ -2105,15 +2137,16 @@ elif section == T["nav"][2]:
         if st.button(T["audit_btn"]) and suspect_text.strip():
             with st.spinner(T["loading_lbl"]):
                 lang_rule = (
-                    "Write strictly in Tarifit Amazigh using Tifinagh script."
+                    "Write strictly in Tarifit Amazigh using Tifinagh script. Always write Amejjaou."
                     if lang_code == "zgh"
-                    else f"Write strictly and exclusively in {T['name']} without mixing any other language."
+                    else f"Write strictly and exclusively in {T['name']} without mixing any other language. Always write Amejjaou (never Amj or Amjaw)."
                 )
                 audit_prompt = (
-                    f"Analyze the following text critically. {lang_rule} Identify historical, linguistic, or archaeological distortions regarding Amazigh, Mauri, or Greater Rifian identity, and provide a point-by-point scientific rebuttal citing peer-reviewed evidence:\n\n{suspect_text.strip()}"
+                    f"Analyze the following text critically. {lang_rule} Identify historical, linguistic, or archaeological distortions regarding Amazigh, Mauri, or Greater Rifian identity, and provide a point-by-point scientific rebuttal citing peer-reviewed evidence:\n\n{canonicalize_toponyms(suspect_text.strip())}"
                 )
                 res_txt = ask_gemini(audit_prompt, api_key)
                 if res_txt:
+                    res_txt = canonicalize_toponyms(res_txt)
                     render_styled_card(title_txt=T["nav"][2], body_txt=res_txt)
                     render_share_key(T["nav"][2], subtitle_override=res_txt[:240], key_suffix="audit")
                     st.download_button(T["download_lbl"], data=res_txt, file_name=f"fact_check_{lang_code}.txt")
@@ -2126,15 +2159,17 @@ elif section == T["nav"][3]:
         target_un_lang = st.selectbox(T["lang_lbl"], T["dossier_langs"])
         if st.button(T["nav"][3]) and subject_input.strip():
             with st.spinner(T["loading_lbl"]):
+                subj_clean = canonicalize_toponyms(subject_input.strip())
                 doc_prompt = (
                     f"Draft a formal diplomatic and academic dossier strictly in {target_un_lang} suitable for submission to: {dossier_type}.\n"
-                    f"Subject: {subject_input.strip()}\n"
-                    "Include structured sections: Executive Summary, Archaeological & Genetic Justification, Legal Alignment, Recommendations."
+                    f"Subject: {subj_clean}\n"
+                    "Always spell Amejjaou as Amejjaou. Include structured sections: Executive Summary, Archaeological & Genetic Justification, Legal Alignment, Recommendations."
                 )
                 res_txt = ask_gemini(doc_prompt, api_key)
                 if res_txt:
-                    render_styled_card(title_txt=subject_input.strip(), body_txt=res_txt)
-                    render_share_key(subject_input.strip(), subtitle_override=dossier_type, key_suffix="dossier")
+                    res_txt = canonicalize_toponyms(res_txt)
+                    render_styled_card(title_txt=subj_clean, body_txt=res_txt)
+                    render_share_key(subj_clean, subtitle_override=dossier_type, key_suffix="dossier")
                     st.download_button(T["download_lbl"], data=res_txt, file_name=f"dossier_{datetime.now().strftime('%Y%m%d')}.txt")
 
 elif section == T["nav"][4]:
@@ -2144,19 +2179,21 @@ elif section == T["nav"][4]:
         vid_duration = st.selectbox(T["map_layer"], T["durations"])
         if st.button(T["nav"][4]) and vid_topic.strip():
             with st.spinner(T["loading_lbl"]):
+                vid_clean = canonicalize_toponyms(vid_topic.strip())
                 lang_rule = (
-                    "Write strictly in Tarifit Amazigh using Tifinagh script."
+                    "Write strictly in Tarifit Amazigh using Tifinagh script. Always write Amejjaou."
                     if lang_code == "zgh"
-                    else f"Write strictly and exclusively in {T['name']} without mixing any other language."
+                    else f"Write strictly and exclusively in {T['name']} without mixing any other language. Always write Amejjaou (never Amj or Amjaw)."
                 )
                 v_prompt = (
-                    f"Create a documentary video script ({vid_duration}) about: {vid_topic.strip()}. {lang_rule}\n"
+                    f"Create a documentary video script ({vid_duration}) about: {vid_clean}. {lang_rule}\n"
                     "Include title, scene-by-scene visual and narration breakdown, and cited archaeological or genetic sources."
                 )
                 res_txt = ask_gemini(v_prompt, api_key)
                 if res_txt:
-                    render_styled_card(title_txt=vid_topic.strip(), body_txt=res_txt)
-                    render_share_key(vid_topic.strip(), subtitle_override=vid_duration, key_suffix="video")
+                    res_txt = canonicalize_toponyms(res_txt)
+                    render_styled_card(title_txt=vid_clean, body_txt=res_txt)
+                    render_share_key(vid_clean, subtitle_override=vid_duration, key_suffix="video")
                     audio_fp = text_to_audio(res_txt, T["tts"])
                     if audio_fp:
                         st.audio(audio_fp, format="audio/mp3")
@@ -2166,9 +2203,9 @@ elif section == T["nav"][5]:
     st.subheader(f"{T['nav'][5]} ({T['name']})")
     source_myths = AR_MYTH_BUSTERS if lang_code == "ar" else MYTH_BUSTERS
     for idx, m in enumerate(source_myths):
-        m_title = m["myth"]
-        m_fact = m["fact"]
-        m_src = m["sources"]
+        m_title = canonicalize_toponyms(m["myth"])
+        m_fact = canonicalize_toponyms(m["fact"])
+        m_src = canonicalize_toponyms(m["sources"])
         if lang_code not in ("ar", "en") and api_key:
             m_title = translate_ui_block(m_title, lang_code, T["name"], api_key)
             m_fact = translate_ui_block(m_fact, lang_code, T["name"], api_key)
@@ -2189,10 +2226,10 @@ elif section == T["nav"][5]:
 elif section == T["nav"][6]:
     st.subheader(f"{T['nav'][6]} ({T['name']})")
     if FULL_KB:
-        site_titles = [s.get("title", "") for s in FULL_KB]
+        site_titles = [canonicalize_toponyms(s.get("title", "")) for s in FULL_KB]
         chosen_site_title = st.selectbox(T["search_ph"], site_titles, key="dyn_cite_sel")
         if st.button(T["cite_site_btn"], key="btn_dyn_cite"):
-            sel_obj = next((x for x in FULL_KB if x.get("title") == chosen_site_title), FULL_KB[0])
+            sel_obj = next((x for x in FULL_KB if canonicalize_toponyms(x.get("title", "")) == chosen_site_title), FULL_KB[0])
             lt, lf, ls = localize_site_entry(sel_obj.get("title", ""), sel_obj.get("fact", ""), sel_obj.get("sources", ""), lang_code, T["name"], api_key)
             apa_out, bib_out = build_site_citation(lt, lf, ls)
             render_styled_card(title_txt=lt, body_txt=apa_out)
@@ -2200,8 +2237,8 @@ elif section == T["nav"][6]:
 
     source_cites = AR_ACADEMIC_CITATIONS if lang_code == "ar" else ACADEMIC_CITATIONS
     for idx, c in enumerate(source_cites):
-        topic_txt = c["topic"]
-        apa_txt = c["apa"]
+        topic_txt = canonicalize_toponyms(c["topic"])
+        apa_txt = canonicalize_toponyms(c["apa"])
         if lang_code not in ("ar", "en") and api_key:
             topic_txt = translate_ui_block(topic_txt, lang_code, T["name"], api_key)
         if render_title_toggle(topic_txt, f"apa_open_{lang_code}_{idx}"):
@@ -2216,9 +2253,9 @@ elif section == T["nav"][7]:
         if st.button(T["quiz_gen_btn"]) or "quiz_data" not in st.session_state:
             with st.spinner(T["loading_lbl"]):
                 lang_rule = (
-                    "Write strictly in Tarifit Amazigh using Tifinagh script."
+                    "Write strictly in Tarifit Amazigh using Tifinagh script. Always write Amejjaou."
                     if lang_code == "zgh"
-                    else f"Write strictly and exclusively in {T['name']} without mixing any other language."
+                    else f"Write strictly and exclusively in {T['name']} without mixing any other language. Always write Amejjaou (never Amj or Amjaw)."
                 )
                 q_prompt = (
                     f"Create 1 multiple-choice question about Greater Rif archaeology, genetics, or Mauri history. {lang_rule}\n"
@@ -2227,6 +2264,9 @@ elif section == T["nav"][7]:
                 )
                 parsed = parse_json_loose(ask_gemini(q_prompt, api_key))
                 if parsed and all(k in parsed for k in ("question", "options", "answer", "explanation")) and isinstance(parsed["options"], list):
+                    for k in ("question", "answer", "explanation"):
+                        parsed[k] = canonicalize_toponyms(str(parsed[k]))
+                    parsed["options"] = [canonicalize_toponyms(str(o)) for o in parsed["options"]]
                     st.session_state.quiz_data = parsed
         if "quiz_data" in st.session_state:
             qd = st.session_state.quiz_data
@@ -2244,9 +2284,9 @@ elif section == T["nav"][8]:
     st.subheader(f"{T['nav'][8]} ({T['name']})")
     source_timeline = AR_COSMIC_TIMELINE if lang_code == "ar" else COSMIC_TIMELINE
     for idx, item in enumerate(source_timeline):
-        era_t = item["era"]
-        tit_t = item["title"]
-        det_t = item["detail"]
+        era_t = canonicalize_toponyms(item["era"])
+        tit_t = canonicalize_toponyms(item["title"])
+        det_t = canonicalize_toponyms(item["detail"])
         if lang_code not in ("ar", "en") and api_key:
             era_t = translate_ui_block(era_t, lang_code, T["name"], api_key)
             tit_t = translate_ui_block(tit_t, lang_code, T["name"], api_key)
@@ -2275,13 +2315,14 @@ elif section == T["nav"][9]:
     if api_key:
         txt = st.text_area(T["tr_ph"], height=72, max_chars=1500, label_visibility="collapsed", placeholder=T["tr_ph"])
         if st.button(T["tr_btn"]) and txt.strip():
+            txt_clean = canonicalize_toponyms(txt.strip())
             res_txt = ask_gemini(
-                f"Translate accurately into Tarifit (Tifinagh script), {T['name']}, Arabic, and English:\n\n{txt.strip()}",
+                f"Translate accurately into Tarifit (Tifinagh script), {T['name']}, Arabic, and English. Always spell Amejjaou as Amejjaou:\n\n{txt_clean}",
                 api_key,
             )
             if res_txt:
                 render_styled_card(title_txt=T["tr_btn"], body_txt=res_txt)
-                render_share_key(txt.strip()[:120], subtitle_override=res_txt[:240], key_suffix="tr_res")
+                render_share_key(txt_clean[:120], subtitle_override=res_txt[:240], key_suffix="tr_res")
     c_t1, c_t2 = st.columns(2)
     with c_t1:
         t_in = st.text_area(T["tif_lbl"], height=72, max_chars=1000)
@@ -2344,7 +2385,7 @@ elif section == T["nav"][10]:
                 st.success(f"{T['added_prefix']}: +{saved_n} ({sync_mode})")
 
         if "last_publish_pack" in st.session_state:
-            render_styled_card(body_txt=str(st.session_state["last_publish_pack"])[:2500])
+            render_styled_card(body_txt=canonicalize_toponyms(str(st.session_state["last_publish_pack"]))[:2500])
 
         pending_list = load_json_list(PENDING_FILE, get_secret)
         if pending_list:
@@ -2356,7 +2397,7 @@ elif section == T["nav"][10]:
                         commit_archive_entries([p_item], get_secret)
                         pack = generate_publish_pack(p_item, T["name"], f"{site_url}/?lang={lang_code}", ask_gemini, api_key)
                         append_publish_log(p_item.get("title", ""), "approved", pack, get_secret)
-                        st.session_state["last_publish_pack"] = pack
+                        st.session_state["last_publish_pack"] = canonicalize_toponyms(pack or "")
                         pending_list.pop(idx)
                         save_json_list(PENDING_FILE, pending_list, "Approve pending entry", get_secret)
                         st.rerun()
@@ -2371,12 +2412,12 @@ elif section == T["nav"][10]:
             st.info(T["no_logs"])
         for lg in recent_logs:
             log_ts = lg.get("timestamp") or lg.get("date") or ""
-            log_title = lg.get("title") or lg.get("entry") or ""
+            log_title = canonicalize_toponyms(str(lg.get("title") or lg.get("entry") or ""))
             log_channel = lg.get("channel") or lg.get("source") or ""
-            log_detail = lg.get("pack") or lg.get("details") or ""
+            log_detail = canonicalize_toponyms(str(lg.get("pack") or lg.get("details") or ""))
             render_styled_card(
                 title_txt=f"{log_ts} | {log_title}",
-                body_txt=str(log_detail)[:1200],
+                body_txt=log_detail[:1200],
                 footer_html=wrap_latin_spans(sanitize_text(str(log_channel), 60)),
             )
 
