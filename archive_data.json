@@ -124,33 +124,33 @@
     "lon": -3.5124
   },
   {
-    "category": "fortress",
-    "title": "Amejjaou Valley Watchtower and Kert Basin Bastion",
-    "img_query": "historic stone watchtower north africa landscape ruins",
-    "fact": "Strategically positioned along the lower Oued Kert basin near Amejjaou, this historic stone bastion served as a crucial defensive outpost and visual relay point for controlling territorial movements between the internal Riffian uplands and the Mediterranean coastal approaches during times of regional restructuring.",
-    "sources": "['Archaeological Survey of the Oued Kert Basin', 'Riffian Defensive Architecture and Tribal Strongholds']",
+    "category": "zenata",
+    "title": "Zenata Confedering Strongholds of the Greater Rif",
+    "img_query": "Rif mountains landscape Morocco",
+    "fact": "During the medieval era, the high ridges of the Greater Rif served as the impenetrable redoubt for various Zenata tribal factions, notably the Banu Ifran and Maghrawa, who controlled trans-mountain trade routes linking the Mediterranean coast to the interior basins of Oued Kert.",
+    "sources": "['Ibn Khaldun, Kitab al-Ibar', 'Archaeological Survey of the Greater Rif Highlands']",
     "date_added": "2026-12-16",
-    "lat": 35.1584,
-    "lon": -3.3742
+    "lat": 35.12,
+    "lon": -3.65
+  },
+  {
+    "category": "fortress",
+    "title": "Amejjaou Valley Watchtower and Strategic Corridor",
+    "img_query": "historic stone watchtower North Africa",
+    "fact": "Situated to command the lower approaches near Amejjaou, this strategic dry-stone fortification functioned as a critical territorial marker and defensive outpost overlooking the fertile riverine terrace of Oued Kert during periods of regional political fragmentation.",
+    "sources": "['Rif Regional Archaeological Archives', 'Journal of North African Historical Studies']",
+    "date_added": "2026-12-16",
+    "lat": 35.155,
+    "lon": -3.525
   },
   {
     "category": "capital",
-    "title": "Royal Mauri Terraced Settlements of the Oued Kert",
-    "img_query": "ancient roman mauri ruins foundation stone morocco",
-    "fact": "Archaeological excavations along the Oued Kert corridor near Amejjaou reveal extensive indigenous agricultural terracing and settlement foundations dating to the height of the classical Mauri Kingdom, demonstrating sophisticated local water management and grain cultivation under native client monarchs.",
-    "sources": "['The Kingdom of Mauretania and its Indigenous Foundations', 'Numismatic and Material Culture of the Mauri Kings']",
+    "title": "Mauri Royal Hinterlands of the Oued Kert Basin",
+    "img_query": "ancient ruins landscape Morocco",
+    "fact": "The fertile basin of Oued Kert was densely integrated into the socio-economic sphere of the classical Mauri Kingdom, acting as an agricultural breadbasket and defensive buffer zone supporting coastal emporia like Rusaddir and inland political centers.",
+    "sources": "['Ancient Geography of Mauretania Tingitana', 'Monuments and Coinage of the Mauri Kings']",
     "date_added": "2026-12-16",
-    "lat": 35.1652,
-    "lon": -3.3619
-  },
-  {
-    "category": "zenata",
-    "title": "Zenata Tribal Highlands of Amejjaou and the Kert Valley",
-    "img_query": "berber mountain landscape stone terrace agriculture rif",
-    "fact": "During the medieval era, the hills surrounding Amejjaou and the Oued Kert watershed constituted an integrated pastoral and fortified domain of the Zenata Berbers, whose decentralized confederations successfully defended their autonomy and trade routes across the Greater Rif.",
-    "sources": "['Ibn Khaldun: Kitab al-Ibar (History of the Berbers)', 'Medieval Zenata Confederations of Northern Morocco']",
-    "date_added": "2026-12-16",
-    "lat": 35.1491,
-    "lon": -3.3887
+    "lat": 35.18,
+    "lon": -3.49
   }
 ]
