@@ -122,5 +122,35 @@
     "date_added": "2026-12-16",
     "lat": 35.1845,
     "lon": -3.5124
+  },
+  {
+    "category": "zenata",
+    "title": "Zenata Transhumance Routes of the Greater Rif",
+    "img_query": "Rif mountains landscape pastoral Morocco",
+    "fact": "Historically, the pastoral Zenata Berber confederations utilized ancient seasonal transhumance trails crisscrossing the Greater Rif highlands, linking the Mediterranean littoral with the interior plateaus of Oued Kert and Amejjaou to manage herds and secure regional trade networks.",
+    "sources": "['Ibn Khaldun, Kitab al-Ibar', 'Archaeological Survey of the Eastern Rif']",
+    "date_added": "2026-12-16",
+    "lat": 35.1234,
+    "lon": -3.5678
+  },
+  {
+    "category": "fortress",
+    "title": "Amejjaou Valley Watchtower System",
+    "img_query": "ancient stone watchtower ruins North Africa",
+    "fact": "Guarding the approaches to the Oued Kert basin, the Amejjaou valley watchtower network represents a sophisticated pre-industrial fortification system deployed by local Zenata chieftains to monitor agricultural yields and protect pastoral migration paths.",
+    "sources": "['Moroccan-Spanish Archaeological Mission Reports', 'Historical Geography of Mauretania Tingitana']",
+    "date_added": "2026-12-16",
+    "lat": 35.0892,
+    "lon": -3.4215
+  },
+  {
+    "category": "capital",
+    "title": "Mauri Royal Necropolis of the Oued Kert Basin",
+    "img_query": "ancient tumulus burial mound North Africa",
+    "fact": "The lower Oued Kert region near Amejjaou contains monumental tumuli and stone-circle burials linked to the elites of the classical Mauri Kingdoms, illustrating a rich pre-Islamic funerary architecture influenced by indigenous Amazigh traditions and Punic contact.",
+    "sources": "[\"Bulletin d'Archéologie Marocaine\", 'The Kingdoms of Mauretania in Antiquity']",
+    "date_added": "2026-12-16",
+    "lat": 35.1521,
+    "lon": -3.4893
   }
 ]
