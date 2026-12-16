@@ -182,5 +182,35 @@
     "date_added": "2026-12-16",
     "lat": 35.1512,
     "lon": -3.5576
+  },
+  {
+    "category": "zenata",
+    "title": "Zenata Tribal Confederation of Amejjaou",
+    "img_query": "Rif mountains landscape Morocco",
+    "fact": "During the medieval era, the rolling plains and valleys surrounding Amejjaou served as a vital demographic and military stronghold for the Zenata confederations, who controlled regional trade routes connecting the Mediterranean coast to the interior of the Greater Rif.",
+    "sources": "['Ibn Khaldun, Kitab al-Ibar', 'Archaeological surveys of the Lower Oued Kert']",
+    "date_added": "2026-12-16",
+    "lat": 35.1524,
+    "lon": -3.4215
+  },
+  {
+    "category": "fortress",
+    "title": "Mauri Highland Strongholds of the Greater Rif",
+    "img_query": "ancient ruins North Africa hills",
+    "fact": "The rugged topography of the Greater Rif accommodated numerous defensive outposts established during the classical Mauri Kingdom period, strategically positioned to monitor movements along major river basins such as the Oued Kert and protect royal territorial borders.",
+    "sources": "['The Berbers in Ancient History', 'Classical accounts of Mauretania Tingitana']",
+    "date_added": "2026-12-16",
+    "lat": 35.0892,
+    "lon": -3.5104
+  },
+  {
+    "category": "capital",
+    "title": "Emirate of Nekor Tributary Basin of Oued Kert",
+    "img_query": "Moroccan river valley landscape",
+    "fact": "The Oued Kert basin, incorporating lands adjacent to Amejjaou, formed a critical agricultural and administrative frontier zone during the heyday of the Salihid Emirate of Nekor, facilitating economic exchange between coastal emporiums and inland tribal territories.",
+    "sources": "[\"Al-Bakri, Kitab al-Masalik wa'l-Mamalik\", 'Medieval Numismatics of the Emirate of Nekor']",
+    "date_added": "2026-12-16",
+    "lat": 35.1201,
+    "lon": -3.4589
   }
 ]
