@@ -64,5 +64,11 @@
     "title": "Zenata Tribal Confederation of Amejjaou",
     "channel": "auto_github_synced",
     "pack": "Zenata Tribal Confederation of Amejjaou (ZENATA)\nDuring the medieval era, the rolling plains and valleys surrounding Amejjaou served as a vital demographic and military stronghold for the Zenata confederations, who controlled regional trade routes connecting the Mediterranean coast to the interior of the Greater Rif.\nSources: ['Ibn Khaldun, Kitab al-Ibar', 'Archaeological surveys of the Lower Oued Kert']\nPortal: https://tamazight-rif.streamlit.app/?lang=fr"
+  },
+  {
+    "timestamp": "2026-12-16 00:04",
+    "title": "Zenata Confederacy Strongholds of the Greater Rif",
+    "channel": "auto_github_synced",
+    "pack": "Zenata Confederacy Strongholds of the Greater Rif (ZENATA)\nDuring the medieval era, the high-altitude terrains of the Greater Rif served as the unassailable territorial core for the Zenata tribal confederations, who controlled vital trans-mountain trade routes linking the Mediterranean littoral to the interior basins.\nSources: ['Ibn Khaldun, Kitab al-Ibar', 'Archaeological surveys of medieval Riffian settlements']\nPortal: https://tamazight-rif.streamlit.app/?lang=fr"
   }
 ]
