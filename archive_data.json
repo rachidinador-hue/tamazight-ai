@@ -102,5 +102,25 @@
     "date_added": "2026-12-16",
     "lat": 35.1845,
     "lon": -3.4912
+  },
+  {
+    "category": "fortress",
+    "title": "Amejjaou Defensive Outpost and Valley Nexus",
+    "img_query": "historical ruins landscape northern Morocco Riffian hills",
+    "fact": "Situated strategically within the Greater Rif along the lower Oued Kert drainage network, Amejjaou served as a vital territorial bulwark controlling historical trans-Riffian transit corridors. Archaeological surveys in the vicinity of Amejjaou reveal multi-layered stratigraphy reflecting early indigenous Amazigh agrarian settlements that later adapted to defensive network strategies during medieval tribal expansions across the eastern Rif.",
+    "sources": "[\"Archaeological Reconnaissance in Northern Morocco, Bulletin d'Archéologie Marocaine\", 'The Rif and its Historical Geomorphology, Riffian Studies Institute']",
+    "date_added": "2026-12-16",
+    "lat": 35.1523,
+    "lon": -3.5821
+  },
+  {
+    "category": "zenata",
+    "title": "Oued Kert Zenata Pastoral and Agrarian Landscape",
+    "img_query": "river valley drylands northern Morocco landscape",
+    "fact": "The fertile floodplains and terraces of Oued Kert formed a core territorial domain for the medieval Zenata confederations, particularly the Zenata factions that dominated the eastern Greater Rif. Archaeological traces along Oued Kert feature remnants of pre-Islamic tumuli repurposed and surrounded by early Islamic era stone-built farmsteads, water management features, and seasonal pastoral enclosures established by Zenata tribal groups.",
+    "sources": "['Medieval Zenata Dynasties of the Maghreb, Oxford University Press', 'Water Systems and Settlement Patterns in the Oued Kert Basin']",
+    "date_added": "2026-12-16",
+    "lat": 35.1845,
+    "lon": -3.5124
   }
 ]
