@@ -212,5 +212,35 @@
     "date_added": "2026-12-16",
     "lat": 35.1201,
     "lon": -3.4589
+  },
+  {
+    "category": "zenata",
+    "title": "Zenata Confederacy Strongholds of the Greater Rif",
+    "img_query": "Rif mountains landscape Morocco",
+    "fact": "During the medieval era, the high-altitude terrains of the Greater Rif served as the unassailable territorial core for the Zenata tribal confederations, who controlled vital trans-mountain trade routes linking the Mediterranean littoral to the interior basins.",
+    "sources": "['Ibn Khaldun, Kitab al-Ibar', 'Archaeological surveys of medieval Riffian settlements']",
+    "date_added": "2026-12-16",
+    "lat": 35.0833,
+    "lon": -3.8333
+  },
+  {
+    "category": "capital",
+    "title": "Mauri Kingdom Hinterland Capitals of the Oued Kert",
+    "img_query": "ancient ruins Morocco landscape",
+    "fact": "The Oued Kert basin supported several indigenous Mauri royal centers and elite settlements that flourished prior to direct Roman annexation, acting as vital nodes for agricultural production and regional trade.",
+    "sources": "['Ancient Numidian and Mauri epigraphic records', 'Classical geographers (Strabo, Pliny the Elder)']",
+    "date_added": "2026-12-16",
+    "lat": 35.1234,
+    "lon": -3.4567
+  },
+  {
+    "category": "fortress",
+    "title": "Amejjaou Valley Strategic Outpost Complex",
+    "img_query": "historical stone fortress ruins North Africa",
+    "fact": "Strategically positioned within the lower Oued Kert drainage network near Amejjaou, this fortified complex controlled vital valley movements, water access, and regional pastoral routes across successive historical epochs.",
+    "sources": "['Rif archaeological reconnaissance reports', 'Pre-Roman and medieval fortification studies in northern Morocco']",
+    "date_added": "2026-12-16",
+    "lat": 35.15,
+    "lon": -3.3833
   }
 ]
