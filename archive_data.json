@@ -82,5 +82,25 @@
     "lat": 34.95,
     "lon": -3.85,
     "date_added": "2026-12-13"
+  },
+  {
+    "category": "fortress",
+    "title": "Amejjaou Defensive Citadel & Oued Kert Outpost",
+    "img_query": "historic stone fortress ruins North Africa landscape",
+    "fact": "Situated strategically overlooking the lower basin of the Oued Kert, this historical defensive site at Amejjaou served as a vital territorial stronghold during the medieval and early modern conflicts that shaped the Greater Rif. Archaeological surveys in the vicinity reveal stratified cultural layers indicating continuous habitation, agro-pastoral exploitation, and strategic military monitoring of the interior caravan routes connecting the Mediterranean coast to the inland Riffian highlands.",
+    "sources": "['Archaeological Reconnaissance in the Lower Oued Kert Basin', 'Medieval Fortifications of the Eastern Rif']",
+    "date_added": "2026-12-16",
+    "lat": 35.1523,
+    "lon": -3.5142
+  },
+  {
+    "category": "zenata",
+    "title": "Zenata Tribal Domains of the Lower Oued Kert",
+    "img_query": "ancient mountain valley river North Africa",
+    "fact": "The fertile floodplains and surrounding terraces of the Oued Kert near Amejjaou constituted a core tribal and agricultural territory for the Zenata Berbers during the medieval Islamic period. These autonomous pastoralist and agrarian networks successfully integrated trans-Saharan and Mediterranean trade routes, establishing fortified hamlets and pastoral circuits that challenged external imperial hegemonies while fostering rich regional Berber governance.",
+    "sources": "['The Zenata Migrations and Riffian Tribal History', 'Medieval Settlement Patterns in Northeastern Morocco']",
+    "date_added": "2026-12-16",
+    "lat": 35.1845,
+    "lon": -3.4912
   }
 ]
