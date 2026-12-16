@@ -152,5 +152,35 @@
     "date_added": "2026-12-16",
     "lat": 35.18,
     "lon": -3.49
+  },
+  {
+    "category": "fortress",
+    "title": "Amejjaou Valley Watchtower Network",
+    "img_query": "ancient stone watchtower ruins north africa landscape",
+    "fact": "Archaeological surveys along the lower Amejjaou sector of the Oued Kert basin have identified foundations of pre-Islamic and early medieval defensive watchtowers, designed to secure trans-valley pastoral routes and control access between the inland Rif massifs and the Mediterranean coast.",
+    "sources": "['Archaeological Reconnaissance in the Eastern Rif', 'Mauri and Zenata Defensive Architecture of Northern Morocco']",
+    "date_added": "2026-12-16",
+    "lat": 35.1245,
+    "lon": -3.5821
+  },
+  {
+    "category": "zenata",
+    "title": "Zenata Tribal Territories of the Middle Oued Kert",
+    "img_query": "rif mountains morocco valley river landscape",
+    "fact": "During the medieval period, the fertile alluvial terraces along the Oued Kert surrounding Amejjaou served as vital agricultural and pastoral domains for the Zenata confederations, whose tribal networks linked the northern coastal plains directly to the interior Saharan trade arteries.",
+    "sources": "['The Berbers in History', 'Zenata Migrations and Settlement Patterns in the Greater Rif']",
+    "date_added": "2026-12-16",
+    "lat": 35.0932,
+    "lon": -3.6148
+  },
+  {
+    "category": "capital",
+    "title": "Mauri Dynastic Outposts of the Oued Kert",
+    "img_query": "ancient roman mauretania ruins stone foundation",
+    "fact": "Numismatic finds and surface pottery scatters near Amejjaou and the broader Oued Kert corridor demonstrate active integration into the client kingdom of Mauretania under Juba II and Ptolemy, functioning as an administrative hinterland buffering the royal capitals of Tingis and Lixus.",
+    "sources": "['The Roman and Native in Mauretania Tingitana', 'Coins of the Mauri Kings']",
+    "date_added": "2026-12-16",
+    "lat": 35.1512,
+    "lon": -3.5576
   }
 ]
