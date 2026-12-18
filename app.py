@@ -98,7 +98,7 @@ st.set_page_config(
     layout="wide",
 )
 
-LANG_PIPELINE_VERSION = "v15_tifinagh_tarifit_map_cache_ondemand_audio"
+LANG_PIPELINE_VERSION = "v16_clean_tarifit_tifinagh_and_mobile_layout"
 
 CATEGORY_ORDER = ("fortress", "capital", "cave", "zenata")
 
@@ -844,8 +844,24 @@ UI = {
 def canonicalize_toponyms(text_val):
     if not isinstance(text_val, str) or not text_val:
         return ""
-    s = re.sub(r"\bAmj(?:aw|ou|او)?\b", "Amejjaou", text_val, flags=re.IGNORECASE)
+    s = re.sub(r"(?<!\w)Amj(?:aw|ou|او)?(?!\w)", "Amejjaou", text_val, flags=re.IGNORECASE)
     return s.replace("Amjاو", "Amejjaou")
+
+
+def clean_tarifit_value(val):
+    if not isinstance(val, str) or not val:
+        return ""
+    cleaned = re.sub(r"\s*[—–-]\s*Ville d'Amejjaou\s*$", "", val.strip(), flags=re.IGNORECASE)
+    return cleaned.strip()[:800]
+
+
+def is_valid_tifinagh(val):
+    if not isinstance(val, str):
+        return False
+    s = val.strip()
+    if not s:
+        return False
+    return any(0x2D30 <= ord(ch) <= 0x2D7F for ch in s)
 
 
 def sanitize_coords(lat_val, lon_val):
@@ -928,7 +944,7 @@ css_lines = (
     f"html, body, [class*='css'], .main .block-container {{ direction: {content_dir} !important; text-align: {text_align_ref} !important; font-family: 'Cairo', 'Inter', sans-serif; scroll-behavior: smooth; }}",
     f".main [data-testid='stMarkdownContainer'], .main [data-testid='stMarkdownContainer'] p, .main [data-testid='stMarkdownContainer'] li, .main [data-testid='stMarkdownContainer'] h1, .main [data-testid='stMarkdownContainer'] h2, .main [data-testid='stMarkdownContainer'] h3, .main [data-testid='stMarkdownContainer'] h4, .main [data-testid='stChatMessage'] {{ direction: {content_dir} !important; text-align: {text_align_ref} !important; }}",
     ".stApp, [data-testid='stAppViewContainer'], [data-testid='stHeader'] { background-color: #f8fafc !important; color: #0f172a !important; }",
-    ".main .block-container { max-width: 960px !important; width: 100% !important; margin-left: auto !important; margin-right: auto !important; padding-top: 0.45rem !important; padding-bottom: 1.2rem !important; }",
+    ".main .block-container { max-width: 960px !important; width: 100% !important; margin-left: auto !important; margin-right: auto !important; padding-top: 0.45rem !important; padding-bottom: 1.5rem !important; }",
     "p, span, label, h1, h2, h3, h4, li, div { color: #0f172a; }",
     "p { margin-top: 0.12rem !important; margin-bottom: 0.28rem !important; line-height: 1.48 !important; }",
     "h4 { margin-top: 0.1rem !important; margin-bottom: 0.22rem !important; }",
@@ -956,8 +972,8 @@ css_lines = (
     f".cal-bar-box {{ direction: {content_dir} !important; text-align: {text_align_ref} !important; width: 100% !important; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 10px; min-height: 36px; display: flex; align-items: center; font-weight: 700; font-size: 0.88rem; box-sizing: border-box !important; }}",
     ".cat-badge { background: #e0f2fe; color: #0369a1 !important; border: 1px solid #38bdf8; padding: 1px 8px; border-radius: 14px; font-weight: bold; display: inline-block; margin-bottom: 4px; font-size: 0.78rem; }",
     ".ltr-inline { direction: ltr !important; unicode-bidi: isolate !important; display: inline; }",
-    ".back-to-top { position: fixed; top: auto !important; bottom: 14px !important; right: 12px !important; left: auto !important; background: rgba(217, 119, 6, 0.94); color: #ffffff !important; padding: 4px 9px; border-radius: 50px; font-weight: 800; font-size: 0.76rem; text-decoration: none; z-index: 1000; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2); }",
-    "@media (max-width: 768px) { .main .block-container { padding-bottom: 3.4rem !important; padding-left: 0.5rem !important; padding-right: 0.5rem !important; } .hero-box { padding: 0.72rem 0.65rem; border-radius: 10px; } .hero-title { font-size: 1.12rem; } .hero-sub { font-size: 0.8rem; } .reading-card { padding: 0.56rem 0.7rem; margin-bottom: 0.24rem; font-size: 0.91rem; line-height: 1.42; } .stButton > button, .stDownloadButton > button, .stLinkButton > a { min-height: 34px !important; font-size: 0.81rem !important; } .back-to-top { bottom: 42px !important; right: 8px !important; padding: 4px 7px !important; font-size: 0.7rem !important; } }",
+    ".back-to-top { position: fixed; top: auto !important; bottom: 52px !important; right: 12px !important; left: auto !important; background: rgba(217, 119, 6, 0.94); color: #ffffff !important; padding: 4px 9px; border-radius: 50px; font-weight: 800; font-size: 0.76rem; text-decoration: none; z-index: 1000; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2); }",
+    "@media (max-width: 768px) { .main .block-container { padding-bottom: 4.5rem !important; padding-left: 0.5rem !important; padding-right: 0.5rem !important; } .hero-box { padding: 0.72rem 0.65rem; border-radius: 10px; } .hero-title { font-size: 1.12rem; } .hero-sub { font-size: 0.8rem; } .reading-card { padding: 0.56rem 0.7rem; margin-bottom: 0.24rem; font-size: 0.91rem; line-height: 1.42; } .stButton > button, .stDownloadButton > button, .stLinkButton > a { min-height: 34px !important; font-size: 0.81rem !important; } .back-to-top { bottom: 64px !important; right: 8px !important; padding: 4px 7px !important; font-size: 0.7rem !important; } }",
     f'</style><a href="#top-anchor" class="back-to-top">{html.escape(T["top_btn"])}</a>',
 )
 st.markdown("\n".join(css_lines), unsafe_allow_html=True)
@@ -1228,7 +1244,7 @@ def render_styled_card(title_txt="", body_txt="", badge_txt="", footer_html="", 
         for lbl, val in meta_lines:
             if val and str(val).strip():
                 lbl_s = sanitize_text(str(lbl), 80)
-                val_s = wrap_latin_spans(sanitize_text(str(val), 800))
+                val_s = wrap_latin_spans(html.escape(str(val).strip()[:800]))
                 parts.append(f"<p><strong>{lbl_s}:</strong> {val_s}</p>")
     if body_txt:
         b_clean = wrap_latin_spans(sanitize_text(body_txt, 3500)).replace("\n", "<br>")
@@ -1430,8 +1446,9 @@ def load_full_kb():
     for x in BASE_KB:
         lat_f, lon_f = sanitize_coords(x.get("lat"), x.get("lon"))
         item = dict(x)
-        item["tifinagh"] = str(x.get("tifinagh", "")).strip()[:240]
-        item["tarifit"] = canonicalize_toponyms(str(x.get("tarifit", "")))[:800]
+        raw_tif = str(x.get("tifinagh", "")).strip()[:240]
+        item["tifinagh"] = raw_tif if is_valid_tifinagh(raw_tif) else ""
+        item["tarifit"] = clean_tarifit_value(x.get("tarifit", ""))
         item["lat"] = lat_f
         item["lon"] = lon_f
         combined.append(item)
@@ -1452,8 +1469,9 @@ def load_full_kb():
                 cat_v = str(norm_d.get("category", "zenata")).lower()
                 if cat_v not in CATEGORY_ORDER:
                     cat_v = "zenata"
-                tif_val = str(d.get("tifinagh") or norm_d.get("tifinagh") or "").strip()[:240]
-                tar_val = canonicalize_toponyms(str(d.get("tarifit") or norm_d.get("tarifit") or ""))[:800]
+                raw_tif = str(d.get("tifinagh") or norm_d.get("tifinagh") or "").strip()[:240]
+                tif_val = raw_tif if is_valid_tifinagh(raw_tif) else ""
+                tar_val = clean_tarifit_value(d.get("tarifit") or norm_d.get("tarifit") or "")
                 combined.append({
                     "category": cat_v,
                     "title": canonicalize_toponyms(str(norm_d.get("title", ""))[:200]),
@@ -1562,14 +1580,11 @@ def localize_site_entry(
     t_in = canonicalize_toponyms(title_str)
     f_in = canonicalize_toponyms(fact_str)
     s_in = canonicalize_toponyms(sources_str)
-    tif_in = str(tifinagh_str or "").strip()
-    tar_in = canonicalize_toponyms(str(tarifit_str or "").strip())
-
-    if not tif_in and t_in:
-        tif_in = latin_to_tifinagh(t_in)
+    tif_raw = str(tifinagh_str or "").strip()
+    tif_in = tif_raw if is_valid_tifinagh(tif_raw) else ""
+    tar_in = clean_tarifit_value(tarifit_str)
 
     t_out, f_out, s_out = t_in, f_in, s_in
-    tar_out = tar_in
 
     if target_lang_code == "ar" and title_str in AR_SITE_TRANSLATIONS:
         ar_item = AR_SITE_TRANSLATIONS[title_str]
@@ -1595,12 +1610,7 @@ def localize_site_entry(
             f_out = canonicalize_toponyms(str(data.get("fact") or f_in))
             s_out = canonicalize_toponyms(str(data.get("sources") or s_in))
 
-    if tar_out and target_lang_code not in ("zgh", "en") and _api_key:
-        tar_tr = translate_ui_block(tar_out, target_lang_code, target_lang_name, _api_key, _key_sig=_key_sig, _ver=_ver)
-        if tar_tr:
-            tar_out = f"{tar_in} — {tar_tr}" if tar_tr != tar_in else tar_in
-
-    return t_out, f_out, s_out, tif_in, tar_out
+    return t_out, f_out, s_out, tif_in, tar_in
 
 
 @st.cache_data(ttl=86400, show_spinner=False)
@@ -1656,7 +1666,7 @@ def build_export_payload(rows, fmt):
         if r.get("tifinagh"):
             extra_bits.append(f"Tifinagh: {r.get('tifinagh')}")
         if r.get("tarifit"):
-            extra_bits.append(f"Tarifit: {canonicalize_toponyms(str(r.get('tarifit', '')))}")
+            extra_bits.append(f"Tarifit: {clean_tarifit_value(str(r.get('tarifit', '')))}")
         meta_str = f" ({' | '.join(extra_bits)})" if extra_bits else ""
         lines.append(
             f"- {canonicalize_toponyms(str(r.get('title', '')))}{meta_str} ({r.get('lat', '')}, {r.get('lon', '')})\n"
@@ -1686,9 +1696,13 @@ def run_knowledge_cycle(topic_str, count_val, auto_commit_flag, lang_display_nam
         return 0, "none", []
     for it in new_items:
         if isinstance(it, dict):
-            for k in ("title", "fact", "tarifit", "sources", "img_query"):
+            for k in ("title", "fact", "sources", "img_query"):
                 if isinstance(it.get(k), str):
                     it[k] = canonicalize_toponyms(it[k])
+            if isinstance(it.get("tarifit"), str):
+                it["tarifit"] = clean_tarifit_value(it["tarifit"])
+            if not is_valid_tifinagh(it.get("tifinagh", "")):
+                it["tifinagh"] = ""
             lat_f, lon_f = sanitize_coords(it.get("lat"), it.get("lon"))
             it["lat"] = lat_f
             it["lon"] = lon_f
@@ -2075,9 +2089,9 @@ if section == T["nav"][0]:
         if q_low:
             raw_haystack = (
                 f"{canonicalize_toponyms(str(s.get('title', '')))} "
-                f"{canonicalize_toponyms(str(s.get('tifinagh', '')))} "
+                f"{str(s.get('tifinagh', ''))} "
                 f"{canonicalize_toponyms(str(s.get('fact', '')))} "
-                f"{canonicalize_toponyms(str(s.get('tarifit', '')))} "
+                f"{clean_tarifit_value(str(s.get('tarifit', '')))} "
                 f"{canonicalize_toponyms(str(s.get('sources', '')))}"
             ).lower()
             ar_tr = AR_SITE_TRANSLATIONS.get(s.get("title", ""), {})
@@ -2087,20 +2101,7 @@ if section == T["nav"][0]:
                 f"{canonicalize_toponyms(str(ar_tr.get('sources', '')))}"
             ).lower()
             if q_low not in raw_haystack and q_low not in ar_haystack:
-                loc_t_chk, loc_f_chk, loc_s_chk, loc_tif_chk, loc_tar_chk = localize_site_entry(
-                    s.get("title", ""),
-                    s.get("fact", ""),
-                    s.get("sources", ""),
-                    lang_code,
-                    T["name"],
-                    api_key,
-                    tifinagh_str=s.get("tifinagh", ""),
-                    tarifit_str=s.get("tarifit", ""),
-                    _key_sig=api_sig,
-                )
-                loc_haystack = f"{loc_t_chk} {loc_tif_chk} {loc_f_chk} {loc_tar_chk} {loc_s_chk}".lower()
-                if q_low not in loc_haystack:
-                    continue
+                continue
         filtered_kb.append(s)
 
     active_title = st.session_state.active_map_site
@@ -2146,9 +2147,9 @@ if section == T["nav"][0]:
             _key_sig=api_sig,
         )
         s_tit = sanitize_text(loc_t, 220)
-        s_tif = sanitize_text(loc_tif, 160)
+        s_tif = html.escape(loc_tif[:160]) if loc_tif else ""
         s_fct = sanitize_text(loc_f, 700)
-        s_tar = sanitize_text(loc_tar, 300)
+        s_tar = html.escape(loc_tar[:300]) if loc_tar else ""
         map_link = build_maps_link(site["lat"], site["lon"])
         tif_line = f'<div style="color:#0369a1; font-weight:bold;">{s_tif}</div>' if s_tif else ""
         tar_line = f'<div><b>{sanitize_text(T["tarifit_lbl"], 60)}:</b> {s_tar}</div>' if s_tar else ""
