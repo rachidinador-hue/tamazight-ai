@@ -99,7 +99,7 @@ st.set_page_config(
     layout="wide",
 )
 
-LANG_PIPELINE_VERSION = "v17_rational_consistency_and_deterministic_keys"
+LANG_PIPELINE_VERSION = "v18_cross_tradition_sources_and_deterministic_keys"
 
 CATEGORY_ORDER = ("fortress", "capital", "cave", "zenata")
 
@@ -1143,6 +1143,21 @@ ACADEMIC_CITATIONS = (
         "apa": "Nami, M., & Moser, J. (2010). La Grotte d'Ifri n'Ammar: Tome 2, Le Paléolithique Moyen. Reichert Verlag / INSAP.",
         "bibtex": "@book{nami2010ifri,\n  title={La Grotte d'Ifri n'Ammar: Le Paleolithique Moyen},\n  author={Nami, Mustapha and Moser, Johannes},\n  year={2010},\n  publisher={Reichert Verlag / INSAP}\n}",
     },
+    {
+        "topic": "Classical Greco-Roman Sources on the Mauri & Mauretania Tingitana (Strabo, Pliny, Sallust)",
+        "apa": "Strabo. (1st c. CE). Geographica (Book XVII: Libya & Mauretania); Pliny the Elder. (77 CE). Naturalis Historia (Book V: Tingis, Lixus, Rusaddir); Sallust. (1st c. BCE). Bellum Iugurthinum.",
+        "bibtex": "@book{strabo_geographica,\n  title={Geographica, Book XVII},\n  author={Strabo},\n  year={23},\n  note={Classical Greek source on the Mauri and Mauretania}\n}",
+    },
+    {
+        "topic": "Amazigh & North African Prehistory & Protohistory (Gabriel Camps, Youssef Bokbot, Edmond Destaing)",
+        "apa": "Camps, G. (1980). Berbères: Aux marges de l'Histoire. Éditions des Hespérides. | Bokbot, Y. (2005). Protohistoire du Maroc (tumulus et nécropoles mégalithiques). INSAP. | Destaing, E. (1907). Étude sur le dialecte berbère des Beni-Snous. Ernest Leroux.",
+        "bibtex": "@book{camps1980berberes,\n  title={Berberes: Aux marges de l'Histoire},\n  author={Camps, Gabriel},\n  year={1980},\n  publisher={Editions des Hesperides}\n}",
+    },
+    {
+        "topic": "Volubilis (Walili) & Lixus Urbanism Before Roman Annexation (Jodin, Tarradell)",
+        "apa": "Jodin, A. (1987). Volubilis regia Iubae: Contribution à l'étude des civilisations du Maroc antique préclaudien. De Boccard. | Tarradell, M. (1959). Lixus: Historia de la ciudad. Instituto Muley El-Hasan.",
+        "bibtex": "@book{jodin1987volubilis,\n  title={Volubilis regia Iubae},\n  author={Jodin, Andre},\n  year={1987},\n  publisher={De Boccard}\n}",
+    },
 )
 
 AR_ACADEMIC_CITATIONS = (
@@ -1160,6 +1175,21 @@ AR_ACADEMIC_CITATIONS = (
         "topic": "مغارة إفري ن عمار (أفسو / Afsou): 175,000 سنة من الاستيطان وحليّ الأصداف (82,000 سنة)",
         "apa": "Nami, M., & Moser, J. (2010). La Grotte d'Ifri n'Ammar: Tome 2, Le Paléolithique Moyen. Reichert Verlag / INSAP.",
         "bibtex": "@book{nami2010ifri,\n  title={La Grotte d'Ifri n'Ammar: Le Paleolithique Moyen},\n  author={Nami, Mustapha and Moser, Johannes},\n  year={2010},\n  publisher={Reichert Verlag / INSAP}\n}",
+    },
+    {
+        "topic": "المصادر الإغريقية والرومانية الكلاسيكية حول المور وموريطنية الطنجية (سترابون، بلينيوس الأكبر، سالوست)",
+        "apa": "Strabo. (1st c. CE). Geographica (Book XVII); Pliny the Elder. (77 CE). Naturalis Historia (Book V: Tingis, Lixus, Rusaddir); Sallust. (1st c. BCE). Bellum Iugurthinum.",
+        "bibtex": "@book{strabo_geographica,\n  title={Geographica, Book XVII},\n  author={Strabo},\n  year={23},\n  note={Classical Greek source on the Mauri and Mauretania}\n}",
+    },
+    {
+        "topic": "الدراسات الأمازيغية والأركيولوجية حول فجر التاريخ واللسانيات (غابرييل كامبس، يوسف بوكبوط، إدموند ديستانغ)",
+        "apa": "Camps, G. (1980). Berbères: Aux marges de l'Histoire. Éditions des Hespérides. | Bokbot, Y. (2005). Protohistoire du Maroc. INSAP. | Destaing, E. (1907). Étude sur le dialecte berbère des Beni-Snous. Ernest Leroux.",
+        "bibtex": "@book{camps1980berberes,\n  title={Berberes: Aux marges de l'Histoire},\n  author={Camps, Gabriel},\n  year={1980},\n  publisher={Editions des Hesperides}\n}",
+    },
+    {
+        "topic": "وليلي (Walili) وليكسوس (Lixus) قبل الضم الروماني (أندري جودان، ميغيل تاراديل)",
+        "apa": "Jodin, A. (1987). Volubilis regia Iubae. De Boccard. | Tarradell, M. (1959). Lixus: Historia de la ciudad. Instituto Muley El-Hasan.",
+        "bibtex": "@book{jodin1987volubilis,\n  title={Volubilis regia Iubae},\n  author={Jodin, Andre},\n  year={1987},\n  publisher={De Boccard}\n}",
     },
 )
 
@@ -1629,7 +1659,9 @@ def generate_daily_briefing(date_str, target_lang_code, target_lang_name, _api_k
         else f"Write the entire briefing strictly and exclusively in {target_lang_name} without mixing any other language. Keep evidence and sources rational and accurate."
     )
     prompt = (
-        f"Today is {date_str}. {lang_rule} Write a rational, well-sourced daily research briefing about Greater Rif, Amejjaou, Mauri kingdoms, and Amazigh history, clearly distinguishing established archaeological/genetic evidence from historical interpretation:\n"
+        f"Today is {date_str}. {lang_rule} Write a rational, well-sourced daily research briefing about Greater Rif, Amejjaou, Mauri kingdoms, and Amazigh history.\n"
+        "Cross-reference multiple traditions objectively regardless of language or origin: Greco-Roman classical authors (Strabo, Pliny the Elder, Sallust), European/international archaeology and genetics (Jodin, Camps, Tarradell, Linstädter, Morales, van de Loosdrecht), Amazigh/Rifian & Moroccan scholarship (Bokbot, Bouzouggar, Nami), and medieval Arabic sources (Al-Bakri, Ibn Khaldun).\n"
+        "Clearly distinguish established archaeological/genetic evidence from historical interpretation:\n"
         "1. Title.\n"
         "2. Archaeological or genetic evidence with primary/secondary sources.\n"
         "3. Cultural or linguistic note with context.\n"
@@ -2390,6 +2422,7 @@ elif section == T["nav"][1]:
                     "Rules:\n"
                     f"1. {lang_rule}\n"
                     "2. Prioritize verified evidence, explicit dates, and cited sources, and distinguish established findings from historical interpretation.\n"
+                    "3. Cross-reference verified sources regardless of origin or language (Greco-Roman classics, European archaeology/genetics, Amazigh/Rifian & Moroccan scholarship, and medieval chronicles) when relevant to the question.\n"
                     f"Data: {json.dumps(list(FULL_KB) + list(MYTH_BUSTERS) + list(COSMIC_TIMELINE), ensure_ascii=False)}"
                 )
                 ans = ask_gemini(f"{sys_prompt}\n\nQuestion: {safe_q}", api_key)
