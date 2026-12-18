@@ -115,7 +115,7 @@ def test_generation_and_publish_pack_with_mock():
     pack = ae.generate_publish_pack(
         generated[0],
         "Français",
-        "https://tamazight-rif.streamlit.app/?lang=fr",
+        "[https://tamazight-rif.streamlit.app/?lang=fr](https://tamazight-rif.streamlit.app/?lang=fr)",
         lambda _p, _k: "Pack Amjاو prêt",
         "DUMMY_KEY",
     )
