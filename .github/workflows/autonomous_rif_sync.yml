@@ -54,16 +54,26 @@ jobs:
                   if isinstance(loaded, list):
                       current = loaded
 
+          existing_titles = [
+              str(x.get("title", "")).strip()
+              for x in current[-30:]
+              if isinstance(x, dict) and x.get("title")
+          ]
+
           prompt = (
               "Generate a JSON array of 1 distinct historical or archaeological entry in the Greater Rif "
               "(lat between 33.40 and 36.00, lon between -6.50 and -1.00) covering Amazigh identity, "
-              "Mauri/Zenata heritage, or Rif localities. Use exact keys: "
+              "Mauri/Zenata heritage, or Rif localities (including eastern Rif / Nador / Driouch / Amejjaou areas when relevant). "
+              "Do NOT repeat or closely paraphrase any title in this list:\n"
+              f"{json.dumps(existing_titles, ensure_ascii=False)}\n"
+              "Use exact keys: "
               "title, tifinagh, category (fortress|cave|capital|zenata), img_query, fact, tarifit, sources, lat, lon, date_added. "
+              "Ensure 'fact' is a clear, non-empty historical or archaeological description. "
               "Return ONLY valid JSON."
           )
           payload = {
               "contents": [{"parts": [{"text": prompt}]}],
-              "generationConfig": {"temperature": 0.3, "responseMimeType": "application/json"},
+              "generationConfig": {"temperature": 0.5, "responseMimeType": "application/json"},
           }
 
           models = ("gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash")
@@ -103,6 +113,8 @@ jobs:
 
           parsed = json.loads(cleaned)
           items = parsed if isinstance(parsed, list) else ([parsed] if isinstance(parsed, dict) else [])
+          if items and isinstance(items[0], dict):
+              print(f"Generated candidate title: {items[0].get('title', '')}")
 
           with open(ARCHIVE_FILE, "w", encoding="utf-8") as f:
               json.dump(current, f, ensure_ascii=False, indent=2)
