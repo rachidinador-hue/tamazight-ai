@@ -252,5 +252,17 @@
     "date_added": "2024-03-07",
     "lat": 35.15,
     "lon": -3.73
+  },
+  {
+    "category": "capital",
+    "title": "Nekor (Nekour) / نيكور",
+    "tifinagh": "ⵏⵉⴽⵓⵔ",
+    "img_query": "Nekor historical site Rif Morocco",
+    "fact": "Founded in the 8th century by Salih I ibn Mansur, the city of Nekor served as the capital of the autonomous Emirate of Nekor in the heart of the Rif, playing a pivotal role in the early spread of Islam among the local Amazigh tribes of the Ghomara and Zenata confederacies.",
+    "tarifit": "Tamdint n Nekur",
+    "sources": "[\"Kitab al-Masalik wa'l-Mamalik by Al-Bakri\", 'The History of North Africa under the Muslim Dynasties']",
+    "date_added": "2024-03-07",
+    "lat": 35.15,
+    "lon": -3.8333
   }
 ]
