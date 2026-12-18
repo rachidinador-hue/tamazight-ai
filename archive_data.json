@@ -242,5 +242,15 @@
     "date_added": "2026-12-16",
     "lat": 35.15,
     "lon": -3.3833
+  },
+  {
+    "category": "zenata",
+    "title": "Temsamane Historical Valley and Sanctuary",
+    "img_query": "Temsamane Rif Morocco landscape",
+    "fact": "Temsamane is a historically significant region in the heart of the Rif, deeply associated with the ancient and medieval Zenata tribal confederations and the early Islamic Emirate of Nekor. The fertile valley served as a crucial agrarian and cultural nexus connecting coastal trading routes with the rugged highland strongholds of the eastern Rif.",
+    "sources": "[\"Al-Bakri, Kitab al-Masalik wa'l-Mamalik\", 'Ibn Khaldun, Kitab al-Ibar']",
+    "date_added": "2024-03-07",
+    "lat": 35.15,
+    "lon": -3.73
   }
 ]
