@@ -151,8 +151,10 @@ def normalize_entry(raw_entry):
         return {
             "category": "zenata",
             "title": "Untitled Greater Rif Heritage Entry",
+            "tifinagh": "",
             "img_query": "Central Rif mountains",
             "fact": "",
+            "tarifit": "",
             "sources": "INSAP / Greater Rif Archive",
             "date_added": datetime.now().strftime("%Y-%m-%d"),
             "lat": 35.0650,
@@ -167,11 +169,14 @@ def normalize_entry(raw_entry):
     if not title:
         title = "Amejjaou & Greater Rif Site"
 
+    tifinagh = str(raw_entry.get("tifinagh", "")).strip()[:240]
+
     img_query = canonicalize_toponyms(str(raw_entry.get("img_query", "")))[:100]
     if not img_query:
         img_query = title
 
     fact = canonicalize_toponyms(str(raw_entry.get("fact", "")))[:800]
+    tarifit = canonicalize_toponyms(str(raw_entry.get("tarifit", "")))[:800]
     sources = canonicalize_toponyms(str(raw_entry.get("sources", "")))[:240]
     if not sources:
         sources = "INSAP / Archaeological & Historical Archive"
@@ -182,8 +187,10 @@ def normalize_entry(raw_entry):
     return {
         "category": cat,
         "title": title,
+        "tifinagh": tifinagh,
         "img_query": img_query,
         "fact": fact,
+        "tarifit": tarifit,
         "sources": sources,
         "date_added": date_added,
         "lat": lat_f,
@@ -301,7 +308,7 @@ def generate_new_knowledge(topic, count, ask_fn, api_key, kb):
         "Always spell the place name as Amejjaou. Do not repeat titles already in this list:\n"
         f"{json.dumps(existing_titles, ensure_ascii=False)}\n\n"
         "Return ONLY a JSON object with a single key 'entries' containing a list of objects with keys:\n"
-        "'category' (one of: fortress, capital, cave, zenata), 'title', 'img_query', 'fact', 'sources', 'lat' (float), 'lon' (float)."
+        "'category' (one of: fortress, capital, cave, zenata), 'title', 'tifinagh', 'img_query', 'fact', 'tarifit', 'sources', 'lat' (float), 'lon' (float)."
     )
     raw_out = ask_fn(prompt, api_key)
     parsed = _extract_json_payload(raw_out)
