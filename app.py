@@ -99,7 +99,9 @@ st.set_page_config(
     layout="wide",
 )
 
-LANG_PIPELINE_VERSION = "v18_cross_tradition_sources_and_deterministic_keys"
+LANG_PIPELINE_VERSION = "v19_autonomous_geo_satellite_and_imagery"
+NEUTRAL_FALLBACK_LAT = 35.1681
+NEUTRAL_FALLBACK_LON = -2.9335
 
 CATEGORY_ORDER = ("fortress", "capital", "cave", "zenata")
 
@@ -161,6 +163,12 @@ UI = {
         "map_str": "خريطة التضاريس والطرق",
         "sources_lbl": "المصادر",
         "tarifit_lbl": "الريفية (Tarifit)",
+        "loc_prec_lbl": "دقة الموقع",
+        "prec_map": {
+            "exact": "إحداثيات موقع محددة",
+            "local_area": "نطاق محلي موثّق",
+            "regional_zone": "مجال إقليمي تقديري",
+        },
         "myth_lbl": "الادعاء أو الأسطورة",
         "fact_lbl": "الحقيقة العلمية الموثقة",
         "audit_label": "الصق الادعاء أو النص المراد فحصه وتدقيقه:",
@@ -266,6 +274,12 @@ UI = {
         "map_str": "Takarḍa n Uḍar d Ibridan",
         "sources_lbl": "Iɣbula",
         "tarifit_lbl": "Tarifit",
+        "loc_prec_lbl": "Tiseddi n Wadeg",
+        "prec_map": {
+            "exact": "Iseɣwan n wadeg s tseddi",
+            "local_area": "Tamaḍunt tadigant yettwattren",
+            "regional_zone": "Tamnaḍt tamnaḍant s uzebgen",
+        },
         "myth_lbl": "Akaray neɣ Tamacahut",
         "fact_lbl": "Tidett Tussnant",
         "audit_label": "Sers amennu neɣ aḍris i tebɣiḍ ad tesɣamsed:",
@@ -371,6 +385,12 @@ UI = {
         "map_str": "Carte topographique et routes",
         "sources_lbl": "Sources",
         "tarifit_lbl": "Tarifit",
+        "loc_prec_lbl": "Précision de localisation",
+        "prec_map": {
+            "exact": "Coordonnées ponctuelles vérifiées",
+            "local_area": "Zone locale documentée",
+            "regional_zone": "Périmètre régional estimé",
+        },
         "myth_lbl": "Allégation ou mythe",
         "fact_lbl": "Fait scientifique établi",
         "audit_label": "Collez l'affirmation ou le texte à vérifier et analyser :",
@@ -476,6 +496,12 @@ UI = {
         "map_str": "Terrain & Road Map",
         "sources_lbl": "Sources",
         "tarifit_lbl": "Tarifit",
+        "loc_prec_lbl": "Location Precision",
+        "prec_map": {
+            "exact": "Verified point coordinates",
+            "local_area": "Documented local area",
+            "regional_zone": "Estimated regional zone",
+        },
         "myth_lbl": "Claim or Myth",
         "fact_lbl": "Verified Scientific Fact",
         "audit_label": "Paste the claim or text to audit and verify:",
@@ -581,6 +607,12 @@ UI = {
         "map_str": "Mapa topográfico y de carreteras",
         "sources_lbl": "Fuentes",
         "tarifit_lbl": "Tarifit",
+        "loc_prec_lbl": "Precisión de ubicación",
+        "prec_map": {
+            "exact": "Coordenadas puntuales verificadas",
+            "local_area": "Zona local documentada",
+            "regional_zone": "Ámbito regional estimado",
+        },
         "myth_lbl": "Afirmación o mito",
         "fact_lbl": "Hecho científico verificado",
         "audit_label": "Pega la afirmación o el texto para verificar y analizar:",
@@ -686,6 +718,12 @@ UI = {
         "map_str": "Topografische en wegenkaart",
         "sources_lbl": "Bronnen",
         "tarifit_lbl": "Tarifit",
+        "loc_prec_lbl": "Locatieprecisie",
+        "prec_map": {
+            "exact": "Geverifieerde puntcoördinaten",
+            "local_area": "Gedocumenteerde lokale zone",
+            "regional_zone": "Geschat regionaal gebied",
+        },
         "myth_lbl": "Bewering of mythe",
         "fact_lbl": "Vastgesteld wetenschappelijk feit",
         "audit_label": "Plak de bewering of tekst om te controleren en analyseren:",
@@ -791,6 +829,12 @@ UI = {
         "map_str": "Topografische und Straßenkarte",
         "sources_lbl": "Quellen",
         "tarifit_lbl": "Tarifit",
+        "loc_prec_lbl": "Lagegenauigkeit",
+        "prec_map": {
+            "exact": "Geprüfte Punktkoordinaten",
+            "local_area": "Dokumentierter Nahbereich",
+            "regional_zone": "Geschätzter Regionalbereich",
+        },
         "myth_lbl": "Behauptung oder Mythos",
         "fact_lbl": "Belegter wissenschaftlicher Befund",
         "audit_label": "Behauptung oder Text zur Prüfung und Analyse einfügen:",
@@ -876,10 +920,18 @@ def sanitize_coords(lat_val, lon_val):
         lon_f = float(lon_val)
         if math.isfinite(lat_f) and math.isfinite(lon_f):
             if -90.0 <= lat_f <= 90.0 and -180.0 <= lon_f <= 180.0:
-                return lat_f, lon_f
+                if abs(lat_f) > 1e-6 or abs(lon_f) > 1e-6:
+                    return lat_f, lon_f
     except (TypeError, ValueError):
         pass
-    return 35.0650, -3.4950
+    return NEUTRAL_FALLBACK_LAT, NEUTRAL_FALLBACK_LON
+
+
+def normalize_precision(val):
+    v = str(val or "").strip().lower()
+    if v in ("exact", "local_area", "regional_zone"):
+        return v
+    return "local_area"
 
 
 def key_signature(api_key_val):
@@ -1224,20 +1276,20 @@ SPOTLIGHT_ARTICLES = {
 }
 
 BASE_KB = (
-    {"category": "fortress", "title": "Amejjaou Historical Fortress", "tifinagh": "ⵜⴰⵖⵔⵎⵜ ⵏ ⴰⵎⵊⵊⴰⵡ", "img_query": "Ait Said coast Nador", "fact": "Strategic coastal Rifian stronghold in Amejjaou (Ait Said) overlooking the Alboran Sea, defending maritime trade and Rifian sovereignty across the Nekor and Kert basins.", "tarifit": "Taɣremt n Amejjaou di Tmazɣa n Arrif", "sources": "Al-Bakri (1068); Rifian Archaeological Heritage", "lat": 35.0650, "lon": -3.4950, "date_added": "2026-01-01"},
-    {"category": "cave", "title": "Ifri Oudadane Cave (Amejjaou)", "tifinagh": "ⵉⴼⵔⵉ ⵓⴷⴰⴷⴰⵏ", "img_query": "Ifri Oudadane", "fact": "Oldest domesticated lentils in North Africa (7,600 BP) on the Amejjaou coast (Ait Said).", "tarifit": "Ifri Udadane di Amejjaou", "sources": "Linstädter et al. (2012)", "lat": 35.0650, "lon": -3.4950, "date_added": "2026-01-01"},
-    {"category": "capital", "title": "Volubilis (Walili) — Royal Capital of the Mauri", "tifinagh": "ⵡⴰⵍⵉⵍⵉ", "img_query": "Volubilis ruins", "fact": "Founded by indigenous Mauri (Amazigh) in the 3rd century BCE; royal capital of Kings Juba II and Ptolemy with Libyco-Berber inscriptions.", "tarifit": "Walili tamaneɣt n Imuriyen", "sources": "INSAP / Jodin (1987)", "lat": 34.0726, "lon": -5.5542, "date_added": "2026-01-01"},
-    {"category": "zenata", "title": "Meknes & Fez Corridor (Meknassa Zenata)", "tifinagh": "ⵎⴽⵏⴰⵙⴰ ⵣⵏⴰⵜⴰ", "img_query": "Bab Mansour Meknes", "fact": "Named after the Zenata Amazigh confederation of Meknassa, historically linked to the Rifian-Zenati continuum through Taza.", "tarifit": "Abrid n Meknasa d Taza", "sources": "Ibn Khaldun", "lat": 33.8935, "lon": -5.5473, "date_added": "2026-01-01"},
-    {"category": "capital", "title": "Heartland of the Mauri (Central Rif & Mauretania Tingitana)", "tifinagh": "ⴰⵔⵔⵉⴼ ⴰⵏⴰⵎⵎⴰⵙ", "img_query": "Central Rif mountains", "fact": "The central Rif is the ancestral cradle of the Mauri, the indigenous Amazigh people of Mauretania Tingitana.", "tarifit": "Arrif anammas d Imuriyen", "sources": "Strabo; Gabriel Camps", "lat": 35.0167, "lon": -3.8667, "date_added": "2026-01-01"},
-    {"category": "cave", "title": "Ifri n'Ammar Cave (Afsou)", "tifinagh": "ⵉⴼⵔⵉ ⵏ ⵄⵎⵎⴰⵔ", "img_query": "Ifri n Ammar", "fact": "175,000 years of continuous human occupation and 82,000 BP shell beads in Afsou.", "tarifit": "Ifri n Ɛemmar di Afsu", "sources": "INSAP / DAI", "lat": 34.8667, "lon": -3.6500, "date_added": "2026-01-01"},
-    {"category": "zenata", "title": "Oued Kert Estuary & Mauri Tumuli", "tifinagh": "ⵉⵖⵣⵔ ⵏ ⴽⵔⵜ", "img_query": "Oued Kert", "fact": "Indigenous Mauri megalithic tumuli along Oued Kert.", "tarifit": "Iɣzer n Kert d isemḍal n Imuriyen", "sources": "Youssef Bokbot", "lat": 35.1667, "lon": -3.5500, "date_added": "2026-01-01"},
-    {"category": "cave", "title": "Tafoughalt / Taforalt Cave", "tifinagh": "ⵜⴰⴼⵓⵖⴰⵍⵜ", "img_query": "Taforalt cave", "fact": "15,000-year-old ancient DNA confirming direct indigenous continuity.", "tarifit": "Ifri n Tafuɣalt", "sources": "Science (2018)", "lat": 34.8167, "lon": -2.4167, "date_added": "2026-01-01"},
-    {"category": "fortress", "title": "Rusaddir & Tazuda Fortress (Gourougou)", "tifinagh": "ⵜⴰⵣⵓⴷⴰ ⴳⵓⵔⵓⴳⵓ", "img_query": "Melilla la Vieja", "fact": "Independent Mauri urban centers and mountain fortress minting native coinage.", "tarifit": "Tazuda di Gurugu", "sources": "INSAP Reports", "lat": 35.2923, "lon": -2.9381, "date_added": "2026-01-01"},
-    {"category": "capital", "title": "Ajdir & Emirate of Nekor (Al Hoceima)", "tifinagh": "ⴰⵊⴷⵉⵔ ⵏⴽⵓⵔ", "img_query": "Al Hoceima", "fact": "Emirate of Nekor (710 CE) and Ajdir, capital of the Confederal Republic of the Rif (1921).", "tarifit": "Ajdid d tgelda n Nkur", "sources": "Al-Bakri (1068)", "lat": 35.1972, "lon": -3.8614, "date_added": "2026-01-01"},
-    {"category": "capital", "title": "Lixus (Larache) — Ancient Mauri Port", "tifinagh": "ⵍⵉⴽⵙⵓⵙ", "img_query": "Lixus ruins", "fact": "Major Mauri royal city and Atlantic port of King Juba II with monumental Amazigh temples.", "tarifit": "Liksus taɣremt tamurit", "sources": "INSAP / Tarradell", "lat": 35.1997, "lon": -6.1106, "date_added": "2026-01-01"},
-    {"category": "zenata", "title": "Ghomara & Western Rif Mountains", "tifinagh": "ⵉⵖⵎⴰⵔⵏ", "img_query": "Chefchaouen mountains", "fact": "Ancient Amazigh confederation spanning the western Rif mountains.", "tarifit": "Iɣmaren di Arrif utrim", "sources": "Ibn Khaldun", "lat": 35.1688, "lon": -5.2636, "date_added": "2026-01-01"},
-    {"category": "capital", "title": "Tingis (Tangier) & Achakar Caves", "tifinagh": "ⵜⵉⵏⵊⵉⵙ", "img_query": "Cap Spartel Tangier", "fact": "Capital of Mauretania Tingitana and western boundary of the Rifian-Mauri sphere.", "tarifit": "Tinjis d ifran n Acaqqar", "sources": "INSAP / Jodin (1958)", "lat": 35.7747, "lon": -5.9781, "date_added": "2026-01-01"},
-    {"category": "zenata", "title": "Beni Snous & Trara", "tifinagh": "ⴰⵢⵜ ⵙⵏⵓⵙ", "img_query": "Trara mountains", "fact": "Eastern linguistic continuum of the Greater Rifian-Zenati sphere.", "tarifit": "Ayt Snus d Trara", "sources": "Edmond Destaing (1907)", "lat": 34.6500, "lon": -1.5500, "date_added": "2026-01-01"},
+    {"category": "fortress", "title": "Amejjaou Historical Fortress", "tifinagh": "ⵜⴰⵖⵔⵎⵜ ⵏ ⴰⵎⵊⵊⴰⵡ", "img_query": "Ait Said coast Nador", "fact": "Strategic coastal Rifian stronghold in Amejjaou (Ait Said) overlooking the Alboran Sea, defending maritime trade and Rifian sovereignty across the Nekor and Kert basins.", "tarifit": "Taɣremt n Amejjaou di Tmazɣa n Arrif", "sources": "Al-Bakri (1068); Rifian Archaeological Heritage", "lat": 35.0650, "lon": -3.4950, "loc_precision": "local_area", "date_added": "2026-01-01"},
+    {"category": "cave", "title": "Ifri Oudadane Cave (Amejjaou)", "tifinagh": "ⵉⴼⵔⵉ ⵓⴷⴰⴷⴰⵏ", "img_query": "Ifri Oudadane", "fact": "Oldest domesticated lentils in North Africa (7,600 BP) on the Amejjaou coast (Ait Said).", "tarifit": "Ifri Udadane di Amejjaou", "sources": "Linstädter et al. (2012)", "lat": 35.0680, "lon": -3.4910, "loc_precision": "exact", "date_added": "2026-01-01"},
+    {"category": "capital", "title": "Volubilis (Walili) — Royal Capital of the Mauri", "tifinagh": "ⵡⴰⵍⵉⵍⵉ", "img_query": "Volubilis ruins", "fact": "Founded by indigenous Mauri (Amazigh) in the 3rd century BCE; royal capital of Kings Juba II and Ptolemy with Libyco-Berber inscriptions.", "tarifit": "Walili tamaneɣt n Imuriyen", "sources": "INSAP / Jodin (1987)", "lat": 34.0726, "lon": -5.5542, "loc_precision": "exact", "date_added": "2026-01-01"},
+    {"category": "zenata", "title": "Meknes & Fez Corridor (Meknassa Zenata)", "tifinagh": "ⵎⴽⵏⴰⵙⴰ ⵣⵏⴰⵜⴰ", "img_query": "Bab Mansour Meknes", "fact": "Named after the Zenata Amazigh confederation of Meknassa, historically linked to the Rifian-Zenati continuum through Taza.", "tarifit": "Abrid n Meknasa d Taza", "sources": "Ibn Khaldun", "lat": 33.8935, "lon": -5.5473, "loc_precision": "regional_zone", "date_added": "2026-01-01"},
+    {"category": "capital", "title": "Heartland of the Mauri (Central Rif & Mauretania Tingitana)", "tifinagh": "ⴰⵔⵔⵉⴼ ⴰⵏⴰⵎⵎⴰⵙ", "img_query": "Central Rif mountains", "fact": "The central Rif is the ancestral cradle of the Mauri, the indigenous Amazigh people of Mauretania Tingitana.", "tarifit": "Arrif anammas d Imuriyen", "sources": "Strabo; Gabriel Camps", "lat": 35.0167, "lon": -3.8667, "loc_precision": "regional_zone", "date_added": "2026-01-01"},
+    {"category": "cave", "title": "Ifri n'Ammar Cave (Afsou)", "tifinagh": "ⵉⴼⵔⵉ ⵏ ⵄⵎⵎⴰⵔ", "img_query": "Ifri n Ammar", "fact": "175,000 years of continuous human occupation and 82,000 BP shell beads in Afsou.", "tarifit": "Ifri n Ɛemmar di Afsu", "sources": "INSAP / DAI", "lat": 34.8667, "lon": -3.6500, "loc_precision": "exact", "date_added": "2026-01-01"},
+    {"category": "zenata", "title": "Oued Kert Estuary & Mauri Tumuli", "tifinagh": "ⵉⵖⵣⵔ ⵏ ⴽⵔⵜ", "img_query": "Oued Kert", "fact": "Indigenous Mauri megalithic tumuli along Oued Kert.", "tarifit": "Iɣzer n Kert d isemḍal n Imuriyen", "sources": "Youssef Bokbot", "lat": 35.1667, "lon": -3.5500, "loc_precision": "local_area", "date_added": "2026-01-01"},
+    {"category": "cave", "title": "Tafoughalt / Taforalt Cave", "tifinagh": "ⵜⴰⴼⵓⵖⴰⵍⵜ", "img_query": "Taforalt cave", "fact": "15,000-year-old ancient DNA confirming direct indigenous continuity.", "tarifit": "Ifri n Tafuɣalt", "sources": "Science (2018)", "lat": 34.8167, "lon": -2.4167, "loc_precision": "exact", "date_added": "2026-01-01"},
+    {"category": "fortress", "title": "Rusaddir & Tazuda Fortress (Gourougou)", "tifinagh": "ⵜⴰⵣⵓⴷⴰ ⴳⵓⵔⵓⴳⵓ", "img_query": "Melilla la Vieja", "fact": "Independent Mauri urban centers and mountain fortress minting native coinage.", "tarifit": "Tazuda di Gurugu", "sources": "INSAP Reports", "lat": 35.2923, "lon": -2.9381, "loc_precision": "local_area", "date_added": "2026-01-01"},
+    {"category": "capital", "title": "Ajdir & Emirate of Nekor (Al Hoceima)", "tifinagh": "ⴰⵊⴷⵉⵔ ⵏⴽⵓⵔ", "img_query": "Al Hoceima", "fact": "Emirate of Nekor (710 CE) and Ajdir, capital of the Confederal Republic of the Rif (1921).", "tarifit": "Ajdid d tgelda n Nkur", "sources": "Al-Bakri (1068)", "lat": 35.1972, "lon": -3.8614, "loc_precision": "local_area", "date_added": "2026-01-01"},
+    {"category": "capital", "title": "Lixus (Larache) — Ancient Mauri Port", "tifinagh": "ⵍⵉⴽⵙⵓⵙ", "img_query": "Lixus ruins", "fact": "Major Mauri royal city and Atlantic port of King Juba II with monumental Amazigh temples.", "tarifit": "Liksus taɣremt tamurit", "sources": "INSAP / Tarradell", "lat": 35.1997, "lon": -6.1106, "loc_precision": "exact", "date_added": "2026-01-01"},
+    {"category": "zenata", "title": "Ghomara & Western Rif Mountains", "tifinagh": "ⵉⵖⵎⴰⵔⵏ", "img_query": "Chefchaouen mountains", "fact": "Ancient Amazigh confederation spanning the western Rif mountains.", "tarifit": "Iɣmaren di Arrif utrim", "sources": "Ibn Khaldun", "lat": 35.1688, "lon": -5.2636, "loc_precision": "regional_zone", "date_added": "2026-01-01"},
+    {"category": "capital", "title": "Tingis (Tangier) & Achakar Caves", "tifinagh": "ⵜⵉⵏⵊⵉⵙ", "img_query": "Cap Spartel Tangier", "fact": "Capital of Mauretania Tingitana and western boundary of the Rifian-Mauri sphere.", "tarifit": "Tinjis d ifran n Acaqqar", "sources": "INSAP / Jodin (1958)", "lat": 35.7747, "lon": -5.9781, "loc_precision": "exact", "date_added": "2026-01-01"},
+    {"category": "zenata", "title": "Beni Snous & Trara", "tifinagh": "ⴰⵢⵜ ⵙⵏⵓⵙ", "img_query": "Trara mountains", "fact": "Eastern linguistic continuum of the Greater Rifian-Zenati sphere.", "tarifit": "Ayt Snus d Trara", "sources": "Edmond Destaing (1907)", "lat": 34.6500, "lon": -1.5500, "loc_precision": "regional_zone", "date_added": "2026-01-01"},
 )
 
 GENERIC_STOPWORDS = {
@@ -1359,6 +1411,48 @@ def parse_json_loose(raw_text):
     return None
 
 
+@st.cache_data(ttl=86400, show_spinner=False)
+def resolve_site_coordinates_ai(site_title, site_fact, site_sources, _api_key, _key_sig="no_key", _ver=LANG_PIPELINE_VERSION):
+    if not _api_key or not site_title:
+        return NEUTRAL_FALLBACK_LAT, NEUTRAL_FALLBACK_LON, "regional_zone"
+    prompt = (
+        "Estimate the geographic coordinates for this North African / Rifian / Mauri / Amazigh heritage site or zone.\n"
+        f"Title: {canonicalize_toponyms(site_title)}\n"
+        f"Context: {canonicalize_toponyms(site_fact)}\n"
+        f"Sources: {canonicalize_toponyms(site_sources)}\n"
+        "Return ONLY valid JSON: {\"lat\": float, \"lon\": float, \"precision\": \"exact|local_area|regional_zone\"}."
+    )
+    parsed = parse_json_loose(ask_gemini(prompt, _api_key))
+    if parsed:
+        lat_f, lon_f = sanitize_coords(parsed.get("lat"), parsed.get("lon"))
+        prec_s = normalize_precision(parsed.get("precision"))
+        return lat_f, lon_f, prec_s
+    return NEUTRAL_FALLBACK_LAT, NEUTRAL_FALLBACK_LON, "regional_zone"
+
+
+def spread_overlapping_markers(items, min_sep=0.0045):
+    placed = []
+    out = []
+    for item in items:
+        lat_v, lon_v = sanitize_coords(item.get("lat"), item.get("lon"))
+        d_lat, d_lon = lat_v, lon_v
+        ring = 0
+        while any(((d_lat - p_lat) ** 2 + (d_lon - p_lon) ** 2) < (min_sep ** 2) for p_lat, p_lon in placed) and ring < 16:
+            ring += 1
+            angle = (ring * 2.3999632)  # golden angle in radians
+            radius = min_sep * (0.75 + 0.35 * ring)
+            d_lat = lat_v + radius * math.sin(angle)
+            d_lon = lon_v + radius * math.cos(angle)
+        placed.append((d_lat, d_lon))
+        copy_item = dict(item)
+        copy_item["raw_lat"] = lat_v
+        copy_item["raw_lon"] = lon_v
+        copy_item["lat"] = round(d_lat, 6)
+        copy_item["lon"] = round(d_lon, 6)
+        out.append(copy_item)
+    return out
+
+
 def _norm_answer(val):
     s = re.sub(r"\s+", " ", str(val or "").strip().lower())
     s = re.sub(r"^[a-d][\)\.\:\-]\s*", "", s)
@@ -1406,22 +1500,35 @@ def _extract_specific_keywords(text_val):
 
 
 @st.cache_data(ttl=86400, show_spinner=False)
-def _fetch_wikimedia_candidates(search_term, site_title=""):
+def _suggest_visual_queries_ai(site_title, site_fact, _api_key, _key_sig="no_key", _ver=LANG_PIPELINE_VERSION):
+    if not _api_key or not site_title:
+        return []
+    prompt = (
+        "Suggest up to 3 concise English Wikimedia Commons visual search phrases (landscape, archaeological site, coast, mountain, monument) "
+        f"for: {canonicalize_toponyms(site_title)} — {canonicalize_toponyms(site_fact)[:220]}.\n"
+        "Return ONLY valid JSON: {\"queries\": [\"phrase 1\", \"phrase 2\"]}."
+    )
+    parsed = parse_json_loose(ask_gemini(prompt, _api_key))
+    if parsed and isinstance(parsed.get("queries"), list):
+        return [str(q).strip()[:80] for q in parsed["queries"] if str(q).strip()][:3]
+    return []
+
+
+@st.cache_data(ttl=86400, show_spinner=False)
+def _fetch_wikimedia_candidates(search_term, site_title="", site_fact="", _api_key="", _key_sig="no_key", _ver=LANG_PIPELINE_VERSION):
     try:
         clean_q = next(iter(str(search_term or "").split("("))).strip()[:100]
         clean_t = next(iter(str(site_title or "").split("—"))).strip()[:100]
         queries = []
-        if clean_q:
-            queries.append(clean_q)
-        if clean_t and clean_t.lower() != clean_q.lower():
-            queries.append(clean_t)
+        for cand in (clean_q, clean_t):
+            if cand and cand.lower() not in [x.lower() for x in queries]:
+                queries.append(cand)
+        if not queries and _api_key:
+            queries.extend(_suggest_visual_queries_ai(site_title, site_fact, _api_key, _key_sig=_key_sig))
         if not queries:
             return []
 
-        spec_keys = _extract_specific_keywords(f"{clean_q} {clean_t}")
-        if not spec_keys:
-            return []
-
+        spec_keys = _extract_specific_keywords(" ".join(queries))
         blocked_words = (
             "flag", "coat_of_arms", "blason", "map", "locator", "logo",
             "stamp", "coin", "diagram", "chart", "graph", "portrait", "person",
@@ -1429,14 +1536,13 @@ def _fetch_wikimedia_candidates(search_term, site_title=""):
         wiki_host = "commons.wikimedia" + ".org"
         wiki_api = f"https://{wiki_host}/w/api.php"
 
-        matched_urls = []
-        seen_local = set()
-
-        for q in queries:
+        def _query_commons(q_str, require_keyword=True):
+            found = []
+            local_seen = set()
             params = {
                 "action": "query",
                 "generator": "search",
-                "gsrsearch": f"filetype:bitmap {q}",
+                "gsrsearch": f"filetype:bitmap {q_str}",
                 "gsrnamespace": 6,
                 "gsrlimit": 8,
                 "prop": "imageinfo",
@@ -1454,22 +1560,33 @@ def _fetch_wikimedia_candidates(search_term, site_title=""):
                 if not first_info:
                     continue
                 img_u = first_info.get("thumburl") or first_info.get("url")
-                if not (isinstance(img_u, str) and img_u.startswith("https://")) or img_u in seen_local:
+                if not (isinstance(img_u, str) and img_u.startswith("https://")) or img_u in local_seen:
                     continue
-                if not any(k in title_l for k in spec_keys):
+                if require_keyword and spec_keys and not any(k in title_l for k in spec_keys):
                     continue
-                seen_local.add(img_u)
-                matched_urls.append(img_u)
+                local_seen.add(img_u)
+                found.append(img_u)
+            return found
+
+        matched_urls = []
+        for q in queries:
+            matched_urls = _query_commons(q, require_keyword=True)
             if matched_urls:
                 break
+
+        if not matched_urls and _api_key:
+            for ai_q in _suggest_visual_queries_ai(site_title, site_fact, _api_key, _key_sig=_key_sig):
+                matched_urls = _query_commons(ai_q, require_keyword=False)
+                if matched_urls:
+                    break
 
         return matched_urls[:4]
     except Exception:
         return []
 
 
-def pick_unique_site_image(search_term, site_title, used_urls):
-    candidates = _fetch_wikimedia_candidates(search_term, site_title)
+def pick_unique_site_image(search_term, site_title, used_urls, site_fact="", api_key="", key_sig="no_key"):
+    candidates = _fetch_wikimedia_candidates(search_term, site_title, site_fact=site_fact, _api_key=api_key, _key_sig=key_sig)
     for u in candidates:
         if u not in used_urls:
             used_urls.add(u)
@@ -1477,7 +1594,7 @@ def pick_unique_site_image(search_term, site_title, used_urls):
     return None
 
 
-def load_full_kb():
+def load_full_kb(api_key="", key_sig="no_key"):
     combined = []
     for x in BASE_KB:
         lat_f, lon_f = sanitize_coords(x.get("lat"), x.get("lon"))
@@ -1487,6 +1604,7 @@ def load_full_kb():
         item["tarifit"] = clean_tarifit_value(x.get("tarifit", ""))
         item["lat"] = lat_f
         item["lon"] = lon_f
+        item["loc_precision"] = normalize_precision(x.get("loc_precision"))
         combined.append(item)
 
     try:
@@ -1501,7 +1619,23 @@ def load_full_kb():
                     norm_d = normalize_entry(d)
                 except Exception:
                     norm_d = d
-                lat_f, lon_f = sanitize_coords(norm_d.get("lat"), norm_d.get("lon"))
+                title_s = canonicalize_toponyms(str(norm_d.get("title", ""))[:200])
+                fact_s = canonicalize_toponyms(str(norm_d.get("fact", ""))[:600])
+                src_s = canonicalize_toponyms(str(norm_d.get("sources", ""))[:200])
+                has_explicit_coords = (
+                    d.get("lat") is not None and d.get("lon") is not None
+                ) or (
+                    norm_d.get("lat") is not None and norm_d.get("lon") is not None
+                )
+                if has_explicit_coords:
+                    lat_f, lon_f = sanitize_coords(norm_d.get("lat"), norm_d.get("lon"))
+                    prec_s = normalize_precision(d.get("loc_precision") or norm_d.get("loc_precision"))
+                elif api_key and title_s:
+                    lat_f, lon_f, prec_s = resolve_site_coordinates_ai(title_s, fact_s, src_s, api_key, _key_sig=key_sig)
+                else:
+                    lat_f, lon_f = sanitize_coords(None, None)
+                    prec_s = "regional_zone"
+
                 cat_v = str(norm_d.get("category", "zenata")).lower()
                 if cat_v not in CATEGORY_ORDER:
                     cat_v = "zenata"
@@ -1510,17 +1644,18 @@ def load_full_kb():
                 tar_val = clean_tarifit_value(d.get("tarifit") or norm_d.get("tarifit") or "")
                 combined.append({
                     "category": cat_v,
-                    "title": canonicalize_toponyms(str(norm_d.get("title", ""))[:200]),
+                    "title": title_s,
                     "tifinagh": tif_val,
                     "img_query": canonicalize_toponyms(str(norm_d.get("img_query", ""))[:100]),
-                    "fact": canonicalize_toponyms(str(norm_d.get("fact", ""))[:600]),
+                    "fact": fact_s,
                     "tarifit": tar_val,
-                    "sources": canonicalize_toponyms(str(norm_d.get("sources", ""))[:200]),
+                    "sources": src_s,
                     "date_added": str(norm_d.get("date_added", "2026-01-01"))[:30],
                     "lat": lat_f,
                     "lon": lon_f,
+                    "loc_precision": prec_s,
                 })
-    return combined
+    return spread_overlapping_markers(combined)
 
 
 def text_to_audio(text_content, tts_lang):
@@ -1741,9 +1876,18 @@ def run_knowledge_cycle(topic_str, count_val, auto_commit_flag, lang_display_nam
                 it["tarifit"] = clean_tarifit_value(it["tarifit"])
             if not is_valid_tifinagh(it.get("tifinagh", "")):
                 it["tifinagh"] = ""
-            lat_f, lon_f = sanitize_coords(it.get("lat"), it.get("lon"))
+            has_coords = it.get("lat") is not None and it.get("lon") is not None
+            if has_coords:
+                lat_f, lon_f = sanitize_coords(it.get("lat"), it.get("lon"))
+                prec_s = normalize_precision(it.get("loc_precision"))
+            else:
+                lat_f, lon_f, prec_s = resolve_site_coordinates_ai(
+                    it.get("title", ""), it.get("fact", ""), it.get("sources", ""),
+                    gemini_key, _key_sig=key_signature(gemini_key)
+                )
             it["lat"] = lat_f
             it["lon"] = lon_f
+            it["loc_precision"] = prec_s
     if auto_commit_flag:
         saved_n, sync_mode = commit_archive_entries(new_items, get_secret)
         for item in new_items:
@@ -1838,7 +1982,10 @@ def build_identity_card_image(title_text, subtitle_text):
     return buf
 
 
-FULL_KB = load_full_kb()
+api_key = get_secret("GEMINI_API_KEY")
+api_sig = key_signature(api_key)
+
+FULL_KB = load_full_kb(api_key=api_key, key_sig=api_sig)
 cal_text = get_amazigh_calendar(T)
 persist_ok, persist_label = check_persistence_status(get_secret)
 if lang_code == "ar" and not persist_ok:
@@ -2000,9 +2147,6 @@ with col_sup:
 with col_sh:
     render_share_key(T["hero"], subtitle_override=T["sub"], key_suffix="hero_bar")
 
-api_key = get_secret("GEMINI_API_KEY")
-api_sig = key_signature(api_key)
-
 if st.session_state.auto_cycle_active and api_key:
     interval_sec = max(5, int(st.session_state.auto_cycle_minutes)) * 60
     now_ts = time.time()
@@ -2018,7 +2162,7 @@ if st.session_state.auto_cycle_active and api_key:
                 FULL_KB,
                 api_key,
             )
-            FULL_KB = load_full_kb()
+            FULL_KB = load_full_kb(api_key=api_key, key_sig=api_sig)
         except Exception as cycle_err:
             st.warning(f"{T['req_error']} ({cycle_err})")
 
@@ -2151,17 +2295,16 @@ if section == T["nav"][0]:
     elif len(filtered_kb) == 1:
         center_lat, center_lon, zoom_lvl = (filtered_kb[0]["lat"], filtered_kb[0]["lon"], 11)
 
-    m = folium.Map(location=(center_lat, center_lon), zoom_start=zoom_lvl, tiles="OpenStreetMap")
+    esri_host = "server.arcgisonline" + ".com"
+    esri_tiles = f"https://{esri_host}/ArcGIS/rest/services/World_Imagery/MapServer/tile/{{z}}/{{y}}/{{x}}"
+
     if map_style == T["map_sat"]:
-        esri_host = "server.arcgisonline" + ".com"
-        esri_tiles = f"https://{esri_host}/ArcGIS/rest/services/World_Imagery/MapServer/tile/{{z}}/{{y}}/{{x}}"
-        folium.TileLayer(
-            tiles=esri_tiles,
-            attr="Esri World Imagery",
-            name="Satellite",
-            overlay=False,
-            control=True,
-        ).add_to(m)
+        m = folium.Map(location=(center_lat, center_lon), zoom_start=zoom_lvl, tiles=esri_tiles, attr="Esri World Imagery", name="Satellite")
+        folium.TileLayer(tiles="OpenStreetMap", attr="OpenStreetMap", name="Map", overlay=False, control=True).add_to(m)
+    else:
+        m = folium.Map(location=(center_lat, center_lon), zoom_start=zoom_lvl, tiles="OpenStreetMap", name="Map")
+        folium.TileLayer(tiles=esri_tiles, attr="Esri World Imagery", name="Satellite", overlay=False, control=True).add_to(m)
+    folium.LayerControl().add_to(m)
 
     cat_icons = {
         "fortress": ("orange", "tower"),
@@ -2169,6 +2312,8 @@ if section == T["nav"][0]:
         "capital": ("purple", "star"),
         "zenata": ("blue", "flag"),
     }
+    prec_labels = T.get("prec_map", {})
+
     for site in filtered_kb:
         c_key = site.get("category", "zenata")
         m_color, m_icon = cat_icons.get(c_key, ("red", "info-sign"))
@@ -2188,21 +2333,25 @@ if section == T["nav"][0]:
         s_tif = html.escape(loc_tif[:160]) if loc_tif else ""
         s_fct = sanitize_text(loc_f, 700)
         s_tar = html.escape(loc_tar[:300]) if loc_tar else ""
-        map_link = build_maps_link(site["lat"], site["lon"])
+        prec_txt = prec_labels.get(normalize_precision(site.get("loc_precision")), "")
+        raw_lat_v, raw_lon_v = sanitize_coords(site.get("raw_lat", site.get("lat")), site.get("raw_lon", site.get("lon")))
+        map_link = build_maps_link(raw_lat_v, raw_lon_v)
         tif_line = f'<div style="color:#0369a1; font-weight:bold;">{s_tif}</div>' if s_tif else ""
         tar_line = f'<div><b>{sanitize_text(T["tarifit_lbl"], 60)}:</b> {s_tar}</div>' if s_tar else ""
+        prec_line = f'<div><small style="color:#0f766e;"><b>{sanitize_text(T["loc_prec_lbl"], 60)}:</b> {sanitize_text(prec_txt, 80)}</small></div>' if prec_txt else ""
         popup_html = (
-            f'<div dir="{content_dir}" style="width:240px; text-align:{text_align_ref}; font-family:sans-serif; color:#0f172a;">'
+            f'<div dir="{content_dir}" style="width:245px; text-align:{text_align_ref}; font-family:sans-serif; color:#0f172a;">'
             f'<b style="color:#0f172a;">{s_tit}</b><br>'
             f'{tif_line}'
             f'<small style="color:#334155;">{s_fct}</small><br>'
             f'{tar_line}'
-            f'<small style="color:#475569;">{site["lat"]:.4f}, {site["lon"]:.4f}</small><br>'
+            f'{prec_line}'
+            f'<small style="color:#475569;">{raw_lat_v:.4f}, {raw_lon_v:.4f}</small><br>'
             f'<a href="{map_link}" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8; font-weight:bold;">{sanitize_text(T["map_sat"], 80)}</a></div>'
         )
         folium.Marker(
             location=(site["lat"], site["lon"]),
-            popup=folium.Popup(popup_html, max_width=260),
+            popup=folium.Popup(popup_html, max_width=265),
             tooltip=s_tit,
             icon=folium.Icon(color="darkred" if is_target else m_color, icon="ok-sign" if is_target else m_icon),
         ).add_to(m)
@@ -2212,7 +2361,7 @@ if section == T["nav"][0]:
         use_container_width=True,
         height=390,
         returned_objects=["last_object_clicked"],
-        key=f"main_kb_map_{lang_code}_{map_style}",
+        key=f"main_kb_map_{lang_code}",
     )
 
     clicked = (map_out or {}).get("last_object_clicked") if isinstance(map_out, dict) else None
@@ -2226,15 +2375,17 @@ if section == T["nav"][0]:
                     filtered_kb,
                     key=lambda x: (x["lat"] - clat) ** 2 + (x["lon"] - clng) ** 2,
                 )
-                if nearest.get("title") and nearest.get("title") != st.session_state.active_map_site:
-                    st.session_state.active_map_site = nearest["title"]
-                    ncat = nearest.get("category", "zenata")
-                    cat_list = [s for s in filtered_kb if s.get("category", "zenata") == ncat]
-                    for idx_n, item_n in enumerate(cat_list):
-                        if item_n.get("title") == nearest.get("title"):
-                            st.session_state[f"cat_idx_{ncat}"] = idx_n
-                            break
-                    st.rerun()
+                dist_sq = (nearest["lat"] - clat) ** 2 + (nearest["lon"] - clng) ** 2
+                if dist_sq <= (0.015 ** 2) and nearest.get("title"):
+                    if nearest["title"] != st.session_state.active_map_site:
+                        st.session_state.active_map_site = nearest["title"]
+                        ncat = nearest.get("category", "zenata")
+                        cat_list = [s for s in filtered_kb if s.get("category", "zenata") == ncat]
+                        for idx_n, item_n in enumerate(cat_list):
+                            if item_n.get("title") == nearest["title"]:
+                                st.session_state[f"cat_idx_{ncat}"] = idx_n
+                                break
+                        st.rerun()
         except (TypeError, ValueError):
             pass
 
@@ -2290,6 +2441,10 @@ if section == T["nav"][0]:
             tarifit_str=site.get("tarifit", ""),
             _key_sig=api_sig,
         )
+        raw_lat_v, raw_lon_v = sanitize_coords(site.get("raw_lat", site.get("lat")), site.get("raw_lon", site.get("lon")))
+        prec_txt = prec_labels.get(normalize_precision(site.get("loc_precision")), "")
+        coords_meta_val = f"{raw_lat_v:.4f}, {raw_lon_v:.4f}" + (f" ({prec_txt})" if prec_txt else "")
+
         localized_export_rows.append({
             "title": loc_title,
             "tifinagh": loc_tifinagh,
@@ -2297,18 +2452,18 @@ if section == T["nav"][0]:
             "fact": loc_fact,
             "tarifit": loc_tarifit,
             "sources": loc_sources,
-            "lat": site.get("lat", ""),
-            "lon": site.get("lon", ""),
+            "lat": raw_lat_v,
+            "lon": raw_lon_v,
             "date_added": site.get("date_added", ""),
         })
 
-        site_meta = []
+        site_meta = [(T["loc_prec_lbl"], coords_meta_val)]
         if loc_tifinagh:
             site_meta.append((T["tif_lbl"], loc_tifinagh))
         if loc_tarifit:
             site_meta.append((T["tarifit_lbl"], loc_tarifit))
 
-        map_url = build_maps_link(site["lat"], site["lon"])
+        map_url = build_maps_link(raw_lat_v, raw_lon_v)
         src_clean = wrap_latin_spans(sanitize_text(loc_sources, 250))
         foot_html = (
             f"{sanitize_text(T['sources_lbl'], 80)}: {src_clean} | "
@@ -2321,11 +2476,25 @@ if section == T["nav"][0]:
             badge_txt=cat_label_txt,
         )
         if site_open:
-            img_url = pick_unique_site_image(site.get("img_query") or raw_title, raw_title, used_page_images)
-            if img_url:
+            img_url = pick_unique_site_image(
+                site.get("img_query") or raw_title,
+                raw_title,
+                used_page_images,
+                site_fact=site.get("fact", ""),
+                api_key=api_key,
+                key_sig=api_sig,
+            )
+            fallback_card_buf = None if img_url else build_identity_card_image(
+                loc_title,
+                f"{coords_meta_val} | {loc_fact[:180]}",
+            )
+            if img_url or fallback_card_buf:
                 col_img, col_txt = st.columns((1, 2))
                 with col_img:
-                    st.image(img_url, use_container_width=True)
+                    if img_url:
+                        st.image(img_url, use_container_width=True)
+                    else:
+                        st.image(fallback_card_buf, caption=loc_title, use_container_width=True)
                 with col_txt:
                     render_styled_card(
                         title_txt=loc_title,
