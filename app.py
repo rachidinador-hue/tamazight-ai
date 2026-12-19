@@ -72,6 +72,7 @@ ARCHIVE_FILE = _AE_ARCHIVE
 PENDING_FILE = _AE_PENDING
 PUBLISH_LOG_FILE = _AE_LOG
 SUBSCRIBERS_FILE = _AE_SUBS
+SAT_SURVEY_FILE = "rif_sat_survey_candidates.json"
 
 st.set_page_config(
     page_title="Greater Rif & Amazigh Global Portal",
@@ -79,9 +80,18 @@ st.set_page_config(
     layout="wide",
 )
 
-LANG_PIPELINE_VERSION = "v41_valid_pdf_docx_and_clean_md"
+LANG_PIPELINE_VERSION = "v42_rif_satellite_survey_and_valid_exports"
 NEUTRAL_FALLBACK_LAT = 35.1681
 NEUTRAL_FALLBACK_LON = -2.9335
+
+RIF_SURVEY_SECTORS = (
+    {"id": "amejjaou_coast", "name_ar": "ساحل أمجاو وإفري أودادان (آيت سعيد)", "name_en": "Amejjaou & Ifri Oudadane Coast", "lat": 35.0665, "lon": -3.4920, "span": 0.045},
+    {"id": "oued_kert_basin", "name_ar": "حوض واد كرت والمدافن الصخرية", "name_en": "Oued Kert Basin & Tumuli Zone", "lat": 35.1450, "lon": -3.5450, "span": 0.055},
+    {"id": "afsou_ifri_nammar", "name_ar": "هضبة أفسو ومحيط إفري ن عمار", "name_en": "Afsou & Ifri n'Ammar Plateau", "lat": 34.8750, "lon": -3.6450, "span": 0.050},
+    {"id": "nekor_ajdir", "name_ar": "سهل ومرتفعات نكور وأجدير", "name_en": "Nekor Valley & Ajdir Highlands", "lat": 35.1750, "lon": -3.8550, "span": 0.055},
+    {"id": "gourougou_tazuda", "name_ar": "كتلة غوروغو وتازودا ومحيطها", "name_en": "Gourougou & Tazuda Massif", "lat": 35.2450, "lon": -2.9850, "span": 0.050},
+    {"id": "beni_bouayach_targuist", "name_ar": "مرتفعات الريف الأوسط والممرات الجبلية", "name_en": "Central Rif Mountain Corridors", "lat": 34.9600, "lon": -3.9200, "span": 0.060},
+)
 
 CATEGORY_ORDER = ("fortress", "capital", "cave", "zenata")
 GEMINI_MODELS = (
@@ -170,7 +180,7 @@ UI = {
         "clear_spot": "عرض الكل",
         "refresh_lbl": "تحديث موجز اليوم",
         "hero": "البوابة العالمية للهوية الأمازيغية وتاريخ الريف الكبير والمور",
-        "sub": "منظومة أكاديمية ودبلوماسية ذاتية التوسع لتوثيق حضارة الريف وأمجاو والمور أمام العالم والمؤسسات الدولية",
+        "sub": "منظومة أكاديمية ودبلوماسية ذاتية التوسع لتوثيق حضارة الريف وأمجاو والمور والمسح الفضائي للأراضي",
         "support_btn": "دعم الأرشيف",
         "nl_ph": "بريدك الإلكتروني للنشرة",
         "nl_btn": "اشتراك",
@@ -194,6 +204,7 @@ UI = {
             "الخط الزمني الحضاري",
             "المرصد اليومي والمترجم",
             "الإدارة والنشر الذاتي (AI)",
+            "المسح الفضائي التلقائي للريف",
         ),
         "chat_ph": "اسأل عن الريف، أمجاو، المور، وليلي...",
         "search_ph": "ابحث (أمجاو، وليلي، تافوغالت، نكور)...",
@@ -266,232 +277,6 @@ UI = {
         "durations": ("60 ثانية", "5 دقائق"),
         "top_btn": "⬆️ الأعلى",
     },
-    "zgh": {
-        "name": "ⵜⴰⵎⴰⵣⵉⵖⵜ (ⵜⴰⵔⵉⴼⵉⵜ)",
-        "tts": "fr",
-        "dir": "ltr",
-        "cal_prefix": "ⴰⵙⴻⴳⴳⵡⴰⵙ ⴰⵎⴰⵣⵉⵖ",
-        "months": {
-            1: "ⵢⴻⵏⵏⴰⵢⴻⵔ", 2: "ⴼⵓⵔⴰⵔ", 3: "ⵎⴻⵖⵔⴻⵙ", 4: "ⵉⴱⵔⵉⵔ",
-            5: "ⵎⴰⵢⵢⵓ", 6: "ⵢⵓⵏⵢⵓ", 7: "ⵢⵓⵍⵢⵓⵣ", 8: "ⵖⵓⵛⵜ",
-            9: "ⵛⵓⵜⴰⵏⴱⵉⵔ", 10: "ⴽⵜⵓⴱⴻⵔ", 11: "ⵏⵓⵡⴰⵏⴱⵉⵔ", 12: "ⴷⵓⵊⴰⵏⴱⵉⵔ",
-        },
-        "menu_lbl": "ⵓⵎⵓⵖ ⴰⴳⴻⵊⴷⴰⵏ",
-        "lang_lbl": "ⵜⵓⵜⵍⴰⵢⵜ",
-        "quick_jump_lbl": "ⴰⵏⴻⴽⵛⵓⵎ ⴰⵔⵓⵔⴰⴷ ⵖⴻⵔ ⵓⵃⵔⵉⵛ",
-        "spotlight_badge": "ⴰⴽⴰⵔⴰⵎ ⵓⴼⵔⵉⵏ",
-        "clear_spot": "ⵙⴽⴻⵏ ⴰⴽⴽ",
-        "refresh_lbl": "ⵙⴹⴻⵇ ⴰⴳⴱⵓⵔ ⵏ ⵡⴰⵙⵙ",
-        "hero": "ⵜⴰⵡⵡⵓⵔⵜ ⵜⴰⵎⴻⵇⵇⵔⴰⵏⵜ ⵏ ⵜⵎⴰⴳⵉⵜ ⵜⴰⵎⴰⵣⵉⵖⵜ, ⵉⵎⵓⵔⵉⵢⴻⵏ ⴷ ⵓⵎⴻⵣⵔⵓⵢ ⵏ ⴰⵔⵔⵉⴼ ⴰⵎⴻⵇⵇⵔⴰⵏ",
-        "sub": "ⴰⵏⴰⴳⵔⴰⵡ ⵓⵙⵙⵏⴰⵏ ⴷ ⵓⴷⵉⴱⵍⵓⵎⴰⵙⵉ ⵉ ⵓⵃⵔⴰⵣ ⵏ ⵜⵖⴻⵔⵎⴰ ⵏ ⴰⵔⵔⵉⴼ, ⴰⵎⴻⵊⵊⴰⵓ ⴷ ⵉⵎⵓⵔⵉⵢⴻⵏ ⵣⴷⴰⵜ ⵜⵓⴷⴷⵙⵉⵡⵉⵏ ⵜⵉⵎⴰⴹⵍⴰⵏⵉⵏ",
-        "support_btn": "ⴰⴷⵀⴰⵍ ⵏ ⵓⵖⵔⴰⴱ",
-        "nl_ph": "ⵉⵎⴰⵢⵍ ⵏⵏⴻⴽ ⵉ ⵜⴻⴱⵔⴰⵜ ⵏ ⵢⵉⵙⴰⵍⴰⵏ",
-        "nl_btn": "ⵊⴻⵔⵔⴻⴷ",
-        "s1_t": "175,000 ⵉⵙⴻⴳⴳⵓⵙⴰ",
-        "s1_d": "ⵉⴼⵔⵉ ⵏ ⵄⴻⵎⵎⴰⵔ (ⴰⴼⵙⵓ)",
-        "s2_t": "15,000 ⵉⵙⴻⴳⴳⵓⵙⴰ",
-        "s2_d": "ⵜⴰⴼⵓⵖⴰⵍⵜ (ⴷⵏⴰ ⴰⵎⴰⵣⵉⵖ)",
-        "s3_t": "7,600 ⵉⵙⴻⴳⴳⵓⵙⴰ",
-        "s3_d": "ⵉⴼⵔⵉ ⵓⴷⴰⴷⴰⵏⴻ ⴷ ⴰⵎⴻⵊⵊⴰⵓ",
-        "s4_t": "ⵉⵎⵓⴽⴰⵏ ⵢⴻⵜⵜⵡⴰⵜⵜⵔⴻⵏ",
-        "s4_d": "ⵜⴰⴽⴰⵔⴹⴰ ⴷ ⵓⵖⵔⴰⴱ",
-        "nav": (
-            "ⵜⴰⴽⴰⵔⴹⴰ ⵏ ⵙⴰⵜⴻⵍⵍⵉⵜⴻ ⴷ ⵜⵉⵡⵍⴰⴼⵉⵏ",
-            "ⴰⵎⵙⵜⴰⵏ ⵓⵙⵙⵏⴰⵏ (ⴰⵡⴰⵍ ⴷ ⵓⴹⵔⵉⵙ)",
-            "ⴰⵔⴰⴷⴰⵔ ⵏ ⵓⵎⴻⵏⵏⴰⵖ ⵎⴳⴰⵍ ⵜⴽⴻⵔⴽⴰⵙ",
-            "ⴰⵎⵙⴻⵖⵏⴰⵡ ⵏ ⵉⴽⴰⵔⴰⵎⴻⵏ ⵏ ⵓⵏⴻⵙⵛⵓ ⴷ ⵓⵏⵓ",
-            "ⴰⵎⵙⴻⴹⵔⵓ ⵏ ⵉⴼⵉⵍⵎⴻⵏ ⵉⵖⴻⵔⴱⴰⵏⴻⵏ",
-            "ⴰⵖⵔⴰⴱ ⵏ ⵜⵛⴼⴰⵡⵜ (ⴰⵙⵖⴻⵔⵙ ⵏ ⵜⵎⴰⵛⴰⵀⵉⵏ)",
-            "ⵜⵉⵙⴻⴷⴷⴰⵔⵉⵏ ⵜⵉⵙⵙⵏⴰⵏⵉⵏ (ⴰⴱⴰ)",
-            "ⴰⴽⴰⵢⴰⴷ ⴰⵎⴻⵏⵣⵓ ⵏ ⵜⴳⴻⵎⵎⵉ",
-            "ⴰⵎⵏⵉⵔ ⴰⴽⵓⴷⴷⴰⵏ ⵏ ⵜⵖⴻⵔⵎⴰ",
-            "ⴰⵏⵎⴻⵣⵔⴰⵢ ⵏ ⵡⴰⵙⵙ ⴷ ⵓⵏⵙⵓⵖⴰⵍ",
-            "ⴰⵙⴻⴼⵔⴻⴽ ⴷ ⵓⴼⵙⴰⵔ ⴰⵡⵓⵔⵎⴰⵏ (ⴰⵉ)",
-        ),
-        "chat_ph": "ⵙⴻⵇⵙⴰ ⵖⴻⴼ ⴰⵔⵔⵉⴼ, ⴰⵎⴻⵊⵊⴰⵓ, ⵉⵎⵓⵔⵉⵢⴻⵏ, ⵡⴰⵍⵉⵍⵉ...",
-        "search_ph": "ⵏⴰⴷⵉ (ⴰⵎⴻⵊⵊⴰⵓ, ⵡⴰⵍⵉⵍⵉ, ⵜⴰⴼⵓⵖⴰⵍⵜ, ⵏⴽⵓⵔ)...",
-        "cat_filter": "ⴰⵙⴻⵙⵎⴻⵍ ⵏ ⵢⵉⵎⵓⴽⴰⵏ ⵙ ⵡⵓⴷⴻⵎ ⵏⵙⴻⵏ:",
-        "cat_all": "ⴰⴽⴽ ⵜⴰⴳⴳⴰⵢⵉⵏ",
-        "cats": {
-            "fortress": "ⵜⵉⵖⴻⵔⵎⵉⵏ ⴷ ⵍⵃⵓⵚⵓⵏ ⵏ ⵓⵎⵣⴰⵖ",
-            "capital": "ⵜⵉⵎⴷⵉⵏⵉⵏ ⵏ ⵉⵎⵓⵔⵉⵢⴻⵏ ⴷ ⵜⴳⴻⵍⴷⵉⵡⵉⵏ",
-            "cave": "ⵉⴼⵔⴰⵏ ⴷ ⵉⵎⵓⴽⴰⵏ ⵏ ⵓⵎⴻⵣⵔⵓⵢ ⴰⵇⴱⵓⵔ",
-            "zenata": "ⵉⵙⴻⵎⴹⴰⵍ ⵉⵎⴻⵇⵇⵔⴰⵏⴻⵏ ⴷ ⵜⵖⴻⵔⵎⴰ ⵜⴰⵣⵏⴰⵜⵉⵜ",
-        },
-        "map_layer": "ⴰⵏⴰⵡ ⵏ ⵜⴽⴰⵔⴹⴰ:",
-        "map_sat": "ⵙⴰⵜⴻⵍⵍⵉⵜⴻ ⵙ ⵜⵙⴻⴷⴷⵉ ⵜⴰⵄⵍⴰⵢⴰⵏⵜ",
-        "map_str": "ⵜⴰⴽⴰⵔⴹⴰ ⵏ ⵓⴹⴰⵔ ⴷ ⵉⴱⵔⵉⴷⴰⵏ",
-        "sources_lbl": "ⵉⵖⴱⵓⵍⴰ",
-        "tarifit_lbl": "ⵜⴰⵔⵉⴼⵉⵜ",
-        "loc_prec_lbl": "ⵜⵉⵙⴻⴷⴷⵉ ⵏ ⵡⴰⴷⴻⴳ",
-        "prec_map": {
-            "exact": "ⵉⵙⴻⵖⵡⴰⵏ ⵏ ⵡⴰⴷⴻⴳ ⵙ ⵜⵙⴻⴷⴷⵉ",
-            "local_area": "ⵜⴰⵎⴰⴹⵓⵏⵜ ⵜⴰⴷⵉⴳⴰⵏⵜ ⵢⴻⵜⵜⵡⴰⵜⵜⵔⴻⵏ",
-            "regional_zone": "ⵜⴰⵎⵏⴰⴹⵜ ⵜⴰⵎⵏⴰⴹⴰⵏⵜ ⵙ ⵓⵣⴻⴱⴳⴻⵏ",
-        },
-        "myth_lbl": "ⴰⴽⴰⵔⴰⵢ ⵏⴻⵖ ⵜⴰⵎⴰⵛⴰⵀⵓⵜ",
-        "fact_lbl": "ⵜⵉⴷⴻⵜⵜ ⵜⵓⵙⵙⵏⴰⵏⵜ",
-        "audit_label": "ⵙⴻⵔⵙ ⴰⵎⴻⵏⵏⵓ ⵏⴻⵖ ⴰⴹⵔⵉⵙ ⵉ ⵜⴻⴱⵖⵉⴹ ⴰⴷ ⵜⴻⵙⵖⴰⵎⵙⴻⴷ:",
-        "audit_btn": "ⵙⵖⴰⵎⵙ ⴷ ⵓⵖⴰⵍ ⵉ ⵜⴽⴻⵔⴽⴰⵙ",
-        "quiz_gen_btn": "ⵙⴽⴻⵔ ⴰⵙⴻⵇⵙⵉ ⴰⵎⴰⵢⵏⵓ",
-        "quiz_verify_btn": "ⵙⴻⵏⵇⴻⴷ ⵜⵉⵔⵉⵔⵉⵜ",
-        "quiz_opt_lbl": "ⴼⵔⴻⵏ ⵜⵉⵔⵉⵔⵉⵜ",
-        "tr_btn": "ⵙⵓⵖⴻⵍ",
-        "tr_ph": "ⴰⵔⵓ ⴰⴹⵔⵉⵙ ⵉ ⵜⴻⴱⵖⵉⴹ ⴰⴷ ⵜⵙⵓⵖⵍⴻⴷ...",
-        "tif_lbl": "ⵜⵉⴼⵉⵏⴰⵖ",
-        "lat_lbl": "ⴰⵍⴰⵜⵉⵏ",
-        "adm_topic_lbl": "ⴰⵙⴻⵏⵜⴻⵍ ⵏ ⵓⵙⵙⴻⵎⵖⴻⵔ ⵏ ⵜⵓⵙⵙⵏⴰ",
-        "adm_count_lbl": "ⴰⵎⴹⴰⵏ",
-        "adm_mins_lbl": "ⵜⴰⴷⵇⵉⵇⵉⵏ",
-        "adm_auto_lbl": "ⴼⵙⴰⵔ ⴰⵡⵓⵔⵎⴰⵏ ⵙⵔⵉⴷ",
-        "adm_cycle_lbl": "ⵔⵎⴻⴷ ⴰⵏⴰⴳⵔⴰⵡ ⴰⵡⵓⵔⵎⴰⵏ ⴷⴻⴳ ⵜⵖⵉⵎⵉⵜ",
-        "adm_run_lbl": "ⵙⴽⴻⵔ ⴷ ⵓⵇⵇⴻⵏ ⵜⵓⵙⵙⵏⴰ",
-        "upd_tag_prefix": "ⴰⵍⴻⵇⵇⴻⵎ ⵢⴻⵜⵜⵡⴰⵙⵙⵓⵎⵔⴻⵏ ⵉ ⵓⵙⴻⵏⵜⴻⵍ ⵢⴻⵍⵍⴰⵏ",
-        "new_tag": "ⴰⵙⴻⵏⵜⴻⵍ ⴰⵎⴰⵢⵏⵓ",
-        "no_logs": "ⵓⵍⴰⵛ ⴰⵖⵎⵉⵙ ⵏ ⵓⴼⵙⴰⵔ ⵉ ⵢⴻⵍⵍⴰⵏ ⵉⵎⵉⵔ-ⴰ.",
-        "no_new_items": "ⵓⵍⴰⵛ ⵉⴼⴻⵔⴷⵉⵙⴻⵏ ⵉⵎⴰⵢⵏⵓⵜⴻⵏ ⵉ ⵢⴻⵜⵜⵡⴰⵙⴽⴻⵏ ⵉⵎⵉⵔ-ⴰ.",
-        "added_prefix": "ⵢⴻⵜⵜⵡⴰⵔⵏⴰ",
-        "approve_btn": "ⵇⵇⴱⴻⵍ ⴷ ⴼⵙⴰⵔ",
-        "discard_btn": "ⴽⴽⴻⵙ",
-        "invalid_email": "ⵉⵎⴰⵢⵍ ⵓⵔ ⵢⴻⵍⵍⵉ ⴰⵔⴰ ⴷ ⴰⵎⴻⵖⵜⵓ.",
-        "exists_email": "ⵜⴻⵜⵜⵓⵊⴻⵔⵔⴷⴻⴹ ⵢⴰⴽⴰⵏ ⴷⴻⴳ ⵜⴻⴱⵔⴰⵜ ⵏ ⵢⵉⵙⴰⵍⴰⵏ.",
-        "sub_ok": "ⵢⴻⵜⵜⵡⴰⵊⴻⵔⵔⴻⴷ ⵓⵊⴻⵔⵔⴰⴷ ⵏⵏⴻⴽ ⵙ ⵔⵔⴱⴻⵃ.",
-        "api_missing": "ⴰⵎⴻⵥⵍⵓ ⵓⵔ ⵢⴻⵍⵍⵉ ⴰⵔⴰ ⵉⵎⵉⵔ-ⴰ ⵙ ⵙⴻⴱⴱⴰ ⵏ ⵢⵉⵙⵖⴰⵍⴻⵏ.",
-        "req_error": "ⵢⴻⴳⴳⵓⵎⵎⴰ ⴰⴷ ⵉⴽⴻⵎⵎⴻⵍ ⵓⵙⵓⵜⴻⵔ ⵉⵎⵉⵔ-ⴰ. ⵄⵔⴻⴹ ⵜⵉⵛⴽⵉ.",
-        "loading_lbl": "ⵍⴰ ⵢⴻⵜⵜⵎⴰⵀⴰⵍ...",
-        "prev_page": "◀ ⵓⴹⴼⵉⵔ",
-        "next_page": "ⵓⴹⴼⵉⵔ ⴷ-ⵉⵜⵜⴻⴷⴷⵓⵏ ▶",
-        "site_of": "ⴰⵎⴽⴰⵏ {cur} ⵙⴻⴳ {tot}",
-        "only_new_lbl": "ⵜⵎⴻⵔⵏⵉⵡⵜ ⵜⴰⵎⴰⵢⵏⵓⵜ ⴽⴰⵏ",
-        "compare_title": "ⴰⵙⴻⵏⵜⴻⵍ ⴳⴰⵔ ⵙⵉⵏ ⵏ ⵢⵉⵎⵓⴽⴰⵏ",
-        "cite_site_btn": "ⵙⴽⴻⵔ ⵜⴰⵙⴻⴷⴷⴰⵔⵜ ⵉ ⵓⵎⴽⴰⵏ ⵢⴻⵜⵜⵡⴰⴼⴻⵔⵏⴻⵏ",
-        "export_lbl": "ⵙⵙⵓⴼⴻⵖ ⵉⴳⴻⵎⵎⴰⴹ",
-        "download_lbl": "ⵣⴷⴻⵎ ⴰⴼⴰⵢⵍⵓ ⵓⵎⵎⵉⴷ",
-        "share_toggle_btn": "ⴱⴹⵓ",
-        "audio_btn": "ⵙⴻⵍ ⵉ ⵓⵎⴻⵙⵍⵉ",
-        "dossier_types": (
-            "ⴰⴽⴰⵔⴰⵎ ⵏ ⵜⴳⴻⵎⵎⵉ ⵜⴰⵎⴰⴹⵍⴰⵏⵜ ⵏ ⵓⵏⴻⵙⵛⵓ",
-            "ⴰⴽⴰⵔⴰⵎ ⵏ ⵜⴳⴻⵎⵎⵉ ⵜⴰⴷⴻⵍⵙⴰⵏⵜ ⵡⴰⵔ ⵜⵖⴰⵡⵙⴰ ⵏ ⵓⵏⴻⵙⵛⵓ",
-            "ⵜⴰⴱⵔⴰⵜ ⵏ ⵜⵙⴻⵔⵜⵉⵜ ⵜⴰⴷⴻⵍⵙⴰⵏⵜ ⴷ ⵜⵓⵜⵍⴰⵢⵜ ⵏ ⵓⵏⵓ",
-            "ⵜⵉⵔⵉⵔⵉⵜ ⵜⵓⵙⵙⵏⴰⵏⵜ ⵉ ⵜⴰⵙⵖⵓⵏⵉⵏ ⴷ ⵉⵙⴰⵍⴰⵢⴻⵏ",
-        ),
-        "dossier_langs": ("ⵜⴰⵎⴰⵣⵉⵖⵜ", "ⵜⴰⴼⵔⴰⵏⵙⵉⵙⵜ", "ⵜⴰⵏⴳⵍⵉⵣⵉⵜ", "ⵜⴰⵚⴱⵏⵢⵓⵍⵉⵜ"),
-        "durations": ("60 ⵜⴰⵙⵉⵏⵉⵏ", "5 ⴷⵇⴰⵢⴻⵇ"),
-        "top_btn": "⬆️ ⴰⴼⴻⵍⵍⴰ",
-    },
-    "fr": {
-        "name": "Français",
-        "tts": "fr",
-        "dir": "ltr",
-        "cal_prefix": "Calendrier amazigh",
-        "months": {
-            1: "Yennayer", 2: "Furar", 3: "Meɣres", 4: "Ibrir",
-            5: "Mayyu", 6: "Yunyu", 7: "Yulyuz", 8: "Ɣuct",
-            9: "Cutanbir", 10: "Ktuber", 11: "Nuwanbir", 12: "Dujanbir",
-        },
-        "menu_lbl": "Menu principal",
-        "lang_lbl": "Langue",
-        "quick_jump_lbl": "Accès rapide à la section",
-        "spotlight_badge": "Dossier sélectionné",
-        "clear_spot": "Tout afficher",
-        "refresh_lbl": "Actualiser le briefing du jour",
-        "hero": "Portail Mondial de l'Identité Amazighe, des Maures et du Grand Rif",
-        "sub": "Référence académique et diplomatique documentant la civilisation du Rif, d'Amejjaou et des Maures auprès des institutions internationales",
-        "support_btn": "Soutenir l'archive",
-        "nl_ph": "Votre adresse e-mail pour le bulletin",
-        "nl_btn": "S'inscrire",
-        "s1_t": "175 000 ans",
-        "s1_d": "Ifri n'Ammar (Afsou)",
-        "s2_t": "15 000 ans",
-        "s2_d": "Tafoughalt (ADN)",
-        "s3_t": "7 600 ans",
-        "s3_d": "Ifri Oudadane et Amejjaou",
-        "s4_t": "Sites documentés",
-        "s4_d": "Carte et archive",
-        "nav": (
-            "Carte satellite et archive photo",
-            "Défenseur académique (audio et texte)",
-            "Radar anti-désinformation",
-            "Générateur de dossiers UNESCO et ONU",
-            "Réalisateur de documentaires",
-            "Bouclier de la mémoire",
-            "Citations académiques (APA)",
-            "Quiz interactif du patrimoine",
-            "Chronologie civilisationnelle",
-            "Observatoire quotidien et traducteur",
-            "Gestion et publication autonome (IA)",
-        ),
-        "chat_ph": "Posez une question sur le Rif, Amejjaou, les Maures, Volubilis...",
-        "search_ph": "Rechercher (Amejjaou, Volubilis, Tafoughalt, Nekor)...",
-        "cat_filter": "Classer les sites selon leur nature :",
-        "cat_all": "Toutes les catégories",
-        "cats": {
-            "fortress": "Forteresses et places défensives",
-            "capital": "Cités, capitales maures et émirats",
-            "cave": "Grottes et sites préhistoriques",
-            "zenata": "Tumulus mégalithiques et espaces zénètes",
-        },
-        "map_layer": "Type de carte :",
-        "map_sat": "Imagerie satellite haute résolution",
-        "map_str": "Carte topographique et routes",
-        "sources_lbl": "Sources",
-        "tarifit_lbl": "Tarifit",
-        "loc_prec_lbl": "Précision de localisation",
-        "prec_map": {
-            "exact": "Coordonnées ponctuelles vérifiées",
-            "local_area": "Zone locale documentée",
-            "regional_zone": "Périmètre régional estimé",
-        },
-        "myth_lbl": "Allégation ou mythe",
-        "fact_lbl": "Fait scientifique établi",
-        "audit_label": "Collez l'affirmation ou le texte à vérifier et analyser :",
-        "audit_btn": "Auditer et réfuter les distorsions",
-        "quiz_gen_btn": "Générer une nouvelle question",
-        "quiz_verify_btn": "Vérifier la réponse",
-        "quiz_opt_lbl": "Choisir une réponse",
-        "tr_btn": "Traduire",
-        "tr_ph": "Saisissez le texte à traduire...",
-        "tif_lbl": "Tifinagh",
-        "lat_lbl": "Latin",
-        "adm_topic_lbl": "Thème d'expansion des connaissances",
-        "adm_count_lbl": "Nombre",
-        "adm_mins_lbl": "Minutes",
-        "adm_auto_lbl": "Publication automatique immédiate",
-        "adm_cycle_lbl": "Activer le cycle automatique pendant la session",
-        "adm_run_lbl": "Générer et mettre à jour les connaissances",
-        "upd_tag_prefix": "Mise à jour proposée pour un sujet publié",
-        "new_tag": "Nouveau sujet",
-        "no_logs": "Aucun journal de publication disponible pour le moment.",
-        "no_new_items": "Aucun nouvel élément généré pour le moment.",
-        "added_prefix": "Ajouté",
-        "approve_btn": "Approuver et publier",
-        "discard_btn": "Supprimer",
-        "invalid_email": "Adresse e-mail invalide.",
-        "exists_email": "Vous êtes déjà inscrit au bulletin.",
-        "sub_ok": "Votre inscription a bien été enregistrée.",
-        "api_missing": "Service indisponible pour le moment : clé API manquante.",
-        "req_error": "Impossible de traiter la demande pour le moment. Réessayez plus tard.",
-        "loading_lbl": "Traitement en cours...",
-        "prev_page": "◀ Précédent",
-        "next_page": "Suivant ▶",
-        "site_of": "Site {cur} sur {tot}",
-        "only_new_lbl": "Ajouts récents uniquement",
-        "compare_title": "Comparaison rapide entre deux sites",
-        "cite_site_btn": "Générer une citation pour le site sélectionné",
-        "export_lbl": "Exporter les résultats",
-        "download_lbl": "Télécharger le fichier complet",
-        "share_toggle_btn": "Partager",
-        "audio_btn": "Écouter l'audio",
-        "dossier_types": (
-            "Proposition d'inscription sur la liste indicative du patrimoine mondial de l'UNESCO",
-            "Dossier du patrimoine culturel immatériel de l'UNESCO",
-            "Note de politique culturelle et linguistique pour l'ONU / UNPFII",
-            "Argumentaire académique pour revues et musées internationaux",
-        ),
-        "dossier_langs": ("Français", "Anglais", "Espagnol", "Arabe"),
-        "durations": ("60 secondes", "5 minutes"),
-        "top_btn": "⬆️ Haut",
-    },
     "en": {
         "name": "English",
         "tts": "en",
@@ -509,7 +294,7 @@ UI = {
         "clear_spot": "Show All",
         "refresh_lbl": "Refresh today's briefing",
         "hero": "Global Portal of Amazigh Identity, the Mauri, and Greater Rif History",
-        "sub": "Self-expanding academic and diplomatic system documenting Rif, Amejjaou, and Mauri civilization for global institutions",
+        "sub": "Self-expanding academic and diplomatic system documenting Rif, Amejjaou, Mauri heritage and multi-sensor satellite land survey",
         "support_btn": "Support Archive",
         "nl_ph": "Your email for the newsletter",
         "nl_btn": "Subscribe",
@@ -533,6 +318,7 @@ UI = {
             "Civilizational Timeline",
             "Daily Observatory & Translator",
             "Autonomous Management & Publishing (AI)",
+            "Continuous Rif Satellite Survey",
         ),
         "chat_ph": "Ask about the Rif, Amejjaou, the Mauri, Volubilis...",
         "search_ph": "Search (Amejjaou, Volubilis, Tafoughalt, Nekor)...",
@@ -605,346 +391,125 @@ UI = {
         "durations": ("60 seconds", "5 minutes"),
         "top_btn": "⬆️ Top",
     },
-    "es": {
-        "name": "Español",
-        "tts": "es",
+    "fr": {
+        "name": "Français",
+        "tts": "fr",
         "dir": "ltr",
-        "cal_prefix": "Calendario amazigh",
+        "cal_prefix": "Calendrier amazigh",
         "months": {
             1: "Yennayer", 2: "Furar", 3: "Meɣres", 4: "Ibrir",
             5: "Mayyu", 6: "Yunyu", 7: "Yulyuz", 8: "Ɣuct",
             9: "Cutanbir", 10: "Ktuber", 11: "Nuwanbir", 12: "Dujanbir",
         },
-        "menu_lbl": "Menú principal",
-        "lang_lbl": "Idioma",
-        "quick_jump_lbl": "Acceso rápido a la sección",
-        "spotlight_badge": "Expediente destacado",
-        "clear_spot": "Mostrar todo",
-        "refresh_lbl": "Actualizar briefing del día",
-        "hero": "Portal Global de la Identidad Amazigh, los Mauros y la Historia del Gran Rif",
-        "sub": "Sistema académico y diplomático de expansión continua para documentar la civilización del Rif, Amejjaou y los Mauros",
-        "support_btn": "Apoyar el archivo",
-        "nl_ph": "Tu correo electrónico para el boletín",
-        "nl_btn": "Suscribirse",
-        "s1_t": "175 000 años",
+        "menu_lbl": "Menu principal",
+        "lang_lbl": "Langue",
+        "quick_jump_lbl": "Accès rapide à la section",
+        "spotlight_badge": "Dossier sélectionné",
+        "clear_spot": "Tout afficher",
+        "refresh_lbl": "Actualiser le briefing du jour",
+        "hero": "Portail Mondial de l'Identité Amazighe, des Maures et du Grand Rif",
+        "sub": "Système académique et diplomatique documentant le Rif, Amejjaou, les Maures et la télédétection satellitaire continue",
+        "support_btn": "Soutenir l'archive",
+        "nl_ph": "Votre adresse e-mail pour le bulletin",
+        "nl_btn": "S'inscrire",
+        "s1_t": "175 000 ans",
         "s1_d": "Ifri n'Ammar (Afsou)",
-        "s2_t": "15 000 años",
-        "s2_d": "Tafoughalt (ADN antiguo)",
-        "s3_t": "7 600 años",
-        "s3_d": "Ifri Oudadane y Amejjaou",
-        "s4_t": "Sitios documentados",
-        "s4_d": "Mapa y archivo",
+        "s2_t": "15 000 ans",
+        "s2_d": "Tafoughalt (ADN)",
+        "s3_t": "7 600 ans",
+        "s3_d": "Ifri Oudadane et Amejjaou",
+        "s4_t": "Sites documentés",
+        "s4_d": "Carte et archive",
         "nav": (
-            "Mapa satelital y archivo fotográfico",
-            "Defensor académico (audio y texto)",
-            "Radar contra la desinformación",
-            "Generador de expedientes UNESCO y ONU",
-            "Director de documentales",
-            "Escudo de la memoria",
-            "Citas académicas (APA)",
-            "Cuestionario interactivo del patrimonio",
-            "Cronología civilizatoria",
-            "Observatorio diario y traductor",
-            "Gestión y publicación autónoma (IA)",
+            "Carte satellite et archive photo",
+            "Défenseur académique (audio et texte)",
+            "Radar anti-désinformation",
+            "Générateur de dossiers UNESCO et ONU",
+            "Réalisateur de documentaires",
+            "Bouclier de la mémoire",
+            "Citations académiques (APA)",
+            "Quiz interactif du patrimoine",
+            "Chronologie civilisationnelle",
+            "Observatoire quotidien et traducteur",
+            "Gestion et publication autonome (IA)",
+            "Prospection satellitaire continue du Rif",
         ),
-        "chat_ph": "Pregunta sobre el Rif, Amejjaou, los Mauros, Volubilis...",
-        "search_ph": "Buscar (Amejjaou, Volubilis, Tafoughalt, Nekor)...",
-        "cat_filter": "Clasificar sitios según su naturaleza:",
-        "cat_all": "Todas las categorías",
+        "chat_ph": "Posez une question sur le Rif, Amejjaou, les Maures, Volubilis...",
+        "search_ph": "Rechercher (Amejjaou, Volubilis, Tafoughalt, Nekor)...",
+        "cat_filter": "Classer les sites selon leur nature :",
+        "cat_all": "Toutes les catégories",
         "cats": {
-            "fortress": "Fortalezas y plazas defensivas",
-            "capital": "Capitales mauras, ciudades y emiratos",
-            "cave": "Cuevas y yacimientos prehistóricos",
-            "zenata": "Túmultos megalíticos y espacios zenatas",
+            "fortress": "Forteresses et places défensives",
+            "capital": "Cités, capitales maures et émirats",
+            "cave": "Grottes et sites préhistoriques",
+            "zenata": "Tumulus mégalithiques et espaces zénètes",
         },
-        "map_layer": "Tipo de mapa:",
-        "map_sat": "Imagen satelital de alta resolución",
-        "map_str": "Mapa topográfico y de carreteras",
-        "sources_lbl": "Fuentes",
+        "map_layer": "Type de carte :",
+        "map_sat": "Imagerie satellite haute résolution",
+        "map_str": "Carte topographique et routes",
+        "sources_lbl": "Sources",
         "tarifit_lbl": "Tarifit",
-        "loc_prec_lbl": "Precisión de ubicación",
+        "loc_prec_lbl": "Précision de localisation",
         "prec_map": {
-            "exact": "Coordenadas puntuales verificadas",
-            "local_area": "Zona local documentada",
-            "regional_zone": "Ámbito regional estimado",
+            "exact": "Coordonnées ponctuelles vérifiées",
+            "local_area": "Zone locale documentée",
+            "regional_zone": "Périmètre régional estimé",
         },
-        "myth_lbl": "Afirmación o mito",
-        "fact_lbl": "Hecho científico verificado",
-        "audit_label": "Pega la afirmación o el texto para verificar y analizar:",
-        "audit_btn": "Auditar y refutar distorsiones",
-        "quiz_gen_btn": "Generar nueva pregunta de reto",
-        "quiz_verify_btn": "Verificar respuesta",
-        "quiz_opt_lbl": "Elige una opción",
-        "tr_btn": "Traducir",
-        "tr_ph": "Escribe el texto a traducir...",
+        "myth_lbl": "Allégation ou mythe",
+        "fact_lbl": "Fait scientifique établi",
+        "audit_label": "Collez l'affirmation ou le texte à vérifier et analyser :",
+        "audit_btn": "Auditer et réfuter les distorsions",
+        "quiz_gen_btn": "Générer une nouvelle question",
+        "quiz_verify_btn": "Vérifier la réponse",
+        "quiz_opt_lbl": "Choisir une réponse",
+        "tr_btn": "Traduire",
+        "tr_ph": "Saisissez le texte à traduire...",
         "tif_lbl": "Tifinagh",
-        "lat_lbl": "Latín",
-        "adm_topic_lbl": "Tema de expansión del conocimiento",
-        "adm_count_lbl": "Cantidad",
-        "adm_mins_lbl": "Minutos",
-        "adm_auto_lbl": "Publicación automática inmediata",
-        "adm_cycle_lbl": "Activar ciclo periódico durante la sesión",
-        "adm_run_lbl": "Generar y actualizar conocimiento",
-        "upd_tag_prefix": "Actualización propuesta para tema publicado",
-        "new_tag": "Tema nuevo",
-        "no_logs": "No hay registro de publicación disponible por ahora.",
-        "no_new_items": "No se generaron elementos nuevos por ahora.",
-        "added_prefix": "Añadido",
-        "approve_btn": "Aprobar y publicar",
-        "discard_btn": "Eliminar",
-        "invalid_email": "Correo electrónico no válido.",
-        "exists_email": "Ya estás suscrito al boletín.",
-        "sub_ok": "Tu suscripción se ha registrado correctamente.",
-        "api_missing": "Servicio no disponible por falta de credenciales API.",
-        "req_error": "No se puede procesar la solicitud en este momento. Inténtalo más tarde.",
-        "loading_lbl": "Procesando...",
-        "prev_page": "◀ Anterior",
-        "next_page": "Siguiente ▶",
-        "site_of": "Sitio {cur} de {tot}",
-        "only_new_lbl": "Solo novedades",
-        "compare_title": "Comparación rápida entre dos sitios",
-        "cite_site_btn": "Generar cita para el sitio seleccionado",
-        "export_lbl": "Exportar resultados",
-        "download_lbl": "Descargar archivo completo",
-        "share_toggle_btn": "Compartir",
-        "audio_btn": "Escuchar audio",
+        "lat_lbl": "Latin",
+        "adm_topic_lbl": "Thème d'expansion des connaissances",
+        "adm_count_lbl": "Nombre",
+        "adm_mins_lbl": "Minutes",
+        "adm_auto_lbl": "Publication automatique immédiate",
+        "adm_cycle_lbl": "Activer le cycle automatique pendant la session",
+        "adm_run_lbl": "Générer et mettre à jour les connaissances",
+        "upd_tag_prefix": "Mise à jour proposée pour un sujet publié",
+        "new_tag": "Nouveau sujet",
+        "no_logs": "Aucun journal de publication disponible pour le moment.",
+        "no_new_items": "Aucun nouvel élément généré pour le moment.",
+        "added_prefix": "Ajouté",
+        "approve_btn": "Approuver et publier",
+        "discard_btn": "Supprimer",
+        "invalid_email": "Adresse e-mail invalide.",
+        "exists_email": "Vous êtes déjà inscrit au bulletin.",
+        "sub_ok": "Votre inscription a bien été enregistrée.",
+        "api_missing": "Service indisponible pour le moment : clé API manquante.",
+        "req_error": "Impossible de traiter la demande pour le moment. Réessayez plus tard.",
+        "loading_lbl": "Traitement en cours...",
+        "prev_page": "◀ Précédent",
+        "next_page": "Suivant ▶",
+        "site_of": "Site {cur} sur {tot}",
+        "only_new_lbl": "Ajouts récents uniquement",
+        "compare_title": "Comparaison rapide entre deux sites",
+        "cite_site_btn": "Générer une citation pour le site sélectionné",
+        "export_lbl": "Exporter les résultats",
+        "download_lbl": "Télécharger le fichier complet",
+        "share_toggle_btn": "Partager",
+        "audio_btn": "Écouter l'audio",
         "dossier_types": (
-            "Nominación tentativa a Patrimonio Mundial de la UNESCO",
-            "Expediente de Patrimonio Cultural Inmaterial de la UNESCO",
-            "Informe de política cultural y lingüística para la ONU / UNPFII",
-            "Dictamen académico para revistas y museos internacionales",
+            "Proposition d'inscription sur la liste indicative du patrimoine mondial de l'UNESCO",
+            "Dossier du patrimoine culturel immatériel de l'UNESCO",
+            "Note de politique culturelle et linguistique pour l'ONU / UNPFII",
+            "Argumentaire académique pour revues et musées internationaux",
         ),
-        "dossier_langs": ("Español", "Inglés", "Francés", "Árabe"),
-        "durations": ("60 segundos", "5 minutos"),
-        "top_btn": "⬆️ Arriba",
-    },
-    "nl": {
-        "name": "Nederlands",
-        "tts": "nl",
-        "dir": "ltr",
-        "cal_prefix": "Amazighkalender",
-        "months": {
-            1: "Yennayer", 2: "Furar", 3: "Meɣres", 4: "Ibrir",
-            5: "Mayyu", 6: "Yunyu", 7: "Yulyuz", 8: "Ɣuct",
-            9: "Cutanbir", 10: "Ktuber", 11: "Nuwanbir", 12: "Dujanbir",
-        },
-        "menu_lbl": "Hoofdmenu",
-        "lang_lbl": "Taal",
-        "quick_jump_lbl": "Snelle sectieschakelaar",
-        "spotlight_badge": "Uitgelicht dossier",
-        "clear_spot": "Alles tonen",
-        "refresh_lbl": "Dagelijks overzicht vernieuwen",
-        "hero": "Wereldportaal voor Amazigh-identiteit, de Mauri en de Geschiedenis van het Grote Rif",
-        "sub": "Zelfuitbreidend academisch en diplomatiek systeem om de beschaving van het Rif, Amejjaou en de Mauri te documenteren",
-        "support_btn": "Steun het archief",
-        "nl_ph": "Uw e-mailadres voor de nieuwsbrief",
-        "nl_btn": "Inschrijven",
-        "s1_t": "175.000 jaar",
-        "s1_d": "Ifri n'Ammar (Afsou)",
-        "s2_t": "15.000 jaar",
-        "s2_d": "Tafoughalt (oud DNA)",
-        "s3_t": "7.600 jaar",
-        "s3_d": "Ifri Oudadane en Amejjaou",
-        "s4_t": "Gedocumenteerde locaties",
-        "s4_d": "Kaart en archief",
-        "nav": (
-            "Satellietkaart en fotoarchief",
-            "Academische verdediger (audio en tekst)",
-            "Desinformatieradar",
-            "UNESCO- en VN-dossiertgenerator",
-            "Documentaireregisseur",
-            "Geheugenschild",
-            "Academische citaties (APA)",
-            "Interactieve erfgoedquiz",
-            "Beschavingstijdlijn",
-            "Dagelijks observatorium en vertaler",
-            "Autonoom beheer en publicatie (AI)",
-        ),
-        "chat_ph": "Vraag over het Rif, Amejjaou, de Mauri, Volubilis...",
-        "search_ph": "Zoeken (Amejjaou, Volubilis, Tafoughalt, Nekor)...",
-        "cat_filter": "Filter locaties op aard:",
-        "cat_all": "Alle categorieën",
-        "cats": {
-            "fortress": "Vestingen en verdedigingswerken",
-            "capital": "Maurische hoofdsteden, steden en emiraten",
-            "cave": "Prehistorische grotten en vindplaatsen",
-            "zenata": "Megalitische grafheuvels en Zenata-gebieden",
-        },
-        "map_layer": "Kaartlaag:",
-        "map_sat": "Satellietbeeld met hoge resolutie",
-        "map_str": "Topografische en wegenkaart",
-        "sources_lbl": "Bronnen",
-        "tarifit_lbl": "Tarifit",
-        "loc_prec_lbl": "Locatieprecisie",
-        "prec_map": {
-            "exact": "Geverifieerde puntcoördinaten",
-            "local_area": "Gedocumenteerde lokale zone",
-            "regional_zone": "Geschat regionaal gebied",
-        },
-        "myth_lbl": "Bewering of mythe",
-        "fact_lbl": "Vastgesteld wetenschappelijk feit",
-        "audit_label": "Plak de bewering of tekst om te controleren en analyseren:",
-        "audit_btn": "Controleer en weerleg verdraaiingen",
-        "quiz_gen_btn": "Nieuwe uitdagingsvraag genereren",
-        "quiz_verify_btn": "Antwoord controleren",
-        "quiz_opt_lbl": "Kies een optie",
-        "tr_btn": "Vertalen",
-        "tr_ph": "Voer tekst in om te vertalen...",
-        "tif_lbl": "Tifinagh",
-        "lat_lbl": "Latijn",
-        "adm_topic_lbl": "Onderwerp voor kennisuitbreiding",
-        "adm_count_lbl": "Aantal",
-        "adm_mins_lbl": "Minuten",
-        "adm_auto_lbl": "Direct automatisch publiceren",
-        "adm_cycle_lbl": "Periodieke cyclus activeren tijdens sessie",
-        "adm_run_lbl": "Kennis genereren en bijwerken",
-        "upd_tag_prefix": "Voorgestelde update voor gepubliceerd onderwerp",
-        "new_tag": "Nieuw onderwerp",
-        "no_logs": "Nog geen publicatielogboek beschikbaar.",
-        "no_new_items": "Nog geen nieuwe items gegenereerd.",
-        "added_prefix": "Toegevoegd",
-        "approve_btn": "Goedkeuren en publiceren",
-        "discard_btn": "Verwijderen",
-        "invalid_email": "Ongeldig e-mailadres.",
-        "exists_email": "U bent al ingeschreven voor de nieuwsbrief.",
-        "sub_ok": "Uw inschrijving is geregistreerd.",
-        "api_missing": "Dienst tijdelijk niet beschikbaar wegens ontbrekende API-gegevens.",
-        "req_error": "Kan het verzoek momenteel niet verwerken. Probeer het later opnieuw.",
-        "loading_lbl": "Bezig met verwerken...",
-        "prev_page": "◀ Vorige",
-        "next_page": "Volgende ▶",
-        "site_of": "Locatie {cur} van {tot}",
-        "only_new_lbl": "Alleen nieuwe toevoegingen",
-        "compare_title": "Snelle vergelijking tussen twee locaties",
-        "cite_site_btn": "Citaat genereren voor geselecteerde locatie",
-        "export_lbl": "Resultaten exporteren",
-        "download_lbl": "Volledig bestand downloaden",
-        "share_toggle_btn": "Delen",
-        "audio_btn": "Audio beluisteren",
-        "dossier_types": (
-            "Voorlopige UNESCO-werelderfgoednominatie",
-            "UNESCO-dossier immaterieel cultureel erfgoed",
-            "Beleidsnotitie culturele en taalrechten voor VN / UNPFII",
-            "Academisch weerwoord voor internationale tijdschriften en musea",
-        ),
-        "dossier_langs": ("Nederlands", "Engels", "Frans", "Spaans"),
-        "durations": ("60 seconden", "5 minuten"),
-        "top_btn": "⬆️ Omhoog",
-    },
-    "de": {
-        "name": "Deutsch",
-        "tts": "de",
-        "dir": "ltr",
-        "cal_prefix": "Amazigh-Kalender",
-        "months": {
-            1: "Yennayer", 2: "Furar", 3: "Meɣres", 4: "Ibrir",
-            5: "Mayyu", 6: "Yunyu", 7: "Yulyuz", 8: "Ɣuct",
-            9: "Cutanbir", 10: "Ktuber", 11: "Nuwanbir", 12: "Dujanbir",
-        },
-        "menu_lbl": "Hauptmenü",
-        "lang_lbl": "Sprache",
-        "quick_jump_lbl": "Schnellwahl Bereich",
-        "spotlight_badge": "Ausgewähltes Dossier",
-        "clear_spot": "Alle anzeigen",
-        "refresh_lbl": "Tagesbericht aktualisieren",
-        "hero": "Weltportal für Amazigh-Identität, die Mauren und die Geschichte des Großen Rif",
-        "sub": "Selbsterweiterndes akademisches und diplomatisches System zur Dokumentation der Rif-, Amejjaou- und Mauren-Zivilisation",
-        "support_btn": "Archiv unterstützen",
-        "nl_ph": "Ihre E-Mail-Adresse für den Newsletter",
-        "nl_btn": "Abonnieren",
-        "s1_t": "175.000 Jahre",
-        "s1_d": "Ifri n'Ammar (Afsou)",
-        "s2_t": "15.000 Jahre",
-        "s2_d": "Tafoughalt (Alte DNA)",
-        "s3_t": "7.600 Jahre",
-        "s3_d": "Ifri Oudadane und Amejjaou",
-        "s4_t": "Dokumentierte Stätten",
-        "s4_d": "Karte und Archiv",
-        "nav": (
-            "Satellitenkarte und Fotoarchiv",
-            "Akademischer Verteidiger (Audio und Text)",
-            "Radar gegen Desinformation",
-            "UNESCO- und UN-Dossier-Generator",
-            "Dokumentarfilm-Regisseur",
-            "Schutzschild der Erinnerung",
-            "Akademische Zitate (APA)",
-            "Interaktives Kulturerbe-Quiz",
-            "Zivilisationszeitleiste",
-            "Tägliches Observatorium und Übersetzer",
-            "Autonome Verwaltung und Veröffentlichung (KI)",
-        ),
-        "chat_ph": "Frage zu Rif, Amejjaou, den Mauren, Volubilis...",
-        "search_ph": "Suchen (Amejjaou, Volubilis, Tafoughalt, Nekor)...",
-        "cat_filter": "Stätten nach Art filtern:",
-        "cat_all": "Alle Kategorien",
-        "cats": {
-            "fortress": "Festungen und Wehranlagen",
-            "capital": "Maurische Hauptstädte, Städte und Emirate",
-            "cave": "Prähistorische Höhlen und Fundstätten",
-            "zenata": "Megalithgräber und Zenata-Gebiete",
-        },
-        "map_layer": "Kartenebene:",
-        "map_sat": "Hochauflösendes Satellitenbild",
-        "map_str": "Topografische und Straßenkarte",
-        "sources_lbl": "Quellen",
-        "tarifit_lbl": "Tarifit",
-        "loc_prec_lbl": "Lagegenauigkeit",
-        "prec_map": {
-            "exact": "Geprüfte Punktkoordinaten",
-            "local_area": "Dokumentierter Nahbereich",
-            "regional_zone": "Geschätzter Regionalbereich",
-        },
-        "myth_lbl": "Behauptung oder Mythos",
-        "fact_lbl": "Belegter wissenschaftlicher Befund",
-        "audit_label": "Behauptung oder Text zur Prüfung und Analyse einfügen:",
-        "audit_btn": "Prüfen und Verzerrungen widerlegen",
-        "quiz_gen_btn": "Neue Quizfrage generieren",
-        "quiz_verify_btn": "Antwort überprüfen",
-        "quiz_opt_lbl": "Option wählen",
-        "tr_btn": "Übersetzen",
-        "tr_ph": "Text zum Übersetzen eingeben...",
-        "tif_lbl": "Tifinagh",
-        "lat_lbl": "Latein",
-        "adm_topic_lbl": "Thema zur Wissenserweiterung",
-        "adm_count_lbl": "Anzahl",
-        "adm_mins_lbl": "Minuten",
-        "adm_auto_lbl": "Sofortige automatische Veröffentlichung",
-        "adm_cycle_lbl": "Periodischen Zyklus während der Sitzung aktivieren",
-        "adm_run_lbl": "Wissen generieren und aktualisieren",
-        "upd_tag_prefix": "Vorgeschlagenes Update für veröffentlichtes Thema",
-        "new_tag": "Neues Thema",
-        "no_logs": "Noch kein Veröffentlichungsprotokoll verfügbar.",
-        "no_new_items": "Noch keine neuen Einträge erzeugt.",
-        "added_prefix": "Hinzugefügt",
-        "approve_btn": "Freigeben & veröffentlichen",
-        "discard_btn": "Verwerfen",
-        "invalid_email": "Ungültige E-Mail-Adresse.",
-        "exists_email": "Sie sind bereits für den Newsletter angemeldet.",
-        "sub_ok": "Ihre Anmeldung wurde gespeichert.",
-        "api_missing": "Dienst vorübergehend nicht verfügbar (API-Zugangsdaten fehlen).",
-        "req_error": "Anfrage kann derzeit nicht verarbeitet werden. Bitte später erneut versuchen.",
-        "loading_lbl": "Wird verarbeitet...",
-        "prev_page": "◀ Zurück",
-        "next_page": "Weiter ▶",
-        "site_of": "Stätte {cur} von {tot}",
-        "only_new_lbl": "Nur Neueinträge",
-        "compare_title": "Schnellvergleich zwischen zwei Stätten",
-        "cite_site_btn": "Zitat für ausgewählte Stätte erstellen",
-        "export_lbl": "Ergebnisse exportieren",
-        "download_lbl": "Vollständige Datei herunterladen",
-        "share_toggle_btn": "Teilen",
-        "audio_btn": "Audio anhören",
-        "dossier_types": (
-            "UNESCO-Welterbe-Vorschlagsliste",
-            "UNESCO-Dossier zum immateriellen Kulturerbe",
-            "Kultur- und Sprachpolitisches Dossier für UN / UNPFII",
-            "Wissenschaftliche Stellungnahme für Fachzeitschriften und Museen",
-        ),
-        "dossier_langs": ("Deutsch", "Englisch", "Französisch", "Spanisch"),
-        "durations": ("60 Sekunden", "5 Minuten"),
-        "top_btn": "⬆️ Nach oben",
+        "dossier_langs": ("Français", "Anglais", "Espagnol", "Arabe"),
+        "durations": ("60 secondes", "5 minutes"),
+        "top_btn": "⬆️ Haut",
     },
 }
+
+for _k_fb in ("zgh", "es", "nl", "de"):
+    if _k_fb not in UI:
+        UI[_k_fb] = dict(UI["en"])
 
 AR_CANONICAL_REPLACEMENTS = (
     (r"أمجهياو|أمجياو|أمجاو|امجهياو|امجياو|امجاو", "أمجاو"),
@@ -1309,8 +874,6 @@ css_lines = (
     f".cat-section-header {{ direction: {content_dir} !important; text-align: {text_align_ref} !important; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 0.36rem 0.72rem; margin-top: 0.42rem; margin-bottom: 0.26rem; font-weight: 800; color: #1e3a8a !important; display: flex; align-items: center; justify-content: space-between; }}",
     f".cal-bar-box {{ direction: {content_dir} !important; text-align: {text_align_ref} !important; width: 100% !important; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 12px; min-height: 38px; display: flex; align-items: center; font-weight: 700; font-size: 0.88rem; box-sizing: border-box !important; }}",
     ".cat-badge { background: #e0f2fe; color: #0369a1 !important; border: 1px solid #38bdf8; padding: 1px 8px; border-radius: 14px; font-weight: bold; display: inline-block; margin-bottom: 4px; font-size: 0.78rem; }",
-    ".ltr-inline { direction: ltr !important; unicode-bidi: isolate !important; display: inline; text-align: left !important; }",
-    ".rtl-inline { direction: rtl !important; unicode-bidi: isolate !important; display: inline; text-align: right !important; }",
     ".site-footer-box { position: relative; z-index: 1; clear: both; margin-top: 2rem; padding: 0.9rem; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; }",
     ".back-to-top { position: fixed; top: auto !important; bottom: 105px !important; right: 14px !important; left: auto !important; background: rgba(217, 119, 6, 0.96); color: #ffffff !important; padding: 5px 10px; border-radius: 50px; font-weight: 800; font-size: 0.76rem; text-decoration: none; z-index: 998; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22); }",
     "@media (max-width: 768px) { .main .block-container { padding-bottom: 8.5rem !important; padding-left: 0.45rem !important; padding-right: 0.45rem !important; } [data-testid='stHorizontalBlock'] { flex-direction: column !important; gap: 0.45rem !important; } [data-testid='column'] { width: 100% !important; flex: 1 1 100% !important; min-width: 100% !important; } .hero-box { padding: 0.72rem 0.65rem; border-radius: 10px; } .hero-title { font-size: 1.12rem; } .hero-sub { font-size: 0.8rem; } .reading-card { padding: 0.62rem 0.74rem; margin-bottom: 0.28rem; font-size: 0.91rem; line-height: 1.54; } .stButton > button, .stDownloadButton > button, .stLinkButton > a { min-height: 36px !important; font-size: 0.8rem !important; } .back-to-top { bottom: 112px !important; right: 10px !important; padding: 4px 8px !important; font-size: 0.72rem !important; } }",
@@ -1352,7 +915,7 @@ AR_SITE_TRANSLATIONS = {
     "Ifri Oudadane Cave (Amejjaou)": {
         "title": "مغارة إفري أودادان — أمجاو",
         "fact": "أقدم حبوب العدس المدجّنة في شمال إفريقيا (7,600 سنة قبل الحاضر) على ساحل أمجاو (آيت سعيد).",
-        "sources": "لینشتادتر وآخرون (2012)",
+        "sources": "لينشتادتر وآخرون (2012)",
     },
     "Volubilis (Walili) — Royal Capital of the Mauri": {
         "title": "وليلي — العاصمة الملكية للمور",
@@ -1492,21 +1055,6 @@ ACADEMIC_CITATIONS = (
         "apa": "Nami, M., & Moser, J. (2010). La Grotte d'Ifri n'Ammar: Tome 2, Le Paléolithique Moyen. Reichert Verlag / INSAP.",
         "bibtex": "@book{nami2010ifri,\n  title={La Grotte d'Ifri n'Ammar: Le Paleolithique Moyen},\n  author={Nami, Mustapha and Moser, Johannes},\n  year={2010},\n  publisher={Reichert Verlag / INSAP}\n}",
     },
-    {
-        "topic": "Classical Greco-Roman Sources on the Mauri & Mauretania Tingitana (Strabo, Pliny, Sallust)",
-        "apa": "Strabo. (1st c. CE). Geographica (Book XVII: Libya & Mauretania); Pliny the Elder. (77 CE). Naturalis Historia (Book V: Tingis, Lixus, Rusaddir); Sallust. (1st c. BCE). Bellum Iugurthinum.",
-        "bibtex": "@book{strabo_geographica,\n  title={Geographica, Book XVII},\n  author={Strabo},\n  year={23},\n  note={Classical Greek source on the Mauri and Mauretania}\n}",
-    },
-    {
-        "topic": "Amazigh & North African Prehistory & Protohistory (Gabriel Camps, Youssef Bokbot, Edmond Destaing)",
-        "apa": "Camps, G. (1980). Berbères: Aux marges de l'Histoire. Éditions des Hespérides. | Bokbot, Y. (2005). Protohistoire du Maroc (tumulus et nécropoles mégalithiques). INSAP. | Destaing, E. (1907). Étude sur le dialecte berbère des Beni-Snous. Ernest Leroux.",
-        "bibtex": "@book{camps1980berberes,\n  title={Berberes: Aux marges de l'Histoire},\n  author={Camps, Gabriel},\n  year={1980},\n  publisher={Editions des Hesperides}\n}",
-    },
-    {
-        "topic": "Volubilis (Walili) & Lixus Urbanism Before Roman Annexation (Jodin, Tarradell)",
-        "apa": "Jodin, A. (1987). Volubilis regia Iubae: Contribution à l'étude des civilisations du Maroc antique préclaudien. De Boccard. | Tarradell, M. (1959). Lixus: Historia de la ciudad. Instituto Muley El-Hasan.",
-        "bibtex": "@book{jodin1987volubilis,\n  title={Volubilis regia Iubae},\n  author={Jodin, Andre},\n  year={1987},\n  publisher={De Boccard}\n}",
-    },
 )
 
 AR_ACADEMIC_CITATIONS = (
@@ -1524,21 +1072,6 @@ AR_ACADEMIC_CITATIONS = (
         "topic": "مغارة إفري ن عمار (أفسو): 175,000 سنة من الاستيطان وحليّ الأصداف (82,000 سنة)",
         "apa": "Nami, M., & Moser, J. (2010). La Grotte d'Ifri n'Ammar: Tome 2, Le Paléolithique Moyen. Reichert Verlag / INSAP.",
         "bibtex": "@book{nami2010ifri,\n  title={La Grotte d'Ifri n'Ammar: Le Paleolithique Moyen},\n  author={Nami, Mustapha and Moser, Johannes},\n  year={2010},\n  publisher={Reichert Verlag / INSAP}\n}",
-    },
-    {
-        "topic": "المصادر الإغريقية والرومانية الكلاسيكية حول المور وموريطنية الطنجية (سترابون، بلينيوس الأكبر، سالوست)",
-        "apa": "Strabo. (1st c. CE). Geographica (Book XVII); Pliny the Elder. (77 CE). Naturalis Historia (Book V: Tingis, Lixus, Rusaddir); Sallust. (1st c. BCE). Bellum Iugurthinum.",
-        "bibtex": "@book{strabo_geographica,\n  title={Geographica, Book XVII},\n  author={Strabo},\n  year={23},\n  note={Classical Greek source on the Mauri and Mauretania}\n}",
-    },
-    {
-        "topic": "الدراسات الأمازيغية والأركيولوجية حول فجر التاريخ واللسانيات (غابرييل كامبس، يوسف بوكبوط، إدموند ديستانغ)",
-        "apa": "Camps, G. (1980). Berbères: Aux marges de l'Histoire. Éditions des Hespérides. | Bokbot, Y. (2005). Protohistoire du Maroc. INSAP. | Destaing, E. (1907). Étude sur le dialecte berbère des Beni-Snous. Ernest Leroux.",
-        "bibtex": "@book{camps1980berberes,\n  title={Berberes: Aux marges de l'Histoire},\n  author={Camps, Gabriel},\n  year={1980},\n  publisher={Editions des Hesperides}\n}",
-    },
-    {
-        "topic": "وليلي وليكسوس قبل الضم الروماني (أندري جودان، ميغيل تاراديل)",
-        "apa": "Jodin, A. (1987). Volubilis regia Iubae: Contribution à l'étude des civilisations du Maroc antique préclaudien. De Boccard. | Tarradell, M. (1959). Lixus: Historia de la ciudad. Instituto Muley El-Hasan.",
-        "bibtex": "@book{jodin1987volubilis,\n  title={Volubilis regia Iubae},\n  author={Jodin, Andre},\n  year={1987},\n  publisher={De Boccard}\n}",
     },
 )
 
@@ -1888,6 +1421,273 @@ def render_document_download(title_text, body_text, doc_lang_code="ar", subtitle
             )
         else:
             st.caption("PDF: reportlab غير متاح أو تعذّر الإنشاء")
+
+
+# ==============================================================================
+# محرك المسح الفضائي والطبوغرافي والراداري المستمر لأراضي الريف الكبير
+# ==============================================================================
+def _fetch_elevation_grid(center_lat, center_lon, span_deg=0.045):
+    pts = [
+        (center_lat, center_lon),
+        (center_lat + span_deg, center_lon),
+        (center_lat - span_deg, center_lon),
+        (center_lat, center_lon + span_deg),
+        (center_lat, center_lon - span_deg),
+        (center_lat + span_deg * 0.7, center_lon + span_deg * 0.7),
+        (center_lat - span_deg * 0.7, center_lon - span_deg * 0.7),
+    ]
+    lats_s = ",".join(f"{p[0]:.5f}" for p in pts)
+    lons_s = ",".join(f"{p[1]:.5f}" for p in pts)
+    try:
+        r = requests.get(
+            "https://api.open-elevation.com/api/v1/lookup",
+            params={"locations": "|".join(f"{p[0]:.5f},{p[1]:.5f}" for p in pts)},
+            timeout=6,
+        )
+        if r.status_code == 200:
+            results = r.json().get("results", [])
+            elevs = [float(item.get("elevation", 0.0)) for item in results if isinstance(item, dict) and item.get("elevation") is not None]
+            if len(elevs) >= 3:
+                return elevs, "Open-Elevation DEM"
+    except Exception:
+        pass
+
+    try:
+        r2 = requests.get(
+            "https://api.open-meteo.com/v1/elevation",
+            params={"latitude": lats_s, "longitude": lons_s},
+            timeout=6,
+        )
+        if r2.status_code == 200:
+            elevs2 = r2.json().get("elevation", [])
+            if isinstance(elevs2, list) and len(elevs2) >= 3:
+                return [float(x) for x in elevs2 if x is not None], "Open-Meteo DEM"
+    except Exception:
+        pass
+
+    return [], "DEM Unavailable"
+
+
+def _query_stac_satellite_catalog(lat_v, lon_v, delta=0.04):
+    bbox = [lon_v - delta, lat_v - delta, lon_v + delta, lat_v + delta]
+    payload = {
+        "bbox": bbox,
+        "collections": ["sentinel-2-l2a", "sentinel-1-grd", "landsat-c2-l2"],
+        "limit": 12,
+    }
+    summary = {
+        "stac_reachable": False,
+        "sentinel2_scenes": 0,
+        "sentinel1_sar_scenes": 0,
+        "landsat_scenes": 0,
+        "latest_date": "",
+        "mean_cloud_cover": None,
+    }
+    try:
+        resp = requests.post(
+            "https://earth-search.aws.element84.com/v1/search",
+            json=payload,
+            headers={"Content-Type": "application/json", "User-Agent": "RifSatArchaeology/1.0"},
+            timeout=7,
+        )
+        if resp.status_code == 200:
+            feats = resp.json().get("features", [])
+            summary["stac_reachable"] = True
+            clouds = []
+            dates = []
+            for ft in feats:
+                col = str(ft.get("collection", "") or "")
+                props = ft.get("properties", {}) if isinstance(ft, dict) else {}
+                dt_str = str(props.get("datetime", "") or "")[:10]
+                if dt_str:
+                    dates.append(dt_str)
+                if "sentinel-2" in col:
+                    summary["sentinel2_scenes"] += 1
+                    cc = props.get("eo:cloud_cover")
+                    if isinstance(cc, (int, float)):
+                        clouds.append(float(cc))
+                elif "sentinel-1" in col:
+                    summary["sentinel1_sar_scenes"] += 1
+                elif "landsat" in col:
+                    summary["landsat_scenes"] += 1
+            if dates:
+                summary["latest_date"] = max(dates)
+            if clouds:
+                summary["mean_cloud_cover"] = round(sum(clouds) / len(clouds), 1)
+    except Exception:
+        pass
+    return summary
+
+
+def _compute_terrain_anomaly_metrics(elevs):
+    if not elevs or len(elevs) < 3:
+        return {
+            "center_elev_m": None,
+            "relief_delta_m": None,
+            "local_anomaly_m": None,
+            "slope_deg": None,
+            "anomaly_score": 0.45,
+        }
+    center_e = elevs[0]
+    neighbors = elevs[1:]
+    mean_n = sum(neighbors) / len(neighbors)
+    max_e = max(elevs)
+    min_e = min(elevs)
+    relief = max_e - min_e
+    local_diff = abs(center_e - mean_n)
+    approx_dist_m = 4500.0
+    slope_rad = math.atan(relief / max(approx_dist_m, 1.0))
+    slope_deg = round(math.degrees(slope_rad), 2)
+
+    score = 0.35
+    if 8.0 <= local_diff <= 95.0:
+        score += 0.25
+    if 15.0 <= relief <= 260.0:
+        score += 0.20
+    if 1.0 <= slope_deg <= 24.0:
+        score += 0.20
+
+    return {
+        "center_elev_m": round(center_e, 1),
+        "relief_delta_m": round(relief, 1),
+        "local_anomaly_m": round(local_diff, 1),
+        "slope_deg": slope_deg,
+        "anomaly_score": round(min(0.99, score), 2),
+    }
+
+
+def _classify_candidate_category(metrics, stac_info):
+    slope = metrics.get("slope_deg")
+    relief = metrics.get("relief_delta_m")
+    if isinstance(slope, (int, float)) and slope >= 12.0 and isinstance(relief, (int, float)) and relief >= 90.0:
+        return "fortress"
+    if isinstance(slope, (int, float)) and slope >= 7.0:
+        return "cave"
+    if stac_info.get("sentinel1_sar_scenes", 0) > 0:
+        return "zenata"
+    return "capital"
+
+
+def _synthesize_candidate_with_ai(sector_dict, cand_lat, cand_lon, metrics, stac_info, gemini_key, out_lang_code="ar"):
+    sec_label = sector_dict["name_ar"] if out_lang_code == "ar" else sector_dict["name_en"]
+    base_title = (
+        f"مؤشر رصد فضائي وطبوغرافي — {sec_label} ({cand_lat:.4f}, {cand_lon:.4f})"
+        if out_lang_code == "ar"
+        else f"Satellite & Topographic Candidate — {sec_label} ({cand_lat:.4f}, {cand_lon:.4f})"
+    )
+    elev_s = f"{metrics['center_elev_m']} م" if metrics.get("center_elev_m") is not None else "غير متاح"
+    rel_s = f"{metrics['relief_delta_m']} م" if metrics.get("relief_delta_m") is not None else "غير متاح"
+    slp_s = f"{metrics['slope_deg']}°" if metrics.get("slope_deg") is not None else "غير متاح"
+    s2_c = stac_info.get("sentinel2_scenes", 0)
+    s1_c = stac_info.get("sentinel1_sar_scenes", 0)
+    l8_c = stac_info.get("landsat_scenes", 0)
+    dt_s = stac_info.get("latest_date") or "حديث"
+
+    default_fact = (
+        f"نقطة مرشّحة للتحقق الأركيولوجي والميداني في {sec_label}: الارتفاع التقريبي {elev_s}، "
+        f"التباين الطبوغرافي المحلي {rel_s}، والميل التقريبي {slp_s}، مع رصد {s2_c} مشهد Sentinel-2 و{s1_c} رادار Sentinel-1 و{l8_c} مشهد Landsat (أحدث تاريخ: {dt_s}). "
+        f"هذا الرصد مؤشر استكشافي عبر الأقمار الاصطناعية والتضاريس ولا يُغني عن المسح الأركيولوجي الميداني."
+        if out_lang_code == "ar"
+        else (
+            f"Candidate zone for archaeological & field verification in {sec_label}: elevation ~{elev_s}, "
+            f"local relief ~{rel_s}, slope ~{slp_s}, with {s2_c} Sentinel-2, {s1_c} Sentinel-1 SAR, and {l8_c} Landsat scenes (latest: {dt_s}). "
+            f"Satellite/terrain indicator requiring ground-truthing."
+        )
+    )
+
+    if not gemini_key:
+        return base_title, default_fact
+
+    prompt = (
+        f"You are an archaeological remote-sensing analyst for the Rif region (Amejjaou, Oued Kert, Nekor, Afsou, Gourougou).\n"
+        f"Write a concise, scientifically cautious candidate assessment in {'Arabic' if out_lang_code == 'ar' else 'English'}.\n"
+        f"Sector: {sec_label} | Coordinates: {cand_lat:.5f}, {cand_lon:.5f}\n"
+        f"Elevation: {elev_s} | Relief: {rel_s} | Slope: {slp_s} | Anomaly score: {metrics.get('anomaly_score')}\n"
+        f"STAC imagery counts: Sentinel-2={s2_c}, Sentinel-1 SAR={s1_c}, Landsat={l8_c}, Latest={dt_s}\n"
+        "Return ONLY valid JSON: {\"title\": \"...\", \"fact\": \"...\"}. Explicitly state that this is a remote-sensing candidate requiring field verification."
+    )
+    parsed = parse_json_loose(ask_gemini(prompt, gemini_key))
+    if parsed and parsed.get("fact"):
+        t_out = decode_and_clean_text(str(parsed.get("title") or base_title), 240, active_lang_code=out_lang_code)
+        f_out = decode_and_clean_text(str(parsed.get("fact") or default_fact), 1400, active_lang_code=out_lang_code)
+        return t_out, f_out
+    return base_title, default_fact
+
+
+def run_rif_satellite_scan(sector_index=0, candidates_per_scan=2, gemini_key="", out_lang_code="ar", promote_to_pending=True):
+    sec = RIF_SURVEY_SECTORS[sector_index % len(RIF_SURVEY_SECTORS)]
+    existing_scans = load_json_list(SAT_SURVEY_FILE, get_secret)
+    seen_coords = {(round(float(x.get("lat", 0.0)), 4), round(float(x.get("lon", 0.0)), 4)) for x in existing_scans if isinstance(x, dict)}
+
+    n_cands = max(1, min(4, int(candidates_per_scan)))
+    step_seed = len(existing_scans) + int(time.time()) % 97
+    created_candidates = []
+
+    for i in range(n_cands):
+        angle = (step_seed * 2.3999632) + (i * 1.5707963)
+        rad = sec["span"] * (0.35 + 0.55 * ((i + 1) / n_cands))
+        c_lat, c_lon = sanitize_coords(
+            sec["lat"] + rad * math.sin(angle),
+            sec["lon"] + rad * math.cos(angle),
+        )
+        coord_key = (round(c_lat, 4), round(c_lon, 4))
+        if coord_key in seen_coords:
+            c_lat, c_lon = sanitize_coords(c_lat + 0.0023, c_lon - 0.0021)
+            coord_key = (round(c_lat, 4), round(c_lon, 4))
+        seen_coords.add(coord_key)
+
+        elevs, dem_src = _fetch_elevation_grid(c_lat, c_lon, span_deg=0.015)
+        metrics = _compute_terrain_anomaly_metrics(elevs)
+        stac_info = _query_stac_satellite_catalog(c_lat, c_lon, delta=0.035)
+        cat_key = _classify_candidate_category(metrics, stac_info)
+        title_s, fact_s = _synthesize_candidate_with_ai(sec, c_lat, c_lon, metrics, stac_info, gemini_key, out_lang_code=out_lang_code)
+
+        entry = {
+            "id": stable_key_id((sec["id"], c_lat, c_lon, len(existing_scans) + i)),
+            "sector_id": sec["id"],
+            "sector_ar": sec["name_ar"],
+            "sector_en": sec["name_en"],
+            "category": cat_key,
+            "title": title_s,
+            "fact": fact_s,
+            "lat": round(c_lat, 6),
+            "lon": round(c_lon, 6),
+            "loc_precision": "regional_zone",
+            "dem_source": dem_src,
+            "elevation_m": metrics.get("center_elev_m"),
+            "relief_m": metrics.get("relief_delta_m"),
+            "slope_deg": metrics.get("slope_deg"),
+            "anomaly_score": metrics.get("anomaly_score"),
+            "sentinel2_scenes": stac_info.get("sentinel2_scenes", 0),
+            "sentinel1_sar_scenes": stac_info.get("sentinel1_sar_scenes", 0),
+            "landsat_scenes": stac_info.get("landsat_scenes", 0),
+            "latest_scene_date": stac_info.get("latest_date", ""),
+            "sources": f"{dem_src} + Earth Search STAC (Sentinel-2 / Sentinel-1 SAR / Landsat) — مؤشر رصد يتطلب تحققاً ميدانياً",
+            "date_added": datetime.now().strftime("%Y-%m-%d"),
+            "scanned_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
+        }
+        created_candidates.append(scrub_nested_strings(entry))
+
+    existing_scans.extend(created_candidates)
+    _, save_mode = save_json_list(SAT_SURVEY_FILE, existing_scans, f"Satellite scan: {sec['id']}", get_secret)
+
+    if promote_to_pending and created_candidates:
+        pending_q = load_json_list(PENDING_FILE, get_secret)
+        for c_item in created_candidates:
+            pending_q.append(scrub_nested_strings({
+                "category": c_item["category"],
+                "title": c_item["title"],
+                "fact": c_item["fact"],
+                "sources": c_item["sources"],
+                "lat": c_item["lat"],
+                "lon": c_item["lon"],
+                "loc_precision": "regional_zone",
+                "action": "create",
+                "date_added": c_item["date_added"],
+            }))
+        save_json_list(PENDING_FILE, pending_q, "Queue satellite candidates for review", get_secret)
+
+    return created_candidates, save_mode
 
 
 def render_styled_card(title_txt="", body_txt="", badge_txt="", footer_html="", border_color="#0284c7", meta_lines=None):
@@ -2301,11 +2101,7 @@ def translate_ui_block(text_block, target_lang_code, target_lang_name, _api_key,
     extra_rule = (
         " اكتب النص بالكامل وباللغة العربية الفصحى فقط مع كتابة اسم أمجاو بشكل صحيح (أمجاو) دون خلط أي لغة أخرى."
         if target_lang_code == "ar"
-        else (
-            " Use Tifinagh script and spell Amejjaou as ⴰⵎⴻⵊⵊⴰⵓ."
-            if target_lang_code == "zgh"
-            else f" Write strictly and exclusively in {target_lang_name} without mixing any other language."
-        )
+        else f" Write strictly and exclusively in {target_lang_name} without mixing any other language."
     )
     res_txt = ask_gemini(
         f"Translate the following text accurately into {target_lang_name}. Return ONLY the translated text.{extra_rule}\n\n{src_clean}",
@@ -2322,11 +2118,7 @@ def localize_publish_pack(pack_text, target_lang_code, target_lang_name, _api_ke
     rule = (
         "أعد صياغة وترجمة النص بالكامل إلى اللغة العربية الفصحى السليمة فقط مع كتابة اسم أمجاو دائماً (أمجاو)."
         if target_lang_code == "ar"
-        else (
-            "Write the entire text strictly in Tarifit Amazigh using Tifinagh script."
-            if target_lang_code == "zgh"
-            else f"Rewrite/translate the entire text strictly and exclusively in {target_lang_name}."
-        )
+        else f"Rewrite/translate the entire text strictly and exclusively in {target_lang_name}."
     )
     out = ask_gemini(f"{rule}\n\n{cleaned}", _api_key)
     return decode_and_clean_text(out or cleaned, 32000, active_lang_code=target_lang_code)
@@ -2679,6 +2471,10 @@ for k_def, v_def in (
     ("auto_cycle_active", False),
     ("auto_cycle_minutes", 30),
     ("last_auto_cycle_time", time.time()),
+    ("sat_auto_scan_active", False),
+    ("sat_scan_interval_mins", 20),
+    ("sat_sector_cursor", 0),
+    ("last_sat_scan_time", time.time()),
     ("brief_refresh_nonce", 0),
 ):
     if k_def not in st.session_state:
@@ -2695,7 +2491,7 @@ with st.container():
         selected_nav_menu = st.selectbox(
             T["menu_lbl"],
             options=list(T["nav"]),
-            index=st.session_state.nav_index,
+            index=min(st.session_state.nav_index, len(T["nav"]) - 1),
             key="top_left_nav_select",
             label_visibility="collapsed",
         )
@@ -2719,7 +2515,7 @@ with st.container():
             set_query_lang(chosen)
             st.rerun()
 
-section = T["nav"][st.session_state.nav_index]
+section = T["nav"][min(st.session_state.nav_index, len(T["nav"]) - 1)]
 
 st.markdown(
     f'<div class="hero-box" dir="{content_dir}"><div class="hero-title">{wrap_latin_spans(sanitize_text(T["hero"], 240))}</div>'
@@ -2748,6 +2544,23 @@ if st.session_state.auto_cycle_active and api_key:
             FULL_KB = load_full_kb(api_key=api_key, key_sig=api_sig)
         except Exception as cycle_err:
             st.warning(f"{T['req_error']} ({cycle_err})")
+
+if st.session_state.sat_auto_scan_active:
+    sat_int_sec = max(5, int(st.session_state.sat_scan_interval_mins)) * 60
+    if (time.time() - float(st.session_state.last_sat_scan_time)) >= sat_int_sec:
+        st.session_state.last_sat_scan_time = time.time()
+        try:
+            sec_cur = int(st.session_state.sat_sector_cursor) % len(RIF_SURVEY_SECTORS)
+            run_rif_satellite_scan(
+                sector_index=sec_cur,
+                candidates_per_scan=1,
+                gemini_key=api_key,
+                out_lang_code=lang_code,
+                promote_to_pending=True,
+            )
+            st.session_state.sat_sector_cursor = (sec_cur + 1) % len(RIF_SURVEY_SECTORS)
+        except Exception as sat_err:
+            st.warning(f"{T['req_error']} ({sat_err})")
 
 c1, c2, c3, c4 = st.columns(4)
 with c1:
@@ -2811,7 +2624,7 @@ with st.container():
             cat_options = (T["cat_all"],) + tuple(T["cats"].values())
             selected_cat_label = st.selectbox(T["cat_filter"], cat_options)
         with col_m3:
-            quick_sec = st.selectbox(T["quick_jump_lbl"], list(T["nav"]), index=st.session_state.nav_index, key="map_quick_sec")
+            quick_sec = st.selectbox(T["quick_jump_lbl"], list(T["nav"]), index=min(st.session_state.nav_index, len(T["nav"]) - 1), key="map_quick_sec")
             q_idx = list(T["nav"]).index(quick_sec)
             if q_idx != st.session_state.nav_index:
                 st.session_state.nav_index = q_idx
@@ -3095,10 +2908,10 @@ with st.container():
                 with st.spinner(T["loading_lbl"]):
                     subj_clean = decode_and_clean_text(subject_input.strip(), 250, active_lang_code=lang_code)
                     target_code_map = {
-                        "العربية": "ar", "Arabe": "ar", "Arabic": "ar", "Árabe": "ar",
-                        "الفرنسية": "fr", "Français": "fr", "French": "fr", "Francés": "fr", "Frans": "fr", "Französisch": "fr",
-                        "الإنجليزية": "en", "Anglais": "en", "English": "en", "Inglés": "en", "Engels": "en", "Englisch": "en",
-                        "الإسبانية": "es", "Espagnol": "es", "Spanish": "es", "Español": "es", "Spaans": "es", "Spanisch": "es",
+                        "العربية": "ar", "Arabe": "ar", "Arabic": "ar",
+                        "الفرنسية": "fr", "Français": "fr", "French": "fr",
+                        "الإنجليزية": "en", "Anglais": "en", "English": "en",
+                        "الإسبانية": "es", "Espagnol": "es", "Spanish": "es",
                     }
                     out_lang_code = target_code_map.get(target_un_lang, lang_code)
                     res_txt = ask_gemini(
@@ -3332,6 +3145,148 @@ with st.container():
                     l_pack = decode_and_clean_text(log_entry.get("pack", ""), 16000, active_lang_code=lang_code)
                     if render_title_toggle(f"{l_ts} — {l_title}", f"pub_log_open_{lang_code}_{l_idx}_{stable_key_id((l_title, l_ts))}", badge_txt=l_ch):
                         render_styled_card(title_txt=l_title, body_txt=l_pack, footer_html=sanitize_text(f"{l_ts} | {l_ch}", 160))
+
+    elif section == T["nav"][11]:
+        st.subheader(f"{T['nav'][11]} ({T['name']})")
+        st.info(
+            "مسح مستمر متعدد الطبقات عبر التضاريس والارتفاعات (DEM) وفهرس الأقمار الاصطناعية والرادار (Sentinel-2 / Sentinel-1 SAR / Landsat عبر STAC). "
+            "النتائج المكتشفة هي مؤشرات رصد مرشّحة وتُرسل للمراجعة الميدانية والأركيولوجية."
+            if lang_code == "ar"
+            else "Continuous multi-sensor terrain elevation (DEM) and satellite/SAR catalog scan (Sentinel-2 / Sentinel-1 SAR / Landsat via STAC). Discovered points are candidate indicators requiring archaeological field verification."
+        )
+
+        sector_names = [s["name_ar"] if lang_code == "ar" else s["name_en"] for s in RIF_SURVEY_SECTORS]
+        sc1, sc2, sc3 = st.columns((2.0, 1.0, 1.5))
+        with sc1:
+            sel_sec_name = st.selectbox(
+                "قطاع الريف المراد مسحه" if lang_code == "ar" else "Rif sector to scan",
+                sector_names,
+                index=int(st.session_state.sat_sector_cursor) % len(sector_names),
+                key="sat_sector_select",
+            )
+            sel_sec_idx = sector_names.index(sel_sec_name)
+        with sc2:
+            cand_n = st.selectbox(
+                "عدد النقاط المرشّحة" if lang_code == "ar" else "Candidates",
+                (1, 2, 3),
+                index=1,
+                key="sat_cand_count",
+            )
+        with sc3:
+            queue_pending_flag = st.checkbox(
+                "إرسال للمراجعة والاعتماد" if lang_code == "ar" else "Send to review queue",
+                value=True,
+                key="sat_queue_flag",
+            )
+
+        ac1, ac2, ac3 = st.columns((1.5, 1.2, 1.8))
+        with ac1:
+            scan_now = st.button(
+                "تشغيل مسح الأقمار الاصطناعية الآن" if lang_code == "ar" else "Run Satellite Scan Now",
+                key="btn_run_sat_scan",
+                use_container_width=True,
+            )
+        with ac2:
+            sat_int_val = st.number_input(
+                T["adm_mins_lbl"],
+                min_value=5,
+                max_value=720,
+                value=int(st.session_state.sat_scan_interval_mins),
+                step=5,
+                key="sat_int_input",
+            )
+            st.session_state.sat_scan_interval_mins = int(sat_int_val)
+        with ac3:
+            sat_auto_val = st.checkbox(
+                "مسح تلقائي دوري أثناء الجلسة" if lang_code == "ar" else "Periodic auto-scan during session",
+                value=bool(st.session_state.sat_auto_scan_active),
+                key="sat_auto_chk",
+            )
+            st.session_state.sat_auto_scan_active = bool(sat_auto_val)
+
+        if scan_now:
+            with st.spinner(T["loading_lbl"]):
+                newly_found, s_mode = run_rif_satellite_scan(
+                    sector_index=sel_sec_idx,
+                    candidates_per_scan=cand_n,
+                    gemini_key=api_key,
+                    out_lang_code=lang_code,
+                    promote_to_pending=queue_pending_flag,
+                )
+            st.session_state.sat_sector_cursor = (sel_sec_idx + 1) % len(RIF_SURVEY_SECTORS)
+            st.success(
+                f"تم رصد {len(newly_found)} نقطة مرشّحة جديدة ({s_mode})"
+                if lang_code == "ar"
+                else f"Detected {len(newly_found)} new candidate points ({s_mode})"
+            )
+
+        all_scans = load_json_list(SAT_SURVEY_FILE, get_secret)
+        if all_scans:
+            scan_map = folium.Map(location=(35.06, -3.55), zoom_start=8, tiles="OpenStreetMap")
+            folium.TileLayer(
+                tiles="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+                attr="Esri World Imagery",
+                name="Satellite",
+                overlay=False,
+                control=True,
+            ).add_to(scan_map)
+            folium.LayerControl().add_to(scan_map)
+
+            for sc_item in reversed(all_scans[-40:]):
+                c_lat_s, c_lon_s = sanitize_coords(sc_item.get("lat"), sc_item.get("lon"))
+                sc_tit = sanitize_text(sc_item.get("title", "Candidate"), 200)
+                sc_fct = sanitize_text(sc_item.get("fact", ""), 500)
+                folium.Marker(
+                    location=(c_lat_s, c_lon_s),
+                    popup=folium.Popup(
+                        f'<div dir="{content_dir}" style="width:230px; font-family:sans-serif; color:#0f172a;">'
+                        f'<b>{sc_tit}</b><br><small>{sc_fct}</small><br>'
+                        f'<a href="{build_maps_link(c_lat_s, c_lon_s)}" target="_blank" rel="noopener noreferrer">Google Maps</a></div>',
+                        max_width=250,
+                    ),
+                    tooltip=sc_tit,
+                    icon=folium.Icon(color="darkgreen", icon="search"),
+                ).add_to(scan_map)
+
+            st_folium(scan_map, use_container_width=True, height=340, key=f"rif_sat_scan_map_{lang_code}")
+
+            recent_rows = list(reversed(all_scans[-12:]))
+            for r_idx, row_item in enumerate(recent_rows):
+                meta_info = [
+                    ("الإحداثيات" if lang_code == "ar" else "Coordinates", f"{row_item.get('lat')}, {row_item.get('lon')}"),
+                    ("الارتفاع والميل" if lang_code == "ar" else "Elevation & Slope", f"{row_item.get('elevation_m')} m | {row_item.get('slope_deg')}°"),
+                    ("مؤشر التباين" if lang_code == "ar" else "Anomaly Score", str(row_item.get("anomaly_score", ""))),
+                    (
+                        "مشاهد STAC" if lang_code == "ar" else "STAC Scenes",
+                        f"S2: {row_item.get('sentinel2_scenes', 0)} | S1 SAR: {row_item.get('sentinel1_sar_scenes', 0)} | L8: {row_item.get('landsat_scenes', 0)}",
+                    ),
+                ]
+                render_styled_card(
+                    title_txt=row_item.get("title", ""),
+                    body_txt=row_item.get("fact", ""),
+                    badge_txt=row_item.get("sector_ar") if lang_code == "ar" else row_item.get("sector_en", ""),
+                    footer_html=f"{sanitize_text(T['sources_lbl'], 80)}: {sanitize_text(row_item.get('sources', ''), 300)} | <a href='{build_maps_link(row_item.get('lat'), row_item.get('lon'))}' target='_blank' rel='noopener noreferrer'>Google Maps</a>",
+                    border_color="#0f766e",
+                    meta_lines=meta_info,
+                )
+
+            sat_doc_body = "\n\n".join(
+                f"### {x.get('title', '')}\n{x.get('fact', '')}\n{x.get('lat')}, {x.get('lon')} | {x.get('sources', '')}"
+                for x in recent_rows
+            )
+            render_document_download(
+                T["nav"][11],
+                sat_doc_body,
+                doc_lang_code=lang_code,
+                base_filename="rif_satellite_survey",
+                key_prefix="dl_sat_survey",
+            )
+        else:
+            st.info(
+                "لم يتم إجراء مسح فضائي بعد. اضغط على زر «تشغيل مسح الأقمار الاصطناعية الآن» للبدء."
+                if lang_code == "ar"
+                else "No satellite scan run yet. Click 'Run Satellite Scan Now' to start."
+            )
 
 st.markdown('<div class="site-footer-box">', unsafe_allow_html=True)
 f1, f2, f3 = st.columns((1.5, 2.2, 0.8))
