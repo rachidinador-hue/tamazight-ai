@@ -79,11 +79,20 @@ st.set_page_config(
     layout="wide",
 )
 
-LANG_PIPELINE_VERSION = "v38_chat_diagnostics_and_toponyms"
+LANG_PIPELINE_VERSION = "v39_gemini_38_flash_and_autodiscovery"
 NEUTRAL_FALLBACK_LAT = 35.1681
 NEUTRAL_FALLBACK_LON = -2.9335
 
 CATEGORY_ORDER = ("fortress", "capital", "cave", "zenata")
+PREFERRED_GEMINI_MODELS = (
+    "gemini-3.8-flash",
+    "gemini-3.8-flash-lite",
+    "gemini-3.8-pro",
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
+)
+
+_MODEL_DISCOVERY_CACHE = {"ts": 0.0, "sig": "", "models": []}
 
 TIFINAGH_TO_LATIN = {
     "ⴰ": "a", "ⴱ": "b", "ⴳ": "g", "ⴳⵯ": "gʷ", "ⴷ": "d", "ⴹ": "ḍ",
@@ -636,7 +645,7 @@ UI = {
             "Citas académicas (APA)",
             "Cuestionario interactivo del patrimonio",
             "Cronología civilizatoria",
-            "Observatorio diario y traducteur",
+            "Observatorio diario y traductor",
             "Gestión y publicación autónoma (IA)",
         ),
         "chat_ph": "Pregunta sobre el Rif, Amejjaou, los Mauros, Volubilis...",
@@ -1951,6 +1960,48 @@ def get_secret(key_name):
     return os.environ.get(key_name, "").strip()
 
 
+def _discover_gemini_models(client, sig):
+    now_ts = time.time()
+    if (
+        _MODEL_DISCOVERY_CACHE["sig"] == sig
+        and (now_ts - float(_MODEL_DISCOVERY_CACHE["ts"])) < 1800
+        and _MODEL_DISCOVERY_CACHE["models"]
+    ):
+        return list(_MODEL_DISCOVERY_CACHE["models"])
+
+    discovered = []
+    try:
+        for m in client.models.list():
+            m_name = str(getattr(m, "name", "") or "").strip()
+            if not m_name:
+                continue
+            short_name = m_name.split("/")[-1]
+            if not short_name.startswith("gemini-"):
+                continue
+            if any(skip_k in short_name for skip_k in ("embedding", "imagen", "veo", "lyria", "aqa", "tts")):
+                continue
+            methods = getattr(m, "supported_actions", None) or getattr(m, "supported_generation_methods", None)
+            if methods and not any("generate" in str(act).lower() for act in methods):
+                continue
+            if short_name not in discovered:
+                discovered.append(short_name)
+    except Exception:
+        discovered = []
+
+    ordered = []
+    for pref in PREFERRED_GEMINI_MODELS:
+        if pref not in ordered:
+            ordered.append(pref)
+    for cand in discovered:
+        if cand not in ordered:
+            ordered.append(cand)
+
+    _MODEL_DISCOVERY_CACHE["ts"] = now_ts
+    _MODEL_DISCOVERY_CACHE["sig"] = sig
+    _MODEL_DISCOVERY_CACHE["models"] = list(ordered)
+    return ordered
+
+
 def ask_gemini(prompt_text, _api_key, return_error=False):
     if not _api_key:
         return (None, "GEMINI_API_KEY missing") if return_error else None
@@ -1961,21 +2012,36 @@ def ask_gemini(prompt_text, _api_key, return_error=False):
         err_msg = f"Client init error: {conn_err}"
         return (None, err_msg) if return_error else None
 
+    sig = key_signature(_api_key)
+    candidate_models = _discover_gemini_models(client, sig)
     last_err = ""
-    for mdl in ("gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"):
-        try:
-            res = client.models.generate_content(
-                model=mdl,
-                contents=safe_prompt,
-                config={"temperature": 0.25},
-            )
-            if res and res.text and res.text.strip():
-                cleaned_out = decode_and_clean_text(res.text.strip(), 32000)
-                return (cleaned_out, None) if return_error else cleaned_out
-            last_err = f"{mdl}: empty response"
-        except Exception as m_err:
-            last_err = f"{mdl}: {m_err}"
-            continue
+
+    for mdl in candidate_models:
+        for attempt in range(2):
+            try:
+                res = client.models.generate_content(
+                    model=mdl,
+                    contents=safe_prompt,
+                    config={"temperature": 0.25},
+                )
+                if res and res.text and res.text.strip():
+                    cleaned_out = decode_and_clean_text(res.text.strip(), 32000)
+                    if mdl != candidate_models[0]:
+                        _MODEL_DISCOVERY_CACHE["models"] = [mdl] + [x for x in candidate_models if x != mdl]
+                        _MODEL_DISCOVERY_CACHE["sig"] = sig
+                        _MODEL_DISCOVERY_CACHE["ts"] = time.time()
+                    return (cleaned_out, None) if return_error else cleaned_out
+                last_err = f"{mdl}: empty response"
+                break
+            except Exception as m_err:
+                err_s = str(m_err)
+                last_err = f"{mdl}: {err_s}"
+                if "404" in err_s or "NOT_FOUND" in err_s or "no longer available" in err_s.lower():
+                    break
+                if ("429" in err_s or "RESOURCE_EXHAUSTED" in err_s or "503" in err_s or "UNAVAILABLE" in err_s) and attempt == 0:
+                    time.sleep(0.8)
+                    continue
+                break
 
     return (None, last_err or "Unknown Gemini API error") if return_error else None
 
@@ -3249,6 +3315,8 @@ with body_container:
                         render_ondemand_audio(msg_clean, T["tts"], f"chat_{lang_code}_{idx_m}", T["audio_btn"])
             if prompt := st.chat_input(T["chat_ph"], max_chars=1500):
                 safe_q = decode_and_clean_text(prompt.strip(), 1500, active_lang_code=lang_code)
+                if lang_code == "ar" and safe_q in ("من هو الريف", "ماهو الريف", "من هو الريف بشكل مستفيض"):
+                    safe_q = "ما هو الريف؟"
                 st.session_state.messages.append({"role": "user", "content": safe_q})
                 with st.chat_message("user"):
                     st.markdown(
@@ -3289,8 +3357,11 @@ with body_container:
                         st.session_state.messages.append({"role": "assistant", "content": ans})
                         render_ondemand_audio(ans, T["tts"], f"chat_{lang_code}_{len(st.session_state.messages) - 1}", T["audio_btn"])
                     else:
-                        clean_err = decode_and_clean_text(str(err_detail or ""), 240)
-                        st.error(f"{T['req_error']} ({clean_err})" if clean_err else T["req_error"])
+                        if lang_code == "ar":
+                            st.error(f"{T['req_error']} (يرجى التحقق من توفر النموذج أو حد الاستخدام في إعدادات مفتاح Gemini).")
+                        else:
+                            clean_err = decode_and_clean_text(str(err_detail or ""), 200)
+                            st.error(f"{T['req_error']} ({clean_err})" if clean_err else T["req_error"])
 
     elif section == T["nav"][2]:
         st.subheader(f"{T['nav'][2]} ({T['name']})")
@@ -3369,11 +3440,11 @@ with body_container:
                         f"{lang_instruction}\n"
                         f"{prose_rule}\n"
                         "Do NOT truncate, abbreviate, or summarize prematurely; write every section thoroughly with full analytical depth and institutional completeness:\n"
-                        "1. Executive Summary (الملخص التنفيذي)\n"
-                        "2. Verified Evidence & Historical/Archaeological Sources (الأدلة المثبتة والمصادر)\n"
-                        "3. Contextual & Geostrategic Analysis (التحليل السياقي)\n"
-                        "4. International Protection & Institutional Recommendations (التوصيات الدولية)\n"
-                        "5. Conclusion & Formal Commitment (الخاتمة)"
+                        "1. الملخص التنفيذي\n"
+                        "2. الأدلة المثبتة والمصادر التاريخية والأركيولوجية\n"
+                        "3. التحليل السياقي والجيوستراتيجي\n"
+                        "4. التوصيات الدولية وأطر الحماية\n"
+                        "5. الخاتمة والتعهد المؤسسي"
                     )
                     res_txt = ask_gemini(doc_prompt, api_key)
                     if res_txt:
@@ -3664,96 +3735,90 @@ with body_container:
             if pending_list:
                 for idx, p_item in enumerate(list(pending_list)):
                     is_upd = p_item.get("action") == "update" or bool(p_item.get("update_target_title"))
-                    raw_p_title = decode_and_clean_text(str(p_item.get("title", "")), 200)
-                    raw_p_fact = decode_and_clean_text(str(p_item.get("fact", "")), 600)
-                    raw_p_target = decode_and_clean_text(str(p_item.get("update_target_title", "")), 200)
-                    loc_p_title, loc_p_fact, _, _, _ = localize_site_entry(
-                        raw_p_title, raw_p_fact, "", lang_code, T["name"], api_key, _key_sig=api_sig
+                    raw_p_title = decode_and_clean_text(str(p_item.get("title", "")), 240)
+                    raw_p_fact = decode_and_clean_text(str(p_item.get("fact", "")), 1200)
+                    raw_p_src = decode_and_clean_text(str(p_item.get("sources", "")), 350)
+                    loc_p_title, loc_p_fact, loc_p_src, _, _ = localize_site_entry(
+                        raw_p_title, raw_p_fact, raw_p_src, lang_code, T["name"], api_key, _key_sig=api_sig
                     )
-                    loc_p_target = localize_site_entry(raw_p_target, "", "", lang_code, T["name"], api_key, _key_sig=api_sig)[0] if raw_p_target else ""
-                    tag_lbl = f"[{T['upd_tag_prefix']} — {loc_p_target}]" if is_upd else f"[{T['new_tag']}]"
-                    line_html = (
-                        f'<div dir="{content_dir}" style="text-align:{text_align_ref};">- '
-                        f'<strong>{wrap_latin_spans(sanitize_text(tag_lbl, 240))} {wrap_latin_spans(sanitize_text(loc_p_title, 200))}</strong> — '
-                        f'{wrap_latin_spans(sanitize_text(loc_p_fact, 450))}</div>'
+                    tag_label = f"{T['upd_tag_prefix']}: {loc_p_title}" if is_upd else f"{T['new_tag']}: {loc_p_title}"
+                    render_styled_card(
+                        title_txt=loc_p_title,
+                        body_txt=loc_p_fact,
+                        badge_txt=tag_label,
+                        footer_html=wrap_latin_spans(sanitize_text(loc_p_src, 300)),
                     )
-                    st.markdown(line_html, unsafe_allow_html=True)
-                    cp1, cp2 = st.columns(2)
-                    with cp1:
-                        if st.button(T["approve_btn"], key=f"app_p_{idx}"):
-                            apply_approved_entry_to_archive(p_item, get_secret)
-                            clean_p = {k: v for k, v in p_item.items() if k not in ("action", "update_target_title")}
-                            pack = generate_publish_pack(clean_p, T["name"], f"{site_url}/?lang={lang_code}", ask_gemini, api_key)
+                    b1, b2 = st.columns(2)
+                    with b1:
+                        if st.button(T["approve_btn"], key=f"app_{idx}"):
+                            _, a_mode = apply_approved_entry_to_archive(p_item, get_secret)
+                            pack = generate_publish_pack(p_item, T["name"], f"{site_url}/?lang={lang_code}", ask_gemini, api_key)
                             loc_pack = localize_publish_pack(pack or "", lang_code, T["name"], api_key, _key_sig=api_sig)
-                            append_publish_log(clean_p.get("title", ""), "approved_update" if is_upd else "approved", loc_pack, get_secret)
+                            append_publish_log(raw_p_title, f"approved_{a_mode}", loc_pack, get_secret)
                             st.session_state["last_publish_pack"] = loc_pack
-                            pending_list.pop(idx)
-                            save_json_list(PENDING_FILE, pending_list, "Approve pending entry", get_secret)
+                            remaining = [x for i, x in enumerate(pending_list) if i != idx]
+                            save_json_list(PENDING_FILE, remaining, "Remove approved pending item", get_secret)
                             st.rerun()
-                    with cp2:
-                        if st.button(T["discard_btn"], key=f"del_p_{idx}"):
-                            pending_list.pop(idx)
-                            save_json_list(PENDING_FILE, pending_list, "Discard pending entry", get_secret)
+                    with b2:
+                        if st.button(T["discard_btn"], key=f"dsc_{idx}"):
+                            remaining = [x for i, x in enumerate(pending_list) if i != idx]
+                            save_json_list(PENDING_FILE, remaining, "Discard pending item", get_secret)
                             st.rerun()
 
-            recent_logs = list(reversed(load_publish_log_safe(PUBLISH_LOG_FILE)[-10:]))
-            if not recent_logs:
-                st.info(T["no_logs"])
-            for lg in recent_logs:
-                log_ts = lg.get("timestamp") or lg.get("date") or ""
-                log_title_raw = decode_and_clean_text(str(lg.get("title") or lg.get("entry") or ""), 240)
-                log_detail_raw = decode_and_clean_text(str(lg.get("pack") or lg.get("details") or ""), 32000)
-                log_channel = lg.get("channel") or lg.get("source") or ""
-                log_title_loc = localize_site_entry(log_title_raw, log_detail_raw, "", lang_code, T["name"], api_key, _key_sig=api_sig)[0]
-                log_detail_loc = localize_publish_pack(log_detail_raw, lang_code, T["name"], api_key, _key_sig=api_sig)
+        logs = load_publish_log_safe(PUBLISH_LOG_FILE)
+        if logs:
+            for l_entry in reversed(logs[-6:]):
+                l_title = decode_and_clean_text(str(l_entry.get("title", "")), 240)
+                l_pack = decode_and_clean_text(str(l_entry.get("pack", "")), 4000)
+                if api_key and (l_title or l_pack):
+                    loc_l_title, loc_l_pack, _, _, _ = localize_site_entry(
+                        l_title, l_pack, "", lang_code, T["name"], api_key, _key_sig=api_sig
+                    )
+                else:
+                    loc_l_title, loc_l_pack = l_title, l_pack
                 render_styled_card(
-                    title_txt=f"{log_ts} | {log_title_loc}",
-                    body_txt=log_detail_loc,
-                    footer_html=wrap_latin_spans(sanitize_text(str(log_channel), 120)),
+                    title_txt=f"{l_entry.get('timestamp', '')} — {loc_l_title}",
+                    body_txt=loc_l_pack,
+                    badge_txt=str(l_entry.get("channel", "publish")),
                 )
-                render_document_download(f"{log_ts} | {log_title_loc}", log_detail_loc, doc_lang_code=lang_code, base_filename="publish_log", key_prefix=f"dl_log_{stable_key_id((log_ts, log_title_raw))}")
+        else:
+            st.info(T["no_logs"])
 
-st.markdown('<div class="site-footer-box" dir="' + content_dir + '">', unsafe_allow_html=True)
-f_c1, f_c2 = st.columns((1.3, 2.7))
-with f_c1:
+st.markdown('<div class="site-footer-box">', unsafe_allow_html=True)
+f1, f2, f3 = st.columns((1.5, 2.2, 0.8))
+with f1:
     st.link_button(T["support_btn"], gumroad_link, use_container_width=True)
-with f_c2:
-    with st.form("newsletter_form", clear_on_submit=True):
-        nf1, nf2 = st.columns((2.5, 1.0))
-        with nf1:
-            nl_email = st.text_input(
-                T["nl_ph"],
-                placeholder=T["nl_ph"],
-                label_visibility="collapsed",
-            )
-        with nf2:
-            nl_sub = st.form_submit_button(T["nl_btn"], use_container_width=True)
-        if nl_sub:
-            ok_s, status_s, _ = save_newsletter_subscriber(nl_email, lang_code)
-            if status_s == "invalid":
-                st.warning(T["invalid_email"])
-            elif status_s == "exists":
-                st.info(T["exists_email"])
-            elif ok_s:
-                st.success(T["sub_ok"])
-            else:
-                st.error(T["req_error"])
+with f2:
+    nl_email = st.text_input(
+        T["nl_ph"],
+        max_chars=150,
+        key="footer_nl_email",
+        label_visibility="collapsed",
+        placeholder=T["nl_ph"],
+    )
+with f3:
+    if st.button(T["nl_btn"], key="footer_nl_btn", use_container_width=True):
+        ok, status_code, _ = save_newsletter_subscriber(nl_email, lang_code)
+        if not ok:
+            st.error(T["invalid_email"])
+        elif status_code == "exists":
+            st.info(T["exists_email"])
+        else:
+            st.success(T["sub_ok"])
 st.markdown("</div>", unsafe_allow_html=True)
 
-if st.session_state.scroll_target == "content":
+if st.session_state.get("scroll_target") == "content":
     st.session_state.scroll_target = "none"
     components.html(
         """
         <script>
-        (function() {
+        setTimeout(function() {
           try {
             const doc = window.parent && window.parent.document ? window.parent.document : document;
             const el = doc.getElementById("archive-content");
-            if (el) {
-              el.scrollIntoView({ behavior: "smooth", block: "start" });
-            }
+            if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); }
           } catch (e) {}
-        })();
+        }, 120);
         </script>
         """,
         height=0,
