@@ -79,7 +79,7 @@ st.set_page_config(
     layout="wide",
 )
 
-LANG_PIPELINE_VERSION = "v29_universal_scrub_full_docx_pdf"
+LANG_PIPELINE_VERSION = "v30_clean_html_quot_full_docx_pdf"
 NEUTRAL_FALLBACK_LAT = 35.1681
 NEUTRAL_FALLBACK_LON = -2.9335
 
@@ -889,17 +889,27 @@ def scrub_corrupted_markup(text_val):
     if not isinstance(text_val, str) or not text_val:
         return ""
     s = text_val
-    for _ in range(6):
+    for _ in range(8):
         prev = s
+        s = re.sub(r"<\s*(strong|b)\s*>", "**", s, flags=re.IGNORECASE)
+        s = re.sub(r"<\s*/\s*(strong|b)\s*>", "**", s, flags=re.IGNORECASE)
+        s = re.sub(r"<\s*(em|i)\s*>", "*", s, flags=re.IGNORECASE)
+        s = re.sub(r"<\s*/\s*(em|i)\s*>", "*", s, flags=re.IGNORECASE)
+        s = re.sub(r"<\s*br\s*/?\s*>", "\n", s, flags=re.IGNORECASE)
+
         s = re.sub(r"\b(quot|amp|lt|gt|apos)\s*&\s*;?", r"&\1;", s, flags=re.IGNORECASE)
         s = re.sub(r"&\s*(quot|amp|lt|gt|apos)\s*;?", r"&\1;", s, flags=re.IGNORECASE)
-        s = re.sub(r"&\s*#\s*x?\s*([0-9a-fA-F]+)\s*;?", lambda m: f"&#{'x' if 'x' in m.group(0).lower() else ''}{m.group(1)};", s)
+        s = re.sub(
+            r"&\s*#\s*x?\s*([0-9a-fA-F]+)\s*;?",
+            lambda m: f"&#{'x' if 'x' in m.group(0).lower() else ''}{m.group(1)};",
+            s,
+        )
         s = html.unescape(s)
         s = re.sub(r"\bquot\b", '"', s, flags=re.IGNORECASE)
-        s = re.sub(r"\bamp\b\s*&", "&", s, flags=re.IGNORECASE)
+        s = re.sub(r"\bamp\b\s*&?", "&", s, flags=re.IGNORECASE)
+        s = s.replace("quot&", '"').replace("&quot", '"')
         if s == prev:
             break
-    s = s.replace("quot&", '"').replace("&quot", '"')
     return s
 
 
@@ -910,6 +920,7 @@ def purify_for_active_lang(text_val, active_lang_code):
     if active_lang_code == "ar":
         s = re.sub(r"\(\s*Sources[^)]*\)", "", s, flags=re.IGNORECASE)
         s = re.sub(r"\bDossier\b", "ملف", s, flags=re.IGNORECASE)
+        s = re.sub(r"\([^)]*[;&][^)]*\)", "", s)
         s = re.sub(r"\s*\([A-Za-zÀ-ÿ\s'’\-]+\)", "", s)
         s = re.sub(r"\s*/\s*[A-Za-zÀ-ÿ\s'’\-]+", "", s)
         s = re.sub(r"[ \t]{2,}", " ", s)
@@ -1445,7 +1456,7 @@ AR_ACADEMIC_CITATIONS = (
     },
     {
         "topic": "وليلي وليكسوس قبل الضم الروماني (أندري جودان، ميغيل تاراديل)",
-        "apa": "Jodin, A. (1987). Volubilis regia Iubae. De Boccard. | Tarradell, M. (1959). Lixus: Historia de la ciudad. Instituto Muley El-Hasan.",
+        "apa": "Jodin, A. (1987). Volubilis regia Iubae: Contribution à l'étude des civilisations du Maroc antique préclaudien. De Boccard. | Tarradell, M. (1959). Lixus: Historia de la ciudad. Instituto Muley El-Hasan.",
         "bibtex": "@book{jodin1987volubilis,\n  title={Volubilis regia Iubae},\n  author={Jodin, Andre},\n  year={1987},\n  publisher={De Boccard}\n}",
     },
 )
@@ -1513,6 +1524,7 @@ def sanitize_text(val, max_len=32000):
     if not isinstance(val, str):
         return ""
     cleaned = decode_and_clean_text(val, max_len, active_lang_code=lang_code)
+    cleaned = re.sub(r"</?[a-zA-Z0-9_-]+[^>]*>", "", cleaned)
     return html.escape(cleaned)
 
 
@@ -1521,7 +1533,7 @@ def wrap_latin_spans(escaped_text):
         return escaped_text
     if is_rtl:
         return re.sub(
-            r"(?<![A-Za-zÀ-ÿ0-9\u2D30-\u2D7F])([A-Za-zÀ-ÿ0-9\u2D30-\u2D7F@._:/-]+(?:\s+[A-Za-zÀ-ÿ0-9\u2D30-\u2D7F@._:/()-]+)*)(?![A-Za-zÀ-ÿ0-9\u2D30-\u2D7F])",
+            r"(?<![A-Za-zÀ-ÿ0-9\u2D30-\u2D7F])([A-Za-zÀ-ÿ0-9\u2D30-\u2D7F._:/-]+(?:\s+[A-Za-zÀ-ÿ0-9\u2D30-\u2D7F._:/-]+)*)(?![A-Za-zÀ-ÿ0-9\u2D30-\u2D7F])",
             r'<span class="ltr-inline" dir="ltr">\1</span>',
             escaped_text,
         )
@@ -1534,11 +1546,10 @@ def wrap_latin_spans(escaped_text):
 
 def _inline_md_to_html(line_str, active_lang_code):
     txt = decode_and_clean_text(line_str, 16000, active_lang_code=active_lang_code)
-    txt = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", txt)
-    txt = re.sub(r"(?<!\*)\*([^*\n]+?)\*(?!\*)", r"<em>\1</em>", txt)
+    txt = re.sub(r"</?[a-zA-Z0-9_-]+[^>]*>", "", txt)
     escaped = html.escape(txt)
-    escaped = escaped.replace("&lt;strong&gt;", "<strong>").replace("&lt;/strong&gt;", "</strong>")
-    escaped = escaped.replace("&lt;em&gt;", "<em>").replace("&lt;/em&gt;", "</em>")
+    escaped = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", escaped)
+    escaped = re.sub(r"(?<!\*)\*([^*\n]+?)\*(?!\*)", r"<em>\1</em>", escaped)
     return wrap_latin_spans(escaped)
 
 
@@ -3214,9 +3225,9 @@ elif section == T["nav"][3]:
                 }
                 out_lang_code = target_code_map.get(target_un_lang, lang_code)
                 lang_instruction = (
-                    "اكتب الملف بالكامل وباللغة العربية الفصحى فقط دون إدراج كلمات أجنبية أو علامات تنسيق خام أو علامات HTML مثل quot&."
+                    "اكتب الملف بالكامل وباللغة العربية الفصحى فقط دون إدراج كلمات أجنبية أو علامات تنسيق خام أو علامات HTML مثل quot& أو <strong>."
                     if out_lang_code == "ar"
-                    else f"Write the complete dossier strictly and exclusively in {target_un_lang} without mixing other languages or HTML entities."
+                    else f"Write the complete dossier strictly and exclusively in {target_un_lang} without mixing other languages, HTML entities, or raw HTML tags."
                 )
                 doc_prompt = (
                     f"Draft a complete, comprehensive, and formal diplomatic and academic dossier strictly in {target_un_lang} "
@@ -3241,10 +3252,10 @@ elif section == T["nav"][3]:
                     st.error(T["req_error"])
 
         if st.session_state.get("last_dossier_body"):
-            d_title = decode_and_clean_text(st.session_state.get("last_dossier_title", ""), 300, active_lang_code=lang_code)
-            d_body = decode_and_clean_text(st.session_state.get("last_dossier_body", ""), 32000, active_lang_code=lang_code)
-            d_type = decode_and_clean_text(st.session_state.get("last_dossier_type", ""), 300, active_lang_code=lang_code)
             d_lang_c = st.session_state.get("last_dossier_lang_code", lang_code)
+            d_title = decode_and_clean_text(st.session_state.get("last_dossier_title", ""), 300, active_lang_code=d_lang_c)
+            d_body = decode_and_clean_text(st.session_state.get("last_dossier_body", ""), 32000, active_lang_code=d_lang_c)
+            d_type = decode_and_clean_text(st.session_state.get("last_dossier_type", ""), 300, active_lang_code=d_lang_c)
             d_dir = "rtl" if d_lang_c == "ar" else "ltr"
             d_align = "right" if d_lang_c == "ar" else "left"
             d_border = "right" if d_lang_c == "ar" else "left"
