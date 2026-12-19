@@ -19,6 +19,24 @@ import streamlit.components.v1 as components
 from streamlit_folium import st_folium
 
 try:
+    from docx import Document as DocxDocument
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.oxml import OxmlElement
+    DOCX_AVAILABLE = True
+except Exception:
+    DOCX_AVAILABLE = False
+
+try:
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
+    PDF_AVAILABLE = True
+except Exception:
+    PDF_AVAILABLE = False
+
+try:
     from autonomous_engine import (
         ARCHIVE_FILE,
         PENDING_FILE,
@@ -99,7 +117,7 @@ st.set_page_config(
     layout="wide",
 )
 
-LANG_PIPELINE_VERSION = "v26_full_audit_clean"
+LANG_PIPELINE_VERSION = "v27_complete_docx_pdf"
 NEUTRAL_FALLBACK_LAT = 35.1681
 NEUTRAL_FALLBACK_LON = -2.9335
 
@@ -1427,7 +1445,7 @@ def wrap_latin_spans(escaped_text):
 
 
 def _inline_md_to_html(line_str, active_lang_code):
-    txt = decode_and_clean_text(line_str, 6000, active_lang_code=active_lang_code)
+    txt = decode_and_clean_text(line_str, 8000, active_lang_code=active_lang_code)
     txt = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", txt)
     txt = re.sub(r"(?<!\*)\*([^*\n]+?)\*(?!\*)", r"<em>\1</em>", txt)
     escaped = html.escape(txt)
@@ -1437,7 +1455,7 @@ def _inline_md_to_html(line_str, active_lang_code):
 
 
 def markdown_to_safe_html(md_text, active_lang_code):
-    clean_raw = decode_and_clean_text(md_text, 16000, active_lang_code=active_lang_code)
+    clean_raw = decode_and_clean_text(md_text, 24000, active_lang_code=active_lang_code)
     lines = clean_raw.splitlines()
     out_parts = []
     in_ul = False
@@ -1478,6 +1496,180 @@ def markdown_to_safe_html(md_text, active_lang_code):
 
     close_ul()
     return "".join(out_parts)
+
+
+def _set_docx_rtl(paragraph, is_rtl_text=True):
+    pPr = paragraph._p.get_or_add_pPr()
+    bidi = OxmlElement("w:bidi")
+    pPr.append(bidi)
+    paragraph.alignment = WD_ALIGN_PARAGRAPH.RIGHT if is_rtl_text else WD_ALIGN_PARAGRAPH.LEFT
+    for run in paragraph.runs:
+        rPr = run._r.get_or_add_rPr()
+        rtl_el = OxmlElement("w:rtl")
+        rPr.append(rtl_el)
+
+
+def build_docx_bytes(title_text, body_text, doc_lang_code="ar", subtitle_text=""):
+    clean_title = decode_and_clean_text(title_text, 300, active_lang_code=doc_lang_code)
+    clean_sub = decode_and_clean_text(subtitle_text, 400, active_lang_code=doc_lang_code)
+    clean_body = decode_and_clean_text(body_text, 24000, active_lang_code=doc_lang_code)
+    is_rtl_doc = doc_lang_code == "ar"
+
+    if not DOCX_AVAILABLE:
+        fallback_txt = f"{clean_title}\n{clean_sub}\n\n{clean_body}".encode("utf-8")
+        return fallback_txt, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "docx"
+
+    doc = DocxDocument()
+    h_para = doc.add_heading(clean_title or "Document", level=1)
+    _set_docx_rtl(h_para, is_rtl_doc)
+
+    if clean_sub:
+        s_para = doc.add_paragraph()
+        s_run = s_para.add_run(clean_sub)
+        s_run.bold = True
+        _set_docx_rtl(s_para, is_rtl_doc)
+
+    for raw_line in clean_body.splitlines():
+        line = raw_line.strip()
+        if not line or re.fullmatch(r"[-*_]{3,}", line):
+            continue
+        h_match = re.match(r"^(#{1,4})\s*(.+)$", line)
+        if h_match:
+            lvl = min(3, len(h_match.group(1)) + 1)
+            p_h = doc.add_heading(re.sub(r"\*+", "", h_match.group(2)).strip(), level=lvl)
+            _set_docx_rtl(p_h, is_rtl_doc)
+            continue
+
+        bullet_match = re.match(r"^[-*•]\s+(.+)$", line)
+        p = doc.add_paragraph(style="List Bullet") if bullet_match else doc.add_paragraph()
+        content_line = bullet_match.group(1) if bullet_match else line
+        tokens = re.split(r"(\*\*[^*]+\*\*)", content_line)
+        for tok in tokens:
+            if not tok:
+                continue
+            if tok.startswith("**") and tok.endswith("**") and len(tok) > 4:
+                r = p.add_run(tok[2:-2])
+                r.bold = True
+            else:
+                p.add_run(re.sub(r"\*+", "", tok))
+        _set_docx_rtl(p, is_rtl_doc)
+
+    buf = io.BytesIO()
+    doc.save(buf)
+    buf.seek(0)
+    return buf.getvalue(), "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "docx"
+
+
+def _arabic_pdf_display(text_val):
+    try:
+        import arabic_reshaper
+        from bidi.algorithm import get_display
+        reshaped = arabic_reshaper.reshape(text_val)
+        return get_display(reshaped)
+    except Exception:
+        return text_val
+
+
+def _register_pdf_font():
+    font_candidates = (
+        "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    )
+    for fp in font_candidates:
+        if os.path.exists(fp):
+            try:
+                pdfmetrics.registerFont(TTFont("ArchiveFont", fp))
+                return "ArchiveFont"
+            except Exception:
+                continue
+    return "Helvetica"
+
+
+def build_pdf_bytes(title_text, body_text, doc_lang_code="ar", subtitle_text=""):
+    clean_title = decode_and_clean_text(title_text, 300, active_lang_code=doc_lang_code)
+    clean_sub = decode_and_clean_text(subtitle_text, 400, active_lang_code=doc_lang_code)
+    clean_body = decode_and_clean_text(body_text, 24000, active_lang_code=doc_lang_code)
+    is_rtl_doc = doc_lang_code == "ar"
+
+    if not PDF_AVAILABLE:
+        fallback_txt = f"{clean_title}\n{clean_sub}\n\n{clean_body}".encode("utf-8")
+        return fallback_txt, "application/pdf", "pdf"
+
+    font_name = _register_pdf_font()
+    buf = io.BytesIO()
+    pdf_doc = SimpleDocTemplate(buf, pagesize=A4, rightMargin=40, leftMargin=40, topMargin=40, bottomMargin=40)
+    styles = getSampleStyleSheet()
+    align_val = 2 if is_rtl_doc else 0
+
+    title_style = ParagraphStyle(
+        "DocTitle",
+        parent=styles["Heading1"],
+        fontName=font_name,
+        fontSize=15,
+        leading=22,
+        alignment=align_val,
+    )
+    body_style = ParagraphStyle(
+        "DocBody",
+        parent=styles["Normal"],
+        fontName=font_name,
+        fontSize=11,
+        leading=18,
+        alignment=align_val,
+    )
+
+    def fmt_line(s_val):
+        s_clean = re.sub(r"\*+", "", s_val).strip()
+        if is_rtl_doc and font_name != "Helvetica":
+            s_clean = _arabic_pdf_display(s_clean)
+        return html.escape(s_clean)
+
+    story = []
+    if clean_title:
+        story.append(Paragraph(fmt_line(clean_title), title_style))
+        story.append(Spacer(1, 8))
+    if clean_sub:
+        story.append(Paragraph(fmt_line(clean_sub), body_style))
+        story.append(Spacer(1, 10))
+
+    for raw_line in clean_body.splitlines():
+        line = raw_line.strip()
+        if not line or re.fullmatch(r"[-*_]{3,}", line):
+            continue
+        h_match = re.match(r"^(#{1,4})\s*(.+)$", line)
+        if h_match:
+            story.append(Spacer(1, 6))
+            story.append(Paragraph(fmt_line(h_match.group(2)), title_style))
+            story.append(Spacer(1, 4))
+            continue
+        story.append(Paragraph(fmt_line(line), body_style))
+        story.append(Spacer(1, 4))
+
+    pdf_doc.build(story)
+    buf.seek(0)
+    return buf.getvalue(), "application/pdf", "pdf"
+
+
+def render_document_download(title_text, body_text, doc_lang_code="ar", subtitle_text="", base_filename="document", key_prefix="dl_doc"):
+    fmt_choice = st.selectbox(
+        "صيغة الملف / Format" if doc_lang_code == "ar" else "File format",
+        options=("DOCX", "PDF"),
+        key=f"{key_prefix}_fmt_sel",
+    )
+    if fmt_choice == "PDF":
+        file_bytes, mime_str, ext_str = build_pdf_bytes(title_text, body_text, doc_lang_code=doc_lang_code, subtitle_text=subtitle_text)
+    else:
+        file_bytes, mime_str, ext_str = build_docx_bytes(title_text, body_text, doc_lang_code=doc_lang_code, subtitle_text=subtitle_text)
+
+    st.download_button(
+        f"{T['download_lbl']} ({ext_str.upper()})",
+        data=file_bytes,
+        file_name=f"{base_filename}_{datetime.now().strftime('%Y%m%d')}.{ext_str}",
+        mime=mime_str,
+        key=f"{key_prefix}_btn_{ext_str}",
+        use_container_width=True,
+    )
 
 
 def render_styled_card(title_txt="", body_txt="", badge_txt="", footer_html="", border_color="#0284c7", meta_lines=None):
@@ -1527,7 +1719,7 @@ def get_secret(key_name):
 def ask_gemini(prompt_text, _api_key):
     if not _api_key:
         return None
-    safe_prompt = prompt_text[:18000]
+    safe_prompt = prompt_text[:22000]
     try:
         client = genai.Client(api_key=_api_key)
     except Exception:
@@ -1540,7 +1732,7 @@ def ask_gemini(prompt_text, _api_key):
                 config={"temperature": 0.2},
             )
             if res and res.text and res.text.strip():
-                return decode_and_clean_text(res.text.strip(), 16000)
+                return decode_and_clean_text(res.text.strip(), 24000)
         except Exception:
             continue
     return None
@@ -1843,20 +2035,20 @@ def translate_ui_block(text_block, target_lang_code, target_lang_name, _api_key,
 
 @st.cache_data(ttl=86400, show_spinner=False)
 def localize_publish_pack(pack_text, target_lang_code, target_lang_name, _api_key, _key_sig="no_key", _ver=LANG_PIPELINE_VERSION):
-    cleaned = decode_and_clean_text(pack_text, 6000, active_lang_code=target_lang_code)
+    cleaned = decode_and_clean_text(pack_text, 24000, active_lang_code=target_lang_code)
     if not cleaned or not _api_key:
         return cleaned
     rule = (
-        "أعد صياغة وترجمة النص بالكامل إلى اللغة العربية الفصحى فقط دون خلط أي لغة أخرى، مع الحفاظ على المعاني والمصطلحات التاريخية والعلمية بدقة."
+        "أعد صياغة وترجمة النص بالكامل إلى اللغة العربية الفصحى فقط دون خلط أي لغة أخرى، مع الحفاظ على المعاني والمصطلحات التاريخية والعلمية بدقة ودون اختصار."
         if target_lang_code == "ar"
         else (
-            "Write the entire text strictly in Tarifit Amazigh using Tifinagh script without mixing other languages."
+            "Write the entire text strictly in Tarifit Amazigh using Tifinagh script without mixing other languages or omitting details."
             if target_lang_code == "zgh"
-            else f"Rewrite/translate the entire text strictly and exclusively in {target_lang_name} without mixing any other language."
+            else f"Rewrite/translate the entire text strictly and exclusively in {target_lang_name} without mixing any other language or omitting details."
         )
     )
     out = ask_gemini(f"{rule}\n\n{cleaned}", _api_key)
-    return decode_and_clean_text(out or cleaned, 6000, active_lang_code=target_lang_code)
+    return decode_and_clean_text(out or cleaned, 24000, active_lang_code=target_lang_code)
 
 
 @st.cache_data(ttl=86400, show_spinner=False)
@@ -2244,8 +2436,8 @@ site_host = "tamazight-rif.streamlit" + ".app"
 site_url = f"https://{site_host}"
 
 
-def render_share_key(item_title, subtitle_override="", key_suffix=""):
-    lang_curr = st.session_state.get("selected_lang", "ar")
+def render_share_key(item_title, subtitle_override="", key_suffix="", doc_body_override="", doc_lang_override=None):
+    lang_curr = doc_lang_override or st.session_state.get("selected_lang", "ar")
     t_curr = UI.get(lang_curr, UI["ar"])
     clean_title = decode_and_clean_text(item_title, 240, active_lang_code=lang_curr)
     sub_curr = decode_and_clean_text(subtitle_override, 320, active_lang_code=lang_curr) or t_curr["sub"]
@@ -2294,16 +2486,26 @@ def render_share_key(item_title, subtitle_override="", key_suffix=""):
         )
         st.markdown(share_html, unsafe_allow_html=True)
         st.code(share_msg, language="text")
-        buf = build_identity_card_image(clean_title, sub_curr)
-        st.image(buf, caption=clean_title, use_container_width=True)
-        buf.seek(0)
-        st.download_button(
-            f"{t_curr['download_lbl']} (PNG)",
-            data=buf,
-            file_name=f"share_{lang_curr}.png",
-            mime="image/png",
-            key=f"dl_{open_key}",
-        )
+        if doc_body_override:
+            render_document_download(
+                clean_title,
+                doc_body_override,
+                doc_lang_code=lang_curr,
+                subtitle_text=sub_curr,
+                base_filename=f"share_{key_suffix or 'item'}",
+                key_prefix=f"sh_doc_{open_key}",
+            )
+        else:
+            buf = build_identity_card_image(clean_title, sub_curr)
+            st.image(buf, caption=clean_title, use_container_width=True)
+            buf.seek(0)
+            st.download_button(
+                f"{t_curr['download_lbl']} (PNG)",
+                data=buf,
+                file_name=f"share_{lang_curr}.png",
+                mime="image/png",
+                key=f"dl_{open_key}",
+            )
 
 
 def set_search_focus(focus_val):
@@ -2804,7 +3006,7 @@ elif section == T["nav"][1]:
             st.session_state.messages = list()
         for idx_m, msg in enumerate(st.session_state.messages):
             with st.chat_message(msg["role"]):
-                msg_clean = decode_and_clean_text(msg["content"], 6000, active_lang_code=lang_code)
+                msg_clean = decode_and_clean_text(msg["content"], 8000, active_lang_code=lang_code)
                 st.markdown(
                     f'<div dir="{content_dir}" style="text-align:{text_align_ref};">{markdown_to_safe_html(msg_clean, lang_code)}</div>',
                     unsafe_allow_html=True,
@@ -2840,7 +3042,7 @@ elif section == T["nav"][1]:
                 )
                 ans = ask_gemini(f"{sys_prompt}\n\nQuestion: {safe_q}", api_key)
                 if ans:
-                    ans = decode_and_clean_text(ans, 6000, active_lang_code=lang_code)
+                    ans = decode_and_clean_text(ans, 8000, active_lang_code=lang_code)
                     st.markdown(
                         f'<div dir="{content_dir}" style="text-align:{text_align_ref};">{markdown_to_safe_html(ans, lang_code)}</div>',
                         unsafe_allow_html=True,
@@ -2868,16 +3070,20 @@ elif section == T["nav"][2]:
                     )
                 )
                 audit_prompt = (
-                    f"Analyze the following text rationally and objectively. {lang_rule} Identify factual errors, unsupported claims, or chronological/geographical distortions, and provide a structured, evidence-based evaluation citing sources:\n\n{decode_and_clean_text(suspect_text.strip(), 2000)}"
+                    f"Analyze the following text rationally and objectively. {lang_rule} Identify factual errors, unsupported claims, or chronological/geographical distortions, and provide a complete, structured, evidence-based evaluation citing sources without truncation:\n\n{decode_and_clean_text(suspect_text.strip(), 2000)}"
                 )
                 res_txt = ask_gemini(audit_prompt, api_key)
                 if res_txt:
-                    res_txt = decode_and_clean_text(res_txt, 8000, active_lang_code=lang_code)
-                    render_styled_card(title_txt=T["nav"][2], body_txt=res_txt)
-                    render_share_key(T["nav"][2], subtitle_override=res_txt[:240], key_suffix="audit")
-                    st.download_button(T["download_lbl"], data=res_txt, file_name=f"fact_check_{lang_code}.txt")
+                    res_txt = decode_and_clean_text(res_txt, 24000, active_lang_code=lang_code)
+                    st.session_state["last_audit_txt"] = res_txt
                 else:
                     st.error(T["req_error"])
+
+        if st.session_state.get("last_audit_txt"):
+            aud_txt = decode_and_clean_text(st.session_state["last_audit_txt"], 24000, active_lang_code=lang_code)
+            render_styled_card(title_txt=T["nav"][2], body_txt=aud_txt)
+            render_share_key(T["nav"][2], subtitle_override=aud_txt[:240], key_suffix="audit", doc_body_override=aud_txt, doc_lang_override=lang_code)
+            render_document_download(T["nav"][2], aud_txt, doc_lang_code=lang_code, base_filename="fact_check", key_prefix="dl_audit")
 
 elif section == T["nav"][3]:
     st.subheader(f"{T['nav'][3]} ({T['name']})")
@@ -2909,19 +3115,20 @@ elif section == T["nav"][3]:
                     else f"Write the complete dossier strictly and exclusively in {target_un_lang} without mixing other languages."
                 )
                 doc_prompt = (
-                    f"Draft a complete, detailed, and formal diplomatic and academic dossier strictly in {target_un_lang} "
+                    f"Draft a complete, comprehensive, and formal diplomatic and academic dossier strictly in {target_un_lang} "
                     f"suitable for submission to: {dossier_type}.\n"
                     f"Subject: {subj_clean}\n"
                     f"{lang_instruction}\n"
-                    "Do NOT truncate or summarize prematurely; write every section thoroughly:\n"
+                    "Do NOT truncate, abbreviate, or summarize prematurely; write every section thoroughly with full analytical depth and institutional completeness:\n"
                     "1. Executive Summary (الملخص التنفيذي)\n"
                     "2. Verified Evidence & Historical/Archaeological Sources (الأدلة المثبتة والمصادر)\n"
                     "3. Contextual & Geostrategic Analysis (التحليل السياقي)\n"
-                    "4. International Protection & Institutional Recommendations (التوصيات الدولية)"
+                    "4. International Protection & Institutional Recommendations (التوصيات الدولية)\n"
+                    "5. Conclusion & Formal Commitment (الخاتمة)"
                 )
                 res_txt = ask_gemini(doc_prompt, api_key)
                 if res_txt:
-                    cleaned_full = decode_and_clean_text(res_txt, 16000, active_lang_code=out_lang_code)
+                    cleaned_full = decode_and_clean_text(res_txt, 24000, active_lang_code=out_lang_code)
                     st.session_state["last_dossier_title"] = subj_clean
                     st.session_state["last_dossier_body"] = cleaned_full
                     st.session_state["last_dossier_type"] = dossier_type
@@ -2946,13 +3153,8 @@ elif section == T["nav"][3]:
                 f'</div>'
             )
             st.markdown(card_html, unsafe_allow_html=True)
-            render_share_key(d_title, subtitle_override=d_type, key_suffix="dossier")
-            st.download_button(
-                T["download_lbl"],
-                data=d_body,
-                file_name=f"dossier_{datetime.now().strftime('%Y%m%d')}.txt",
-                use_container_width=True,
-            )
+            render_share_key(d_title, subtitle_override=d_type, key_suffix="dossier", doc_body_override=d_body, doc_lang_override=d_lang_c)
+            render_document_download(d_title, d_body, doc_lang_code=d_lang_c, subtitle_text=d_type, base_filename="dossier", key_prefix="dl_dossier")
 
 elif section == T["nav"][4]:
     st.subheader(f"{T['nav'][4]} ({T['name']})")
@@ -2974,12 +3176,12 @@ elif section == T["nav"][4]:
                     )
                 )
                 v_prompt = (
-                    f"Create a clear, structured documentary video script ({vid_duration}) about: {vid_clean}. {lang_rule}\n"
-                    "Include title, scene-by-scene visual and narration breakdown, and cited archaeological, historical, or genetic sources."
+                    f"Create a complete, detailed documentary video script ({vid_duration}) about: {vid_clean}. {lang_rule}\n"
+                    "Do not abbreviate or cut short; include title, full scene-by-scene visual and narration breakdown, and cited archaeological, historical, or genetic sources."
                 )
                 res_txt = ask_gemini(v_prompt, api_key)
                 if res_txt:
-                    res_txt = decode_and_clean_text(res_txt, 10000, active_lang_code=lang_code)
+                    res_txt = decode_and_clean_text(res_txt, 24000, active_lang_code=lang_code)
                     st.session_state["last_doc_script"] = res_txt
                     st.session_state["last_doc_title"] = vid_clean
                     st.session_state["last_doc_dur"] = vid_duration
@@ -2991,33 +3193,39 @@ elif section == T["nav"][4]:
             d_tit = decode_and_clean_text(st.session_state.get("last_doc_title", T["nav"][4]), 240, active_lang_code=lang_code)
             d_dur = st.session_state.get("last_doc_dur", "")
             render_styled_card(title_txt=d_tit, body_txt=d_txt)
-            render_share_key(d_tit, subtitle_override=d_dur, key_suffix="video")
+            render_share_key(d_tit, subtitle_override=d_dur, key_suffix="video", doc_body_override=d_txt, doc_lang_override=lang_code)
             render_ondemand_audio(d_txt, T["tts"], f"doc_{lang_code}_{stable_key_id((d_tit,))}", T["audio_btn"])
-            st.download_button(T["download_lbl"], data=d_txt, file_name=f"script_{lang_code}.txt")
+            render_document_download(d_tit, d_txt, doc_lang_code=lang_code, subtitle_text=d_dur, base_filename="script", key_prefix="dl_video")
 
 elif section == T["nav"][5]:
     st.subheader(f"{T['nav'][5]} ({T['name']})")
     source_myths = AR_MYTH_BUSTERS if lang_code == "ar" else MYTH_BUSTERS
     for idx, m in enumerate(source_myths):
         m_title = decode_and_clean_text(m["myth"], 260, active_lang_code=lang_code)
-        m_fact = decode_and_clean_text(m["fact"], 1500, active_lang_code=lang_code)
-        m_src = decode_and_clean_text(m["sources"], 350, active_lang_code=lang_code)
+        m_fact = decode_and_clean_text(m["fact"], 2000, active_lang_code=lang_code)
+        m_src = decode_and_clean_text(m["sources"], 400, active_lang_code=lang_code)
         if lang_code not in ("ar", "en") and api_key:
             m_title = translate_ui_block(m_title, lang_code, T["name"], api_key, _key_sig=api_sig)
             m_fact = translate_ui_block(m_fact, lang_code, T["name"], api_key, _key_sig=api_sig)
             m_src = translate_ui_block(m_src, lang_code, T["name"], api_key, _key_sig=api_sig)
-        plain_text = f"{T['myth_lbl']}: {m_title}\n\n{T['fact_lbl']}: {m_fact}\n\n{T['sources_lbl']}: {m_src}"
+        full_myth_body = f"{T['fact_lbl']}: {m_fact}\n\n{T['sources_lbl']}: {m_src}"
         if render_title_toggle(m_title, f"myth_open_{lang_code}_{idx}", badge_txt=T["myth_lbl"]):
             render_styled_card(
                 title_txt=f"{T['myth_lbl']}: {m_title}",
                 body_txt=f"{T['fact_lbl']}: {m_fact}",
-                footer_html=f"{sanitize_text(T['sources_lbl'], 80)}: {wrap_latin_spans(sanitize_text(m_src, 350))}",
+                footer_html=f"{sanitize_text(T['sources_lbl'], 80)}: {wrap_latin_spans(sanitize_text(m_src, 400))}",
             )
             c_s, c_d = st.columns((1, 1))
             with c_s:
-                render_share_key(m_title, subtitle_override=m_fact[:240], key_suffix=f"myth_{idx}")
+                render_share_key(m_title, subtitle_override=m_fact[:240], key_suffix=f"myth_{idx}", doc_body_override=full_myth_body, doc_lang_override=lang_code)
             with c_d:
-                st.download_button(T["download_lbl"], data=plain_text, file_name=f"myth_{lang_code}_{idx+1}.txt", key=f"dl_m_{idx}")
+                render_document_download(
+                    f"{T['myth_lbl']}: {m_title}",
+                    full_myth_body,
+                    doc_lang_code=lang_code,
+                    base_filename=f"myth_{idx+1}",
+                    key_prefix=f"dl_m_{idx}",
+                )
 
 elif section == T["nav"][6]:
     st.subheader(f"{T['nav'][6]} ({T['name']})")
@@ -3123,7 +3331,8 @@ elif section == T["nav"][9]:
         )
         if daily:
             render_styled_card(title_txt=today, body_txt=daily)
-            render_share_key(today, subtitle_override=daily[:240], key_suffix="briefing")
+            render_share_key(today, subtitle_override=daily[:240], key_suffix="briefing", doc_body_override=daily, doc_lang_override=lang_code)
+            render_document_download(f"{today} — {T['nav'][9]}", daily, doc_lang_code=lang_code, base_filename="briefing", key_prefix="dl_brief")
         txt = st.text_area(T["tr_ph"], height=72, max_chars=1500, label_visibility="collapsed", placeholder=T["tr_ph"])
         if st.button(T["tr_btn"]) and txt.strip():
             txt_clean = decode_and_clean_text(txt.strip(), 1500)
@@ -3132,9 +3341,10 @@ elif section == T["nav"][9]:
                 api_key,
             )
             if res_txt:
-                res_txt_loc = decode_and_clean_text(res_txt, 6000, active_lang_code=lang_code)
+                res_txt_loc = decode_and_clean_text(res_txt, 12000, active_lang_code=lang_code)
                 render_styled_card(title_txt=T["tr_btn"], body_txt=res_txt_loc)
-                render_share_key(txt_clean[:120], subtitle_override=res_txt_loc[:240], key_suffix="tr_res")
+                render_share_key(txt_clean[:120], subtitle_override=res_txt_loc[:240], key_suffix="tr_res", doc_body_override=res_txt_loc, doc_lang_override=lang_code)
+                render_document_download(T["tr_btn"], res_txt_loc, doc_lang_code=lang_code, base_filename="translation", key_prefix="dl_tr")
     else:
         st.warning(T["api_missing"])
 
@@ -3209,7 +3419,8 @@ elif section == T["nav"][10]:
                 api_key,
                 _key_sig=api_sig,
             )
-            render_styled_card(body_txt=loc_last_pack[:6000])
+            render_styled_card(body_txt=loc_last_pack[:24000])
+            render_document_download(T["nav"][10], loc_last_pack, doc_lang_code=lang_code, base_filename="publish_pack", key_prefix="dl_pack")
 
         pending_list = load_json_list(PENDING_FILE, get_secret)
         if pending_list:
@@ -3253,13 +3464,13 @@ elif section == T["nav"][10]:
         for lg in recent_logs:
             log_ts = lg.get("timestamp") or lg.get("date") or ""
             log_title_raw = decode_and_clean_text(str(lg.get("title") or lg.get("entry") or ""), 240)
-            log_detail_raw = decode_and_clean_text(str(lg.get("pack") or lg.get("details") or ""), 3000)
+            log_detail_raw = decode_and_clean_text(str(lg.get("pack") or lg.get("details") or ""), 24000)
             log_channel = lg.get("channel") or lg.get("source") or ""
             log_title_loc = localize_site_entry(log_title_raw, log_detail_raw, "", lang_code, T["name"], api_key, _key_sig=api_sig)[0]
             log_detail_loc = localize_publish_pack(log_detail_raw, lang_code, T["name"], api_key, _key_sig=api_sig)
             render_styled_card(
                 title_txt=f"{log_ts} | {log_title_loc}",
-                body_txt=log_detail_loc[:3000],
+                body_txt=log_detail_loc[:24000],
                 footer_html=wrap_latin_spans(sanitize_text(str(log_channel), 60)),
             )
 
