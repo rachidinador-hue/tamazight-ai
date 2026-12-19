@@ -75,25 +75,124 @@ SUBSCRIBERS_FILE = _AE_SUBS
 SAT_SURVEY_FILE = "rif_sat_survey_candidates.json"
 
 st.set_page_config(
-    page_title="Portail Mondial du Rif & de l'Identité Amazighe",
+    page_title="Rif & Amazigh Heritage Portal",
     page_icon="ⵣ",
     layout="wide",
 )
 
-LANG_PIPELINE_VERSION = "v53_complete_title_and_lang_fix"
+LANG_PIPELINE_VERSION = "v60_strict_per_language_isolation"
 NEUTRAL_FALLBACK_LAT = 35.1681
 NEUTRAL_FALLBACK_LON = -2.9335
 
 RIF_SURVEY_SECTORS = (
-    {"id": "amejjaou_coast", "name_ar": "ساحل أمجاو وإفري أودادان (آيت سعيد)", "name_en": "Amejjaou & Ifri Oudadane Coast", "name_fr": "Côte d'Amejjaou et Ifri Oudadane", "lat": 35.0665, "lon": -3.4920, "span": 0.045},
-    {"id": "oued_kert_basin", "name_ar": "حوض واد كرت والمدافن الصخرية", "name_en": "Oued Kert Basin & Tumuli Zone", "name_fr": "Bassin de l'Oued Kert et zone des tumulus", "lat": 35.1450, "lon": -3.5450, "span": 0.055},
-    {"id": "afsou_ifri_nammar", "name_ar": "هضبة أفسو ومحيط إفري ن عمار", "name_en": "Afsou & Ifri n'Ammar Plateau", "name_fr": "Plateau d'Afsou et environs d'Ifri n'Ammar", "lat": 34.8750, "lon": -3.6450, "span": 0.050},
-    {"id": "nekor_ajdir", "name_ar": "سهل ومرتفعات نكور وأجدير", "name_en": "Nekor Valley & Ajdir Highlands", "name_fr": "Vallée du Nekor et hauteurs d'Ajdir", "lat": 35.1750, "lon": -3.8550, "span": 0.055},
-    {"id": "gourougou_tazuda", "name_ar": "كتلة غوروغو وتازودا ومحيطها", "name_en": "Gourougou & Tazuda Massif", "name_fr": "Massif du Gourougou et Tazuda", "lat": 35.2450, "lon": -2.9850, "span": 0.050},
-    {"id": "beni_bouayach_targuist", "name_ar": "مرتفعات الريف الأوسط والممرات الجبلية", "name_en": "Central Rif Mountain Corridors", "name_fr": "Couloirs montagneux du Rif central", "lat": 34.9600, "lon": -3.9200, "span": 0.060},
-    {"id": "east_oran_trara", "name_ar": "الامتداد الشرقي شرق وهران وترارة", "name_en": "Eastern Arc East of Oran & Trara", "name_fr": "Arc oriental à l'est d'Oran et Trara", "lat": 35.6900, "lon": -0.6300, "span": 0.140},
-    {"id": "south_fes_meknes", "name_ar": "الامتداد الجنوبي جنوب فاس ومكناس", "name_en": "Southern Arc South of Fez & Meknes", "name_fr": "Arc méridional au sud de Fès et de Meknès", "lat": 33.7800, "lon": -5.3200, "span": 0.140},
-    {"id": "atlantic_rif_lixus", "name_ar": "الواجهة الأطلسية ليكسوس والعرائش", "name_en": "Atlantic Rim Lixus & Larache", "name_fr": "Façade atlantique de Lixus et Larache", "lat": 35.1997, "lon": -6.1106, "span": 0.080},
+    {
+        "id": "amejjaou_coast",
+        "name_ar": "ساحل أمجاو وإفري أودادان (آيت سعيد)",
+        "name_en": "Amejjaou & Ifri Oudadane Coast (Ait Said)",
+        "name_fr": "Côte d'Amejjaou et Ifri Oudadane (Aït Saïd)",
+        "name_es": "Costa de Amejjaou e Ifri Oudadane (Ait Said)",
+        "name_nl": "Kust van Amejjaou en Ifri Oudadane (Ait Said)",
+        "name_de": "Küste von Amejjaou und Ifri Oudadane (Ait Said)",
+        "lat": 35.0665,
+        "lon": -3.4920,
+        "span": 0.045,
+    },
+    {
+        "id": "oued_kert_basin",
+        "name_ar": "حوض واد كرت والمدافن الصخرية",
+        "name_en": "Oued Kert Basin & Tumuli Zone",
+        "name_fr": "Bassin de l'Oued Kert et zone des tumulus",
+        "name_es": "Cuenca del Uadi Kert y zona de túmulos",
+        "name_nl": "Bekken van de Oued Kert en tumuli-zone",
+        "name_de": "Becken des Oued Kert und Tumuli-Zone",
+        "lat": 35.1450,
+        "lon": -3.5450,
+        "span": 0.055,
+    },
+    {
+        "id": "afsou_ifri_nammar",
+        "name_ar": "هضبة أفسو ومحيط إفري ن عمار",
+        "name_en": "Afsou Plateau & Ifri n'Ammar Surroundings",
+        "name_fr": "Plateau d'Afsou et environs d'Ifri n'Ammar",
+        "name_es": "Meseta de Afsou y alrededores de Ifri n'Ammar",
+        "name_nl": "Plateau van Afsou en omgeving van Ifri n'Ammar",
+        "name_de": "Plateau von Afsou und Umgebung von Ifri n'Ammar",
+        "lat": 34.8750,
+        "lon": -3.6450,
+        "span": 0.050,
+    },
+    {
+        "id": "nekor_ajdir",
+        "name_ar": "سهل ومرتفعات نكور وأجدير",
+        "name_en": "Nekor Valley & Ajdir Highlands",
+        "name_fr": "Vallée du Nekor et hauteurs d'Ajdir",
+        "name_es": "Valle del Nekor y alturas de Ajdir",
+        "name_nl": "Nekor-vallei en hoogland van Ajdir",
+        "name_de": "Nekor-Tal und Hochland von Ajdir",
+        "lat": 35.1750,
+        "lon": -3.8550,
+        "span": 0.055,
+    },
+    {
+        "id": "gourougou_tazuda",
+        "name_ar": "كتلة غوروغو وتازودا ومحيطها",
+        "name_en": "Gourougou & Tazuda Massif",
+        "name_fr": "Massif du Gourougou et Tazuda",
+        "name_es": "Macizo del Gurugú y Tazuda",
+        "name_nl": "Massief van Gourougou en Tazuda",
+        "name_de": "Massiv von Gourougou und Tazuda",
+        "lat": 35.2450,
+        "lon": -2.9850,
+        "span": 0.050,
+    },
+    {
+        "id": "beni_bouayach_targuist",
+        "name_ar": "مرتفعات الريف الأوسط والممرات الجبلية",
+        "name_en": "Central Rif Mountain Corridors",
+        "name_fr": "Couloirs montagneux du Rif central",
+        "name_es": "Corredores montañosos del Rif central",
+        "name_nl": "Bergcorridors van de Centrale Rif",
+        "name_de": "Gebirgskorridore des Zentralen Rif",
+        "lat": 34.9600,
+        "lon": -3.9200,
+        "span": 0.060,
+    },
+    {
+        "id": "east_oran_trara",
+        "name_ar": "الامتداد الشرقي شرق وهران وترارة",
+        "name_en": "Eastern Arc East of Oran & Trara",
+        "name_fr": "Arc oriental à l'est d'Oran et Trara",
+        "name_es": "Arco oriental al este de Orán y Trara",
+        "name_nl": "Oostelijke boog ten oosten van Oran en Trara",
+        "name_de": "Östlicher Bogen östlich von Oran und Trara",
+        "lat": 35.6900,
+        "lon": -0.6300,
+        "span": 0.140,
+    },
+    {
+        "id": "south_fes_meknes",
+        "name_ar": "الامتداد الجنوبي جنوب فاس ومكناس",
+        "name_en": "Southern Arc South of Fez & Meknes",
+        "name_fr": "Arc méridional au sud de Fès et de Meknès",
+        "name_es": "Arco meridional al sur de Fez y Mequínez",
+        "name_nl": "Zuidelijke boog ten zuiden van Fez en Meknes",
+        "name_de": "Südlicher Bogen südlich von Fès und Meknès",
+        "lat": 33.7800,
+        "lon": -5.3200,
+        "span": 0.140,
+    },
+    {
+        "id": "atlantic_rif_lixus",
+        "name_ar": "الواجهة الأطلسية ليكسوس والعرائش",
+        "name_en": "Atlantic Rim Lixus & Larache",
+        "name_fr": "Façade atlantique de Lixus et Larache",
+        "name_es": "Frente atlántico de Lixus y Larache",
+        "name_nl": "Atlantische zone van Lixus en Larache",
+        "name_de": "Atlantischer Raum von Lixus und Larache",
+        "lat": 35.1997,
+        "lon": -6.1106,
+        "span": 0.080,
+    },
 )
 
 CATEGORY_ORDER = ("fortress", "capital", "cave", "zenata")
@@ -183,8 +282,14 @@ def get_sector_label(sec_dict, lang_c):
         return sec_dict.get("name_ar") or sec_dict.get("name_fr") or sec_dict.get("name_en") or ""
     if lang_c == "fr":
         return sec_dict.get("name_fr") or sec_dict.get("name_ar") or sec_dict.get("name_en") or ""
+    if lang_c == "es":
+        return sec_dict.get("name_es") or sec_dict.get("name_fr") or sec_dict.get("name_en") or ""
+    if lang_c == "nl":
+        return sec_dict.get("name_nl") or sec_dict.get("name_en") or sec_dict.get("name_fr") or ""
+    if lang_c == "de":
+        return sec_dict.get("name_de") or sec_dict.get("name_fr") or sec_dict.get("name_en") or ""
     if lang_c == "zgh":
-        return transliterate_latin_runs_to_tifinagh(sec_dict.get("name_fr") or sec_dict.get("name_en") or "")
+        return transliterate_latin_runs_to_tifinagh(sec_dict.get("name_en") or sec_dict.get("name_fr") or "")
     return sec_dict.get("name_en") or sec_dict.get("name_fr") or ""
 
 
@@ -626,7 +731,7 @@ UI = {
         "invalid_email": "ⵉⵎⴰⵢⵍ ⵓⵔ ⵉⵖⵉⵢⵏ.",
         "exists_email": "ⵜⵣⵎⵎⴻⵎⴷ ⵢⴰⴷ ⴳ ⵜⴱⵔⴰⵜ.",
         "sub_ok": "ⵉⵜⵜⵓⵣⵎⵎⴻⵎ ⵓⵣⵎⵎⴻⵎ ⵏⵏⴽ ⵙ ⵓⵎⵓⵔⵙ.",
-        "api_missing": "ⴰⵎⴰⴹⴰⵍ ⵓⵔ ⵉⵍⵍⵉ ⴰⵔ ⴷⴰⵖ (GEMINI_API_KEY).",
+        "api_missing": "ⴰⵎⴰⴹⴰⵍ ⵓⵔ ⵉⵍⵍⵉ ⴰⵔ ⴷⴰⵖ.",
         "req_error": "ⵓⵔ ⵏⵣⵎⵉⵔ ⴰⴷ ⵏⵙⵡⵓⵔⵉ ⴰⵙⵓⵜⵔ ⴰⵔ ⴷⴰⵖ.",
         "loading_lbl": "ⵉⵜⵜⵓⵙⵡⵓⵔⴰ...",
         "prev_page": "◀ ⴰⵣⵡⴰⵔ",
@@ -1008,36 +1113,28 @@ AR_CANONICAL_REPLACEMENTS = (
     (r"مكناسة", "مكناس"),
 )
 
-FR_ENGLISH_LEAKS = (
+FR_FOREIGN_REPLACEMENTS = (
     (r"\bGoogle Maps\b", "Carte géographique"),
     (r"\bSatellite Scenes\b", "Scènes satellitaires"),
     (r"\bSpatial Proximity\b", "Proximité spatiale"),
     (r"\bElevation & Slope\b", "Altitude et pente"),
     (r"\bCoordinates\b", "Coordonnées"),
     (r"\bCandidate\b", "Candidat"),
-    (r"\bNo satellite scan run yet for this language\.\s*Click\s*['\"]?Run Satellite Scan Now['\"]?\s*to start\.?", "Aucun scan satellitaire n'a encore été effectué. Cliquez sur « Lancer le scan satellitaire » pour démarrer."),
-    (r"\bNo publication log available yet\.?", "Aucun journal de publication disponible pour le moment."),
-    (r"\bNo new items generated yet\.?", "Aucun nouvel élément généré pour le moment."),
-    (r"\bAdded\b", "Ajouté"),
-    (r"\bNew topic\b", "Nouveau sujet"),
-    (r"\bProposed update for published topic\b", "Mise à jour proposée pour un sujet publié"),
-    (r"\bApprove & Publish\b", "Approuver et publier"),
-    (r"\bDiscard\b", "Supprimer"),
-    (r"\bSources\b", "Sources"),
-    (r"\bTarifit\b", "Tarifit"),
-    (r"\bTifinagh\b", "Tifinagh"),
-    (r"\bLatin\b", "Latin"),
-    (r"\bArchive\b", "Archive"),
-    (r"\bDocument\b", "Document"),
-    (r"\bLog\b", "Journal"),
     (r"\bDEM Unavailable\b", "Modèle d'élévation indisponible"),
     (r"\bOpen-Elevation DEM\b", "Modèle d'élévation Open-Elevation"),
     (r"\bOpen-Meteo DEM\b", "Modèle d'élévation Open-Meteo"),
     (r"\bEarth Search STAC\b", "Catalogue satellitaire STAC"),
-    (r"\bSentinel-2\b", "Sentinel-2"),
     (r"\bSentinel-1 SAR\b", "Radar Sentinel-1"),
-    (r"\bLandsat\b", "Landsat"),
     (r"\bINSAP\b", "INSAP"),
+)
+
+EN_FOREIGN_REPLACEMENTS = (
+    (r"\bCarte géographique\b", "Map Link"),
+    (r"\bScènes satellitaires\b", "Satellite Scenes"),
+    (r"\bProximité spatiale\b", "Spatial Proximity"),
+    (r"\bAltitude et pente\b", "Elevation & Slope"),
+    (r"\bCoordonnées\b", "Coordinates"),
+    (r"\bCandidat\b", "Candidate"),
 )
 
 _EN_MARKERS = {
@@ -1045,6 +1142,12 @@ _EN_MARKERS = {
     "was", "were", "is", "are", "ancient", "caves", "coast", "mountains",
     "ruins", "fortress", "heartland", "kingdoms", "continuity", "sources",
     "historical", "royal", "capital", "corridor", "estuary", "tumuli",
+}
+
+_FR_MARKERS = {
+    "le", "la", "les", "des", "du", "de", "et", "en", "dans", "pour", "avec",
+    "sur", "au", "aux", "est", "sont", "était", "étaient", "ancienne", "ancien",
+    "grotte", "forteresse", "capitale", "royaume", "maures", "rif", "littoral",
 }
 
 
@@ -1072,6 +1175,36 @@ def _looks_like_untranslated_english(text_val):
     if len(words) < 3:
         return hits >= 1
     return (hits / max(1, len(words))) >= 0.22
+
+
+def _looks_like_french_in_non_fr(text_val):
+    s = str(text_val or "").strip()
+    if len(s) < 10:
+        return False
+    if any(0x2D30 <= ord(ch) <= 0x2D7F for ch in s) or re.search(r"[\u0600-\u06FF]", s):
+        return False
+    words = re.findall(r"[A-Za-zÀ-ÿ']+", s.lower())
+    if not words:
+        return False
+    hits = sum(1 for w in words if w in _FR_MARKERS)
+    return (hits / max(1, len(words))) >= 0.24
+
+
+def _needs_target_language(text_val, target_lang_code):
+    s = str(text_val or "").strip()
+    if not s:
+        return False
+    if target_lang_code == "ar":
+        return not bool(re.search(r"[\u0600-\u06FF]", s))
+    if target_lang_code == "zgh":
+        return not any(0x2D30 <= ord(ch) <= 0x2D7F for ch in s)
+    if target_lang_code == "fr":
+        return _looks_like_untranslated_english(s)
+    if target_lang_code == "en":
+        return _looks_like_french_in_non_fr(s)
+    if target_lang_code in ("es", "nl", "de"):
+        return _looks_like_untranslated_english(s) or _looks_like_french_in_non_fr(s)
+    return False
 
 
 def stable_key_id(parts):
@@ -1127,7 +1260,7 @@ def purify_for_active_lang(text_val, active_lang_code):
         s = re.sub(r"\bSAR\b", "الرادار", s)
         s = re.sub(r"\s{2,}", " ", s)
     elif active_lang_code == "fr":
-        for pat, rep in FR_ENGLISH_LEAKS:
+        for pat, rep in FR_FOREIGN_REPLACEMENTS:
             s = re.sub(pat, rep, s)
         kept_clauses = []
         for clause in re.split(r"(?<=[!?;:])\s+|\s+—\s+", s):
@@ -1137,6 +1270,19 @@ def purify_for_active_lang(text_val, active_lang_code):
         if kept_clauses:
             s = " ".join(kept_clauses)
         elif _looks_like_untranslated_english(s):
+            return ""
+        s = re.sub(r"\s{2,}", " ", s)
+    elif active_lang_code == "en":
+        for pat, rep in EN_FOREIGN_REPLACEMENTS:
+            s = re.sub(pat, rep, s)
+        kept_clauses = []
+        for clause in re.split(r"(?<=[!?;:])\s+|\s+—\s+", s):
+            c_strip = clause.strip()
+            if c_strip and not _looks_like_french_in_non_fr(c_strip):
+                kept_clauses.append(c_strip)
+        if kept_clauses:
+            s = " ".join(kept_clauses)
+        elif _looks_like_french_in_non_fr(s):
             return ""
         s = re.sub(r"\s{2,}", " ", s)
     elif active_lang_code == "zgh":
@@ -1215,10 +1361,13 @@ def filter_entries_for_lang(entries, target_lang_code):
             if bucket in ("zgh", "latin"):
                 out.append(item)
         elif target_lang_code == "en":
-            if bucket in ("latin", "neutral"):
+            if bucket in ("latin", "neutral") and not _looks_like_french_in_non_fr(combined_txt):
                 out.append(item)
-        elif target_lang_code in ("fr", "es", "nl", "de"):
+        elif target_lang_code == "fr":
             if bucket in ("latin", "neutral") and not _looks_like_untranslated_english(combined_txt):
+                out.append(item)
+        elif target_lang_code in ("es", "nl", "de"):
+            if bucket in ("latin", "neutral") and not _looks_like_untranslated_english(combined_txt) and not _looks_like_french_in_non_fr(combined_txt):
                 out.append(item)
     return out
 
@@ -1303,7 +1452,7 @@ def check_persistence_status(secret_fn=None):
             return _ae_check_persist(secret_fn)
         except Exception as e:
             return False, str(e)
-    return False, "Mode de sauvegarde locale activé"
+    return False, "Sauvegarde locale activée"
 
 
 def commit_archive_entries(items, secret_fn=None):
@@ -1382,9 +1531,7 @@ def ensure_display_title(title_val, site_dict=None, active_lang_code="fr", fallb
         d.get("titre"),
     ):
         txt = decode_and_clean_text(str(cand or ""), 240, active_lang_code=active_lang_code).strip()
-        if active_lang_code == "fr" and txt and _looks_like_untranslated_english(txt):
-            txt = ""
-        if txt:
+        if txt and not _needs_target_language(txt, active_lang_code):
             return txt
 
     fact_clean = decode_and_clean_text(str(d.get("fact") or ""), 280, active_lang_code=active_lang_code).strip()
@@ -1403,12 +1550,24 @@ def ensure_display_title(title_val, site_dict=None, active_lang_code="fr", fallb
             return f"موقع مرصود ({lat_v:.4f}، {lon_v:.4f})"
         if active_lang_code == "en":
             return f"Documented Site ({lat_v:.4f}, {lon_v:.4f})"
+        if active_lang_code == "es":
+            return f"Sitio documentado ({lat_v:.4f}, {lon_v:.4f})"
+        if active_lang_code == "nl":
+            return f"Gedocumenteerde locatie ({lat_v:.4f}, {lon_v:.4f})"
+        if active_lang_code == "de":
+            return f"Dokumentierte Stätte ({lat_v:.4f}, {lon_v:.4f})"
         return f"Site documenté ({lat_v:.4f}, {lon_v:.4f})"
 
     if active_lang_code == "ar":
         return f"موقع رقم {fallback_idx}"
     if active_lang_code == "en":
         return f"Site #{fallback_idx}"
+    if active_lang_code == "es":
+        return f"Sitio n.º {fallback_idx}"
+    if active_lang_code == "nl":
+        return f"Locatie nr. {fallback_idx}"
+    if active_lang_code == "de":
+        return f"Stätte Nr. {fallback_idx}"
     return f"Site n° {fallback_idx}"
 
 
@@ -1613,6 +1772,192 @@ BASE_KB = (
     {"category": "zenata", "title": "Beni Snous, Trara & East of Oran", "tifinagh": "ⴰⵢⵜ ⵙⵏⵓⵙ", "img_query": "Trara mountains", "fact": "Eastern continuum of the Greater Rifian-Zenati sphere extending from Trara and Beni Snous past Oran eastwards.", "tarifit": "ⴰⵢⵜ ⵙⵏⵓⵙ ⴷ ⵜⵔⴰⵔⴰ", "sources": "Edmond Destaing (1907); Ibn Khaldun", "lat": 35.6900, "lon": -0.6300, "loc_precision": "regional_zone", "date_added": "2026-01-01"},
     {"category": "zenata", "title": "Eastern Oran Coastal & Dahra Arc", "tifinagh": "ⴰⴳⵎⵎⵓⴹ ⵏ ⵡⴰⵀⵔⴰⵏ", "img_query": "Oran coast", "fact": "Eastern coastal and highland arc extending east of Oran along the northern Maghrebi continuum.", "tarifit": "ⴰⴳⵎⵎⵓⴹ ⵏ ⵡⴰⵀⵔⴰⵏ", "sources": "Ibn Khaldun", "lat": 35.7500, "lon": 0.1500, "loc_precision": "regional_zone", "date_added": "2026-01-01"},
 )
+
+AR_SITE_TRANSLATIONS = {
+    "Amejjaou Historical Fortress": {
+        "title": "قلعة أمجاو التاريخية",
+        "fact": "حصن ريفي ساحلي استراتيجي في أمجاو (آيت سعيد) يطل على بحر البوران، ويدافع عن الملاحة والسيادة الريفية عبر حوضي نكور وكرت.",
+        "sources": "البكري (1068)؛ التراث الأثري الريفي",
+    },
+    "Ifri Oudadane Cave (Amejjaou)": {
+        "title": "مغارة إفري أودادان — أمجاو",
+        "fact": "أقدم حبوب العدس المدجّنة في شمال إفريقيا (7,600 سنة قبل الحاضر) على ساحل أمجاو (آيت سعيد).",
+        "sources": "لينشتادتر وآخرون (2012)",
+    },
+    "Volubilis (Walili) — Royal Capital of the Mauri": {
+        "title": "وليلي — العاصمة الملكية للمور",
+        "fact": "أسسها المور الأمازيغ الأصليون في القرن الثالث قبل الميلاد؛ وكانت عاصمة ملكية للملكين يوبا الثاني وبطليموس وتحمل نقوشاً ليبية-بربرية.",
+        "sources": "المعهد الوطني لعلوم الآثار والتراث؛ جودان (1987)",
+    },
+    "Meknes & Fez Corridor (Meknassa Zenata)": {
+        "title": "مجال فاس ومكناس وما وراءهما جنوباً (مكناسة الزناتية)",
+        "fact": "يحمل اسم حلف مكناسة الزناتي الأمازيغي، ويرتبط تاريخياً بالامتداد الريفي-الزناتي عبر تازة وفاس ومكناس وما وراءهما جنوباً.",
+        "sources": "ابن خلدون",
+    },
+    "Heartland of the Mauri (Central Rif & Mauretania Tingitana)": {
+        "title": "مهد المور (الريف الأوسط وموريطنية الطنجية)",
+        "fact": "يُعد الريف الأوسط المهد الأصلي للمور، السكان الأمازيغ الأصليين لموريطنية الطنجية.",
+        "sources": "سترابون؛ غابرييل كامبس",
+    },
+    "Ifri n'Ammar Cave (Afsou)": {
+        "title": "مغارة إفري ن عمار (أفسو)",
+        "fact": "175,000 سنة من الاستقرار البشري المتواصل وحليّ أصداف تعود إلى 82,000 سنة في أفسو.",
+        "sources": "المعهد الوطني لعلوم الآثار والتراث؛ المعهد الألماني للآثار",
+    },
+    "Oued Kert Estuary & Mauri Tumuli": {
+        "title": "مصب واد كرت ومدافن المور الميغاليتية",
+        "fact": "مدافن ميغاليتية أصلية للمور على امتداد واد كرت.",
+        "sources": "يوسف بوكبوط",
+    },
+    "Tafoughalt / Taforalt Cave": {
+        "title": "مغارة تافوغالت (مغارة الحمام)",
+        "fact": "حمض نووي قديم يعود إلى 15,000 سنة يؤكد الاستمرارية الجينية الأصلية المباشرة.",
+        "sources": "فان دي لوسدريشت وآخرون (2018)",
+    },
+    "Rusaddir & Tazuda Fortress (Gourougou)": {
+        "title": "روسادير وقلعة تازودا (غوروغو)",
+        "fact": "حواضر مور مستقلة وحصن جبلي كان يسك عملة محلية.",
+        "sources": "تقارير المعهد الوطني لعلوم الآثار والتراث",
+    },
+    "Ajdir & Emirate of Nekor (Al Hoceima)": {
+        "title": "أجدير وإمارة نكور (الحسيمة)",
+        "fact": "إمارة نكور (710م) وأجدير عاصمة جمهورية الريف الكونفدرالية (1921م).",
+        "sources": "البكري (1068)",
+    },
+    "Lixus (Larache) — Ancient Mauri Port": {
+        "title": "ليكسوس (العرائش) — ميناء المور القديم",
+        "fact": "مدينة ملكية مور كبرى وميناء أطلسي للملك يوبا الثاني يضم معابد أمازيغية ضخمة.",
+        "sources": "المعهد الوطني لعلوم الآثار والتراث؛ تاراديل",
+    },
+    "Ghomara & Western Rif Mountains": {
+        "title": "غمارة وجبال الريف الغربي",
+        "fact": "حلف أمازيغي عريق يمتد عبر جبال الريف الغربي.",
+        "sources": "ابن خلدون",
+    },
+    "Tingis (Tangier) & Achakar Caves": {
+        "title": "طنجة ومغارات أشقار",
+        "fact": "عاصمة موريطنية الطنجية والحد الغربي للمجال الريفي-الموري.",
+        "sources": "المعهد الوطني لعلوم الآثار والتراث؛ جودان (1958)",
+    },
+    "Beni Snous, Trara & East of Oran": {
+        "title": "بني سنوس وترارة وشرق وهران",
+        "fact": "الامتداد الشرقي للمجال الريفي-الزناتي الكبير من ترارة وبني سنوس إلى ما وراء وهران شرقاً.",
+        "sources": "إدموند ديستانغ (1907)؛ ابن خلدون",
+    },
+    "Southern Fez & Sais Foothills (Rif-Atlas Transition)": {
+        "title": "جنوب فاس وسفوح سايس (معبر الريف والأطلس)",
+        "fact": "مجال تواصل تاريخي وجغرافي يربط الحوض الريفي-الزناتي بالمرتفعات الجنوبية لفاس.",
+        "sources": "ابن خلدون؛ البكري",
+    },
+    "Southern Meknes & Zerhoun Rim": {
+        "title": "جنوب مكناس ومرتفعات زرهون وما وراءها",
+        "fact": "امتداد جنوبي لمجال مكناس ووليلي يربط السهول الخصبة بالمرتفعات الجنوبية.",
+        "sources": "المعهد الوطني لعلوم الآثار والتراث؛ ابن خلدون",
+    },
+    "Eastern Oran Coastal & Dahra Arc": {
+        "title": "ساحل شرق وهران ومرتفعات الظهرة",
+        "fact": "استمرارية ساحلية وجبلية شرقية تمتد من وهران نحو الظهرة والمدن الساحلية المتاخمة.",
+        "sources": "ابن خلدون؛ المصادر التاريخية المغاربية",
+    },
+    "Atlantic Rif Coast & Cap Spartel": {
+        "title": "ساحل الريف الأطلسي ورأس سبارطيل",
+        "fact": "النقطة الأطلسية الشمالية الرابطة بين مضيق جبل طارق وساحل العرائش وليكسوس.",
+        "sources": "سترابون؛ المعهد الوطني لعلوم الآثار والتراث",
+    },
+}
+
+FR_SITE_TRANSLATIONS = {
+    "Amejjaou Historical Fortress": {
+        "title": "Forteresse historique d'Amejjaou",
+        "fact": "Place forte côtière rifaine stratégique à Amejjaou (Aït Saïd) surplombant la mer d'Alboran et protégeant la navigation et la souveraineté rifaine entre le Nekor et le Kert.",
+        "sources": "Al-Bakri (1068) ; patrimoine archéologique rifain",
+    },
+    "Ifri Oudadane Cave (Amejjaou)": {
+        "title": "Grotte d'Ifri Oudadane — Amejjaou",
+        "fact": "Plus anciennes lentilles domestiquées d'Afrique du Nord (7 600 ans avant le présent) sur le littoral d'Amejjaou (Aït Saïd).",
+        "sources": "Linstädter et al. (2012)",
+    },
+    "Volubilis (Walili) — Royal Capital of the Mauri": {
+        "title": "Volubilis (Walili) — Capitale royale des Maures",
+        "fact": "Fondée par les Maures amazighs autochtones au IIIe siècle av. J.-C. ; capitale royale des rois Juba II et Ptolémée avec inscriptions libyco-berbères.",
+        "sources": "INSAP ; Jodin (1987)",
+    },
+    "Meknes & Fez Corridor (Meknassa Zenata)": {
+        "title": "Espace de Fès et Meknès vers le sud (Meknassa Zénètes)",
+        "fact": "Lié à la confédération amazighe zénète des Meknassa, dans le continuum rifain-zénète passant par Taza, Fès, Meknès et au-delà vers le sud.",
+        "sources": "Ibn Khaldoun",
+    },
+    "Southern Fez & Sais Foothills (Rif-Atlas Transition)": {
+        "title": "Sud de Fès et piémonts du Saïs",
+        "fact": "Arc historique et géographique méridional reliant l'espace rifain-zénète par Fès vers les reliefs situés au sud de la ville.",
+        "sources": "Ibn Khaldoun ; Al-Bakri",
+    },
+    "Southern Meknes & Zerhoun Rim": {
+        "title": "Sud de Meknès et rebord du Zerhoun",
+        "fact": "Extension méridionale autour de Meknès et du Zerhoun reliant les plaines septentrionales aux hauteurs du sud.",
+        "sources": "INSAP ; Ibn Khaldoun",
+    },
+    "Heartland of the Mauri (Central Rif & Mauretania Tingitana)": {
+        "title": "Berceau des Maures (Rif central et Maurétanie tingitane)",
+        "fact": "Le Rif central constitue le berceau ancestral des Maures, populations amazighes autochtones de la Maurétanie tingitane.",
+        "sources": "Strabon ; Gabriel Camps",
+    },
+    "Ifri n'Ammar Cave (Afsou)": {
+        "title": "Grotte d'Ifri n'Ammar (Afsou)",
+        "fact": "175 000 ans d'occupation humaine continue et parures de coquillages datées d'environ 82 000 ans à Afsou.",
+        "sources": "INSAP ; Institut archéologique allemand",
+    },
+    "Oued Kert Estuary & Mauri Tumuli": {
+        "title": "Embouchure de l'Oued Kert et tumulus maures",
+        "fact": "Tumulus mégalithiques maures autochtones le long de l'Oued Kert.",
+        "sources": "Youssef Bokbot",
+    },
+    "Tafoughalt / Taforalt Cave": {
+        "title": "Grotte de Tafoughalt (Taforalt)",
+        "fact": "ADN ancien vieux de 15 000 ans confirmant une continuité génétique autochtone directe.",
+        "sources": "Revue Science (2018)",
+    },
+    "Rusaddir & Tazuda Fortress (Gourougou)": {
+        "title": "Rusaddir et forteresse de Tazuda (Gourougou)",
+        "fact": "Cités maures indépendantes et place forte de montagne ayant frappé monnaie locale.",
+        "sources": "Rapports de l'INSAP",
+    },
+    "Ajdir & Emirate of Nekor (Al Hoceima)": {
+        "title": "Ajdir et Émirat de Nekor (Al Hoceïma)",
+        "fact": "Émirat de Nekor (710) et Ajdir, capitale de la République confédérale du Rif (1921).",
+        "sources": "Al-Bakri (1068)",
+    },
+    "Lixus (Larache) — Ancient Mauri Port": {
+        "title": "Lixus (Larache) — Ancien port maure",
+        "fact": "Grande cité royale maure et port atlantique du roi Juba II doté de temples amazighs monumentaux.",
+        "sources": "INSAP ; Tarradell",
+    },
+    "Atlantic Rif Coast & Cap Spartel": {
+        "title": "Littoral atlantique du Rif et cap Spartel",
+        "fact": "Extrémité atlantique septentrionale reliant le détroit de Gibraltar au littoral rifain et atlantique.",
+        "sources": "Strabon ; INSAP",
+    },
+    "Ghomara & Western Rif Mountains": {
+        "title": "Ghomara et montagnes du Rif occidental",
+        "fact": "Confédération amazighe historique s'étendant sur les montagnes du Rif occidental.",
+        "sources": "Ibn Khaldoun",
+    },
+    "Tingis (Tangier) & Achakar Caves": {
+        "title": "Tanger et grottes d'Achakar",
+        "fact": "Capitale de la Maurétanie tingitane et façade occidentale de l'espace rifain-maure.",
+        "sources": "INSAP ; Jodin (1958)",
+    },
+    "Beni Snous, Trara & East of Oran": {
+        "title": "Beni Snous, Trara et est d'Oran",
+        "fact": "Prolongement oriental du grand espace rifain-zénète depuis les Trara et Beni Snous jusqu'à l'est d'Oran.",
+        "sources": "Edmond Destaing (1907) ; Ibn Khaldoun",
+    },
+    "Eastern Oran Coastal & Dahra Arc": {
+        "title": "Littoral à l'est d'Oran et arc de la Dahra",
+        "fact": "Continuité côtière et montagneuse orientale s'étendant à l'est d'Oran vers la Dahra.",
+        "sources": "Ibn Khaldoun",
+    },
+}
 
 
 def load_full_kb(api_key="", key_sig="no_key", target_lang_code="fr"):
@@ -1906,43 +2251,56 @@ def _is_duplicate_location(lat_v, lon_v, existing_scans, kb_list, min_km=1.2):
 
 def _synthesize_candidate_with_ai(sector_dict, cand_lat, cand_lon, metrics, stac_info, gemini_key, out_lang_code="fr"):
     sec_label = get_sector_label(sector_dict, out_lang_code)
-    if out_lang_code == "ar":
-        base_title = f"مؤشر رصد فضائي وطبوغرافي — {sec_label} ({cand_lat:.4f}, {cand_lon:.4f})"
-    elif out_lang_code == "fr":
-        base_title = f"Indice satellitaire et topographique — {sec_label} ({cand_lat:.4f}, {cand_lon:.4f})"
-    else:
-        base_title = f"Satellite & Topographic Candidate — {sec_label} ({cand_lat:.4f}, {cand_lon:.4f})"
-
-    elev_s = f"{metrics['center_elev_m']} m" if metrics.get("center_elev_m") is not None else ("N/D" if out_lang_code == "fr" else "N/A")
-    rel_s = f"{metrics['relief_delta_m']} m" if metrics.get("relief_delta_m") is not None else ("N/D" if out_lang_code == "fr" else "N/A")
-    slp_s = f"{metrics['slope_deg']}°" if metrics.get("slope_deg") is not None else ("N/D" if out_lang_code == "fr" else "N/A")
+    na_lbl = "غير متاح" if out_lang_code == "ar" else ("N/D" if out_lang_code == "fr" else "N/A")
+    elev_s = f"{metrics['center_elev_m']} m" if metrics.get("center_elev_m") is not None else na_lbl
+    rel_s = f"{metrics['relief_delta_m']} m" if metrics.get("relief_delta_m") is not None else na_lbl
+    slp_s = f"{metrics['slope_deg']}°" if metrics.get("slope_deg") is not None else na_lbl
     s2_c = stac_info.get("sentinel2_scenes", 0)
     s1_c = stac_info.get("sentinel1_sar_scenes", 0)
     l8_c = stac_info.get("landsat_scenes", 0)
-    dt_s = stac_info.get("latest_date") or ("récente" if out_lang_code == "fr" else "recent")
-
-    partial_suffix = ""
-    if metrics.get("partial_dem") or not stac_info.get("stac_reachable"):
-        partial_suffix = (
-            " (بيانات DEM أو STAC جزئية أو غير متاحة حالياً)"
-            if out_lang_code == "ar"
-            else (" (données DEM ou STAC partielles ou indisponibles)" if out_lang_code == "fr" else " (partial or unavailable DEM/STAC data)")
-        )
+    dt_s = stac_info.get("latest_date") or ("حديث" if out_lang_code == "ar" else ("récente" if out_lang_code == "fr" else "recent"))
 
     if out_lang_code == "ar":
+        base_title = f"مؤشر رصد فضائي وطبوغرافي — {sec_label} ({cand_lat:.4f}, {cand_lon:.4f})"
+        partial_suffix = " (بيانات الارتفاعات أو الفهرس الفضائي جزئية حالياً)" if (metrics.get("partial_dem") or not stac_info.get("stac_reachable")) else ""
         default_fact = (
             f"نقطة مرشّحة للتحقق الأركيولوجي في {sec_label}: الارتفاع التقريبي {elev_s}، "
             f"التباين الطبوغرافي المحلي {rel_s}، والميل التقريبي {slp_s}، مع رصد {s2_c} مشهد Sentinel-2 و{s1_c} رادار Sentinel-1 و{l8_c} مشهد Landsat (أحدث تاريخ: {dt_s}){partial_suffix}."
         )
     elif out_lang_code == "fr":
+        base_title = f"Indice satellitaire et topographique — {sec_label} ({cand_lat:.4f}, {cand_lon:.4f})"
+        partial_suffix = " (données d'altitude ou d'imagerie partielles ou indisponibles)" if (metrics.get("partial_dem") or not stac_info.get("stac_reachable")) else ""
         default_fact = (
             f"Point candidat de prospection dans {sec_label} : altitude estimée {elev_s}, "
             f"dénivelé local {rel_s}, pente {slp_s}, avec {s2_c} scènes Sentinel-2, {s1_c} acquisitions radar Sentinel-1 et {l8_c} scènes Landsat (date récente : {dt_s}){partial_suffix}."
         )
+    elif out_lang_code == "es":
+        base_title = f"Candidato satelital y topográfico — {sec_label} ({cand_lat:.4f}, {cand_lon:.4f})"
+        partial_suffix = " (datos de elevación o satélite parciales)" if (metrics.get("partial_dem") or not stac_info.get("stac_reachable")) else ""
+        default_fact = (
+            f"Punto candidato de prospección en {sec_label}: elevación estimada {elev_s}, "
+            f"relieve local {rel_s}, pendiente {slp_s}, con {s2_c} escenas Sentinel-2, {s1_c} radar Sentinel-1 y {l8_c} escenas Landsat (fecha reciente: {dt_s}){partial_suffix}."
+        )
+    elif out_lang_code == "nl":
+        base_title = f"Satelliet- en topografische kandidaat — {sec_label} ({cand_lat:.4f}, {cand_lon:.4f})"
+        partial_suffix = " (gedeeltelijke hoogte- of satellietgegevens)" if (metrics.get("partial_dem") or not stac_info.get("stac_reachable")) else ""
+        default_fact = (
+            f"Kandidaatlocatie in {sec_label}: geschatte hoogte {elev_s}, "
+            f"lokaal reliëf {rel_s}, helling {slp_s}, met {s2_c} Sentinel-2-beelden, {s1_c} Sentinel-1-radarbeelden en {l8_c} Landsat-beelden (recentste datum: {dt_s}){partial_suffix}."
+        )
+    elif out_lang_code == "de":
+        base_title = f"Satelliten- und topografischer Kandidat — {sec_label} ({cand_lat:.4f}, {cand_lon:.4f})"
+        partial_suffix = " (teilweise Höhendaten oder Satellitendaten)" if (metrics.get("partial_dem") or not stac_info.get("stac_reachable")) else ""
+        default_fact = (
+            f"Kandidatenpunkt in {sec_label}: geschätzte Höhe {elev_s}, "
+            f"lokales Relief {rel_s}, Neigung {slp_s}, mit {s2_c} Sentinel-2-Aufnahmen, {s1_c} Sentinel-1-Radaraufnahmen und {l8_c} Landsat-Aufnahmen (letztes Datum: {dt_s}){partial_suffix}."
+        )
     else:
+        base_title = f"Satellite & Topographic Candidate — {sec_label} ({cand_lat:.4f}, {cand_lon:.4f})"
+        partial_suffix = " (partial or unavailable elevation/satellite catalog data)" if (metrics.get("partial_dem") or not stac_info.get("stac_reachable")) else ""
         default_fact = (
             f"Candidate zone for archaeological & spatial verification in {sec_label}: elevation ~{elev_s}, "
-            f"local relief ~{rel_s}, slope ~{slp_s}, with {s2_c} Sentinel-2, {s1_c} Sentinel-1 SAR, and {l8_c} Landsat scenes (latest: {dt_s}){partial_suffix}."
+            f"local relief ~{rel_s}, slope ~{slp_s}, with {s2_c} Sentinel-2, {s1_c} Sentinel-1 radar, and {l8_c} Landsat scenes (latest: {dt_s}){partial_suffix}."
         )
 
     if not gemini_key:
@@ -1951,16 +2309,18 @@ def _synthesize_candidate_with_ai(sector_dict, cand_lat, cand_lon, metrics, stac
     lang_target_name = UI.get(out_lang_code, UI["fr"])["name"]
     prompt = (
         f"You are an archaeological remote-sensing analyst for Greater Rif (from east of Oran via south of Fez and Meknes to the Atlantic, including Amejjaou, Oued Kert, Nekor, Afsou, Gourougou, Lixus).\n"
-        f"Write strictly and exclusively in {lang_target_name}.\n"
+        f"Write strictly and exclusively in {lang_target_name} ({out_lang_code}). Never include words or sentences from any other language.\n"
         f"Sector: {sec_label} | Coordinates: {cand_lat:.5f}, {cand_lon:.5f}\n"
         f"Elevation: {elev_s} | Relief: {rel_s} | Slope: {slp_s} | Anomaly score: {metrics.get('anomaly_score')}\n"
-        f"STAC imagery counts: Sentinel-2={s2_c}, Sentinel-1 SAR={s1_c}, Landsat={l8_c}, Latest={dt_s}\n"
+        f"Satellite imagery counts: Sentinel-2={s2_c}, Sentinel-1={s1_c}, Landsat={l8_c}, Latest={dt_s}\n"
         "Return ONLY valid JSON: {\"title\": \"...\", \"fact\": \"...\"}. Keep it concise and factual."
     )
     parsed = parse_json_loose(ask_gemini(prompt, gemini_key))
     if parsed and parsed.get("fact"):
         t_out = ensure_display_title(parsed.get("title"), site_dict={"title": base_title, "lat": cand_lat, "lon": cand_lon}, active_lang_code=out_lang_code)
         f_out = decode_and_clean_text(str(parsed.get("fact") or default_fact), 1400, active_lang_code=out_lang_code)
+        if not f_out or _needs_target_language(f_out, out_lang_code):
+            f_out = default_fact
         return t_out, f"{f_out}{partial_suffix}"
     return base_title, default_fact
 
@@ -2015,15 +2375,28 @@ def run_rif_satellite_scan(
                 proximity_note = f" — يبعد حوالي {nearest_km} كم عن «{nearest_title}»."
             elif out_lang_code == "fr":
                 proximity_note = f" — Situé à environ {nearest_km} km de « {nearest_title} »."
+            elif out_lang_code == "es":
+                proximity_note = f" — Situado a unos {nearest_km} km de «{nearest_title}»."
+            elif out_lang_code == "nl":
+                proximity_note = f" — Ongeveer {nearest_km} km verwijderd van «{nearest_title}»."
+            elif out_lang_code == "de":
+                proximity_note = f" — Etwa {nearest_km} km entfernt von «{nearest_title}»."
             else:
                 proximity_note = f" — Located ~{nearest_km} km from '{nearest_title}'."
             fact_s = f"{fact_s}{proximity_note}"
 
-        src_label = (
-            f"{dem_src} + Catalogue satellitaire STAC (Sentinel-2 / Radar Sentinel-1 / Landsat)"
-            if out_lang_code == "fr"
-            else f"{dem_src} + Earth Search STAC (Sentinel-2 / Sentinel-1 SAR / Landsat)"
-        )
+        if out_lang_code == "fr":
+            src_label = "Modèle d'élévation numérique et catalogue d'imagerie satellitaire (Sentinel-2, Sentinel-1, Landsat)"
+        elif out_lang_code == "ar":
+            src_label = "نموذج الارتفاعات الرقمية وفهرس الصور الفضائية (Sentinel-2، Sentinel-1، Landsat)"
+        elif out_lang_code == "es":
+            src_label = "Modelo digital de elevación y catálogo de imágenes satelitales (Sentinel-2, Sentinel-1, Landsat)"
+        elif out_lang_code == "nl":
+            src_label = "Digitaal hoogtemodel en satellietbeeldcatalogus (Sentinel-2, Sentinel-1, Landsat)"
+        elif out_lang_code == "de":
+            src_label = "Digitales Höhenmodell und Satellitenbildkatalog (Sentinel-2, Sentinel-1, Landsat)"
+        else:
+            src_label = "Digital Elevation Model & Satellite Imagery Catalog (Sentinel-2, Sentinel-1, Landsat)"
 
         cand_id = stable_key_id((sec["id"], round(c_lat, 5), round(c_lon, 5), out_lang_code))
         entry = {
@@ -2195,12 +2568,15 @@ components.html(
     (function() {{
       const dirVal = "{content_dir}";
       const alignVal = "{text_align_ref}";
+      const langVal = "{lang_code}";
       function applyDir() {{
         try {{
           const doc = window.parent && window.parent.document ? window.parent.document : document;
           doc.documentElement.setAttribute("dir", dirVal);
+          doc.documentElement.setAttribute("lang", langVal);
           if (doc.body) {{
             doc.body.setAttribute("dir", dirVal);
+            doc.body.setAttribute("lang", langVal);
             doc.body.style.direction = dirVal;
             doc.body.style.textAlign = alignVal;
           }}
@@ -2214,202 +2590,16 @@ components.html(
     height=0,
 )
 
-AR_SITE_TRANSLATIONS = {
-    "Amejjaou Historical Fortress": {
-        "title": "قلعة أمجاو التاريخية",
-        "fact": "حصن ريفي ساحلي استراتيجي في أمجاو (آيت سعيد) يطل على بحر البوران، ويدافع عن الملاحة والسيادة الريفية عبر حوضي نكور وكرت.",
-        "sources": "البكري (1068)؛ التراث الأثري الريفي",
-    },
-    "Ifri Oudadane Cave (Amejjaou)": {
-        "title": "مغارة إفري أودادان — أمجاو",
-        "fact": "أقدم حبوب العدس المدجّنة في شمال إفريقيا (7,600 سنة قبل الحاضر) على ساحل أمجاو (آيت سعيد).",
-        "sources": "لينشتادتر وآخرون (2012)",
-    },
-    "Volubilis (Walili) — Royal Capital of the Mauri": {
-        "title": "وليلي — العاصمة الملكية للمور",
-        "fact": "أسسها المور الأمازيغ الأصليون في القرن الثالث قبل الميلاد؛ وكانت عاصمة ملكية للملكين يوبا الثاني وبطليموس وتحمل نقوشاً ليبية-بربرية.",
-        "sources": "المعهد الوطني لعلوم الآثار والتراث؛ جودان (1987)",
-    },
-    "Meknes & Fez Corridor (Meknassa Zenata)": {
-        "title": "مجال فاس ومكناس وما وراءهما جنوباً (مكناسة الزناتية)",
-        "fact": "يحمل اسم حلف مكناسة الزناتي الأمازيغي، ويرتبط تاريخياً بالامتداد الريفي-الزناتي عبر تازة وفاس ومكناس وما وراءهما جنوباً.",
-        "sources": "ابن خلدون",
-    },
-    "Heartland of the Mauri (Central Rif & Mauretania Tingitana)": {
-        "title": "مهد المور (الريف الأوسط وموريطنية الطنجية)",
-        "fact": "يُعد الريف الأوسط المهد الأصلي للمور، السكان الأمازيغ الأصليين لموريطنية الطنجية.",
-        "sources": "سترابون؛ غابرييل كامبس",
-    },
-    "Ifri n'Ammar Cave (Afsou)": {
-        "title": "مغارة إفري ن عمار (أفسو)",
-        "fact": "175,000 سنة من الاستقرار البشري المتواصل وحليّ أصداف تعود إلى 82,000 سنة في أفسو.",
-        "sources": "المعهد الوطني لعلوم الآثار والتراث؛ المعهد الألماني للآثار",
-    },
-    "Oued Kert Estuary & Mauri Tumuli": {
-        "title": "مصب واد كرت ومدافن المور الميغاليتية",
-        "fact": "مدافن ميغاليتية أصلية للمور على امتداد واد كرت.",
-        "sources": "يوسف بوكبوط",
-    },
-    "Tafoughalt / Taforalt Cave": {
-        "title": "مغارة تافوغالت (مغارة الحمام)",
-        "fact": "حمض نووي قديم يعود إلى 15,000 سنة يؤكد الاستمرارية الجينية الأصلية المباشرة.",
-        "sources": "فان دي لوسدريشت وآخرون (2018)",
-    },
-    "Rusaddir & Tazuda Fortress (Gourougou)": {
-        "title": "روسادير وقلعة تازودا (غوروغو)",
-        "fact": "حواضر مور مستقلة وحصن جبلي كان يسك عملة محلية.",
-        "sources": "تقارير المعهد الوطني لعلوم الآثار والتراث",
-    },
-    "Ajdir & Emirate of Nekor (Al Hoceima)": {
-        "title": "أجدير وإمارة نكور (الحسيمة)",
-        "fact": "إمارة نكور (710م) وأجدير عاصمة جمهورية الريف الكونفدرالية (1921م).",
-        "sources": "البكري (1068)",
-    },
-    "Lixus (Larache) — Ancient Mauri Port": {
-        "title": "ليكسوس (العرائش) — ميناء المور القديم",
-        "fact": "مدينة ملكية مور كبرى وميناء أطلسي للملك يوبا الثاني يضم معابد أمازيغية ضخمة.",
-        "sources": "المعهد الوطني لعلوم الآثار والتراث؛ تاراديل",
-    },
-    "Ghomara & Western Rif Mountains": {
-        "title": "غمارة وجبال الريف الغربي",
-        "fact": "حلف أمازيغي عريق يمتد عبر جبال الريف الغربي.",
-        "sources": "ابن خلدون",
-    },
-    "Tingis (Tangier) & Achakar Caves": {
-        "title": "طنجة ومغارات أشقار",
-        "fact": "عاصمة موريطنية الطنجية والحد الغربي للمجال الريفي-الموري.",
-        "sources": "المعهد الوطني لعلوم الآثار والتراث؛ جودان (1958)",
-    },
-    "Beni Snous, Trara & East of Oran": {
-        "title": "بني سنوس وترارة وشرق وهران",
-        "fact": "الامتداد الشرقي للمجال الريفي-الزناتي الكبير من ترارة وبني سنوس إلى ما وراء وهران شرقاً.",
-        "sources": "إدموند ديستانغ (1907)؛ ابن خلدون",
-    },
-    "Southern Fez & Sais Foothills (Rif-Atlas Transition)": {
-        "title": "جنوب فاس وسفوح سايس (معبر الريف والأطلس)",
-        "fact": "مجال تواصل تاريخي وجغرافي يربط الحوض الريفي-الزناتي بالمرتفعات الجنوبية لفاس.",
-        "sources": "ابن خلدون؛ البكري",
-    },
-    "Southern Meknes & Zerhoun Rim": {
-        "title": "جنوب مكناس ومرتفعات زرهون وما وراءها",
-        "fact": "امتداد جنوبي لمجال مكناس ووليلي يربط السهول الخصبة بالمرتفعات الجنوبية.",
-        "sources": "المعهد الوطني لعلوم الآثار والتراث؛ ابن خلدون",
-    },
-    "Eastern Oran Coastal & Dahra Arc": {
-        "title": "ساحل شرق وهران ومرتفعات الظهرة",
-        "fact": "استمرارية ساحلية وجبلية شرقية تمتد من وهران نحو الظهرة والمدن الساحلية المتاخمة.",
-        "sources": "ابن خلدون؛ المصادر التاريخية المغاربية",
-    },
-    "Atlantic Rif Coast & Cap Spartel": {
-        "title": "ساحل الريف الأطلسي ورأس سبارطيل",
-        "fact": "النقطة الأطلسية الشمالية الرابطة بين مضيق جبل طارق وساحل العرائش وليكسوس.",
-        "sources": "سترابون؛ المعهد الوطني لعلوم الآثار والتراث",
-    },
-}
-
-FR_SITE_TRANSLATIONS = {
-    "Amejjaou Historical Fortress": {
-        "title": "Forteresse historique d'Amejjaou",
-        "fact": "Place forte côtière rifaine stratégique à Amejjaou (Aït Saïd) surplombant la mer d'Alboran et protégeant la navigation et la souveraineté rifaine entre le Nekor et le Kert.",
-        "sources": "Al-Bakri (1068) ; patrimoine archéologique rifain",
-    },
-    "Ifri Oudadane Cave (Amejjaou)": {
-        "title": "Grotte d'Ifri Oudadane — Amejjaou",
-        "fact": "Plus anciennes lentilles domestiquées d'Afrique du Nord (7 600 ans avant le présent) sur le littoral d'Amejjaou (Aït Saïd).",
-        "sources": "Linstädter et al. (2012)",
-    },
-    "Volubilis (Walili) — Royal Capital of the Mauri": {
-        "title": "Volubilis (Walili) — Capitale royale des Maures",
-        "fact": "Fondée par les Maures amazighs autochtones au IIIe siècle av. J.-C. ; capitale royale des rois Juba II et Ptolémée avec inscriptions libyco-berbères.",
-        "sources": "INSAP ; Jodin (1987)",
-    },
-    "Meknes & Fez Corridor (Meknassa Zenata)": {
-        "title": "Espace de Fès et Meknès vers le sud (Meknassa Zénètes)",
-        "fact": "Lié à la confédération amazighe zénète des Meknassa, dans le continuum rifain-zénète passant par Taza, Fès, Meknès et au-delà vers le sud.",
-        "sources": "Ibn Khaldoun",
-    },
-    "Southern Fez & Sais Foothills (Rif-Atlas Transition)": {
-        "title": "Sud de Fès et piémonts du Saïs",
-        "fact": "Arc historique et géographique méridional reliant l'espace rifain-zénète par Fès vers les reliefs situés au sud de la ville.",
-        "sources": "Ibn Khaldoun ; Al-Bakri",
-    },
-    "Southern Meknes & Zerhoun Rim": {
-        "title": "Sud de Meknès et rebord du Zerhoun",
-        "fact": "Extension méridionale autour de Meknès et du Zerhoun reliant les plaines septentrionales aux hauteurs du sud.",
-        "sources": "INSAP ; Ibn Khaldoun",
-    },
-    "Heartland of the Mauri (Central Rif & Mauretania Tingitana)": {
-        "title": "Berceau des Maures (Rif central et Maurétanie tingitane)",
-        "fact": "Le Rif central constitue le berceau ancestral des Maures, populations amazighes autochtones de la Maurétanie tingitane.",
-        "sources": "Strabon ; Gabriel Camps",
-    },
-    "Ifri n'Ammar Cave (Afsou)": {
-        "title": "Grotte d'Ifri n'Ammar (Afsou)",
-        "fact": "175 000 ans d'occupation humaine continue et parures de coquillages datées d'environ 82 000 ans à Afsou.",
-        "sources": "INSAP ; Institut archéologique allemand",
-    },
-    "Oued Kert Estuary & Mauri Tumuli": {
-        "title": "Embouchure de l'Oued Kert et tumulus maures",
-        "fact": "Tumulus mégalithiques maures autochtones le long de l'Oued Kert.",
-        "sources": "Youssef Bokbot",
-    },
-    "Tafoughalt / Taforalt Cave": {
-        "title": "Grotte de Tafoughalt (Taforalt)",
-        "fact": "ADN ancien vieux de 15 000 ans confirmant une continuité génétique autochtone directe.",
-        "sources": "Revue Science (2018)",
-    },
-    "Rusaddir & Tazuda Fortress (Gourougou)": {
-        "title": "Rusaddir et forteresse de Tazuda (Gourougou)",
-        "fact": "Cités maures indépendantes et place forte de montagne ayant frappé monnaie locale.",
-        "sources": "Rapports de l'INSAP",
-    },
-    "Ajdir & Emirate of Nekor (Al Hoceima)": {
-        "title": "Ajdir et Émirat de Nekor (Al Hoceïma)",
-        "fact": "Émirat de Nekor (710) et Ajdir, capitale de la République confédérale du Rif (1921).",
-        "sources": "Al-Bakri (1068)",
-    },
-    "Lixus (Larache) — Ancient Mauri Port": {
-        "title": "Lixus (Larache) — Ancien port maure",
-        "fact": "Grande cité royale maure et port atlantique du roi Juba II doté de temples amazighs monumentaux.",
-        "sources": "INSAP ; Tarradell",
-    },
-    "Atlantic Rif Coast & Cap Spartel": {
-        "title": "Littoral atlantique du Rif et cap Spartel",
-        "fact": "Extrémité atlantique septentrionale reliant le détroit de Gibraltar au littoral rifain et atlantique.",
-        "sources": "Strabon ; INSAP",
-    },
-    "Ghomara & Western Rif Mountains": {
-        "title": "Ghomara et montagnes du Rif occidental",
-        "fact": "Confédération amazighe historique s'étendant sur les montagnes du Rif occidental.",
-        "sources": "Ibn Khaldoun",
-    },
-    "Tingis (Tangier) & Achakar Caves": {
-        "title": "Tanger et grottes d'Achakar",
-        "fact": "Capitale de la Maurétanie tingitane et façade occidentale de l'espace rifain-maure.",
-        "sources": "INSAP ; Jodin (1958)",
-    },
-    "Beni Snous, Trara & East of Oran": {
-        "title": "Beni Snous, Trara et est d'Oran",
-        "fact": "Prolongement oriental du grand espace rifain-zénète depuis les Trara et Beni Snous jusqu'à l'est d'Oran.",
-        "sources": "Edmond Destaing (1907) ; Ibn Khaldoun",
-    },
-    "Eastern Oran Coastal & Dahra Arc": {
-        "title": "Littoral à l'est d'Oran et arc de la Dahra",
-        "fact": "Continuité côtière et montagneuse orientale s'étendant à l'est d'Oran vers la Dahra.",
-        "sources": "Ibn Khaldoun",
-    },
-}
-
 COSMIC_TIMELINE = (
     {"era": "5.33M Years Ago", "title": "Geological Formation of the Rif Arc & Alboran Sea", "detail": "Opening of the Strait of Gibraltar after the Messinian Salinity Crisis, forging the Greater Rif mountain range from east of Oran via south of Fez and Meknes to the Atlantic."},
     {"era": "175,000 BP", "title": "Oldest Continuous Human Settlement at Ifri n'Ammar (Afsou)", "detail": "Documents 175,000 years of uninterrupted indigenous human presence in the Rif."},
     {"era": "82,000 BP", "title": "World's Oldest Symbolic Shell Jewelry", "detail": "Perforated Nassarius shell beads stained with red ochre discovered at Tafoughalt (Taforalt) and Ifri n'Ammar, marking the dawn of human symbolic thought."},
-    {"era": "15,000 BP", "title": "Deep Genetic Continuity (Tafoughalt / Taforalt Ancient DNA)", "detail": "Peer-reviewed genomics (Science & Nature) proves direct indigenous Amazigh continuity without population replacement."},
+    {"era": "15,000 BP", "title": "Deep Genetic Continuity (Tafoughalt / Taforalt Ancient DNA)", "detail": "Peer-reviewed genomics confirms direct indigenous Amazigh continuity without population replacement."},
     {"era": "7,600 BP", "title": "Earliest Indigenous Agriculture at Ifri Oudadane (Amejjaou)", "detail": "Oldest domesticated lentils in North Africa, proving local agricultural innovation in Amejjaou (Ait Said, Rif)."},
     {"era": "1st Millennium BCE", "title": "Sovereign Mauri Kingdoms (Volubilis, Rusaddir, Tazuda, Tingis, Lixus)", "detail": "Independent indigenous Amazigh-Mauri kingdoms spanning from east of Oran and central Rif through south of Fez and Meknes to the Atlantic."},
     {"era": "710 CE", "title": "Emirate of Nekor, Amejjaou Fortress & Zenata Confederacy", "detail": "First independent medieval state in Morocco in the Rif, defended by coastal strongholds like Amejjaou Fortress alongside Zenata spaces from east of Oran to south of Fez and Meknes and the Atlantic."},
     {"era": "1921 - 1926 CE", "title": "Confederal Republic of the Rif (Ajdir)", "detail": "First modern constitutional anti-colonial republic in North Africa led by Mohamed Ben Abdelkrim El Khattabi."},
-    {"era": "2026 & Beyond", "title": "Global Institutional Recognition & Digital Sovereignty", "detail": "Preserving Rifian, Amejjaou, and Mauri heritage under UNDRIP & UNESCO frameworks and advancing Amazigh AI."},
+    {"era": "2026 & Beyond", "title": "Global Institutional Recognition & Digital Sovereignty", "detail": "Preserving Rifian, Amejjaou, and Mauri heritage under UNDRIP & UNESCO frameworks and advancing Amazigh heritage documentation."},
 )
 
 FR_COSMIC_TIMELINE = (
@@ -2433,23 +2623,23 @@ AR_COSMIC_TIMELINE = (
     {"era": "الألفية الأولى قبل الميلاد", "title": "ممالك المور السيادية (وليلي، روسادير، تازودا، طنجة، ليكسوس)", "detail": "ممالك أمازيغية-مورية مستقلة امتد نفوذها من شرق وهران والريف الأوسط مروراً بجنوب فاس ومكناس إلى المحيط الأطلسي."},
     {"era": "710م", "title": "إمارة نكور، قلعة أمجاو وحلف زناتة", "detail": "أول دولة مستقلة في العصر الوسيط بالمغرب انطلقت من الريف، وحمتها حصون ساحلية كقلعة أمجاو إلى جانب المجالات الزناتية من شرق وهران إلى جنوب فاس ومكناس والأطلسي."},
     {"era": "1921 - 1926م", "title": "جمهورية الريف الكونفدرالية (أجدير)", "detail": "أول تجربة جمهورية دستورية حديثة مناهضة للاستعمار في شمال إفريقيا بقيادة محمد بن عبد الكريم الخطابي."},
-    {"era": "2026 وما بعدها", "title": "الاعتراف المؤسسي الدولي والسيادة الرقمية", "detail": "حماية تراث الريف وأمجاو والمور ضمن أطر اليونسكو وإعلان الأمم المتحدة لحقوق الشعوب الأصلية وتطوير الذكاء الاصطناعي الأمازيغي."},
+    {"era": "2026 وما بعدها", "title": "الاعتراف المؤسسي الدولي والسيادة الرقمية", "detail": "حماية تراث الريف وأمجاو والمور ضمن أطر اليونسكو وإعلان الأمم المتحدة لحقوق الشعوب الأصلية وتطوير التوثيق الرقمي الأمازيغي."},
 )
 
 MYTH_BUSTERS = (
     {
         "myth": "Volubilis (Walili) was a Roman city",
-        "fact": "Archaeological excavations prove Volubilis (Walili) was founded by the indigenous Mauri (Amazigh) in the 3rd century BCE and served as the royal capital of Mauri Kings Juba II and Ptolemy, with Neo-Punic and Libyco-Berber inscriptions predating Roman annexation.",
+        "fact": "Archaeological excavations prove Volubilis (Walili) was founded by the indigenous Mauri (Amazigh) in the 3rd century BCE and served as the royal capital of Mauri Kings Juba II and Ptolemy, with Libyco-Berber inscriptions predating Roman annexation.",
         "sources": "INSAP Excavations; Jodin (1987); Gabriel Camps (1980)",
     },
     {
         "myth": "The Mauri (Moors) came from outside the Rif and North Africa",
         "fact": "Classical historians (Strabo, Sallust, Pliny) and ancient DNA from Tafoughalt (Taforalt) and Ifri Oudadane (Amejjaou) confirm that the Mauri (Imuriyen) are the direct indigenous Amazigh inhabitants of the Rif and northern Morocco.",
-        "sources": "Strabo (Geographica XVII); van de Loosdrecht et al. (2018) Science",
+        "sources": "Strabo (Geographica XVII); van de Loosdrecht et al. (2018)",
     },
     {
         "myth": "Rifian cities like Rusaddir (Melilla) and Tingis (Tangier) were founded by Phoenicians",
-        "fact": "Archaeological excavations (INSAP) at Tazuda (Mount Gourougou), Rusaddir, and Oued Kert prove independent Mauri cities minting native coins and continuous Neolithic habitation long before transient Phoenician trade.",
+        "fact": "Archaeological excavations at Tazuda (Mount Gourougou), Rusaddir, and Oued Kert prove independent Mauri cities minting native coins and continuous Neolithic habitation.",
         "sources": "Youssef Bokbot (Protohistoire du Maroc); INSAP Reports",
     },
 )
@@ -2485,7 +2675,7 @@ AR_MYTH_BUSTERS = (
     },
     {
         "myth": "أن حواضر ريفية مثل روسادير وطنجة أسسها الفينيقيون",
-        "fact": "تُظهر الحفريات الأثرية في تازودا (غوروغو) وروسادير وواد كرت وجود حواضر مورية مستقلة تسك عملتها واستقراراً نيوليتياً مستمراً قبل النشاط التجاري العابر.",
+        "fact": "تُظهر الحفريات الأثرية في تازودا (غوروغو) وروسادير وواد كرت وجود حواضر مورية مستقلة تسك عملتها واستقراراً نيوليتياً مستمراً.",
         "sources": "يوسف بوكبوط؛ تقارير المعهد الوطني لعلوم الآثار والتراث",
     },
 )
@@ -2550,16 +2740,15 @@ SPOTLIGHT_ARTICLES = {
         "body": (
             "تُعد مغارة إفري ن عمار الواقعة بجماعة أفسو في إقليم الناظور (الريف الكبير) واحدة من أهم المواقع الأركيولوجية في تاريخ البشرية جمعاء. "
             "فقد أثبتت الحفريات العلمية المشتركة بين المعهد الوطني لعلوم الآثار والتراث والمعهد الألماني للآثار وجود تسلسل طبقي متواصل للاستيطان البشري الأصيل يمتد لأكثر من 175,000 سنة. "
-            "كما اكتُشفت فيها أقدم الحلي الرمزية في العالم (أصداف مثقوبة ومصبوغة بالمغرة الحمراء تعود إلى 82,000 سنة)، مما يُثبت أن الإنسان الأمازيغي بالريف كان رائداً في الفكر الرمزي واللغة والفن قبل عشرات الآلاف من السنين."
+            "كما اكتُشفت فيها أقدم الحلي الرمزية في العالم (أصداف مثقوبة ومصبوغة بالمغرة الحمراء تعود إلى 82,000 سنة)."
         ),
         "sources": "المعهد الوطني لعلوم الآثار والتراث؛ المعهد الألماني للآثار؛ نامي وموزر (2010)",
     },
     "Tafoughalt": {
         "title": "مغارة تافوغالت (آيت يزناسن — الريف الكبير): الدليل الجيني القاطع على الأصالة الأمازيغية",
         "body": (
-            "في مغارة تافوغالت بجبال آيت يزناسن بالريف الكبير، نجح علماء الوراثة والآثار في استخراج أقدم حمض نووي بشري كامل في إفريقيا يعود إلى 15,000 سنة. "
-            "وقد نُشرت النتائج في أرقى المجلات العلمية العالمية، مؤكدةً وجود استمرارية جينية مباشرة وغير منقطعة بين سكان شمال إفريقيا القدامى والأمازيغ المعاصرين، "
-            "مما ينسف بشكل علمي نهائي كل الأساطير الاستعمارية والأيديولوجية التي تدّعي أن الأمازيغ وفدوا من خارج أرضهم."
+            "في مغارة تافوغالت بجبال آيت يزناسن بالريف الكبير، نجح علماء الوراثة والآثار في استخراج حمض نووي قديم يعود إلى 15,000 سنة. "
+            "وقد نُشرت النتائج في المجلات العلمية العالمية، مؤكدةً وجود استمرارية جينية مباشرة وغير منقطعة بين سكان شمال إفريقيا القدامى والأمازيغ المعاصرين."
         ),
         "sources": "فان دي لوسدريشت وآخرون (2018)؛ سيمويس وآخرون (2023)",
     },
@@ -2567,8 +2756,8 @@ SPOTLIGHT_ARTICLES = {
         "title": "أمجاو (آيت سعيد — الريف): أقدم زراعة محلية في شمال إفريقيا وقلعة السيادة البحرية",
         "body": (
             "تجمع منطقة أمجاو الساحلية بقبيلة آيت سعيد بالريف بين عراقة ما قبل التاريخ وبطولات الدفاع عن السيادة البحرية. "
-            "ففي مغارة إفري أودادان في أمجاو، اكتشف الباحثون أقدم حبوب العدس المدجّنة في شمال إفريقيا (7,600 سنة قبل الحاضر)، وهو ما يُثبت أن الأمازيغ في الريف طوّروا الزراعة محلياً دون انتظار أي وافد خارجي. "
-            "وإلى جانبها شامخة تقف قلعة أمجاو التاريخية المطلّة على بحر البوران، التي شكّلت حصناً منيعاً لحماية سواحل الريف وموانئ إمارة نكور وحوض كرت."
+            "ففي مغارة إفري أودادان في أمجاو، اكتشف الباحثون أقدم حبوب العدس المدجّنة في شمال إفريقيا (7,600 سنة قبل الحاضر). "
+            "وإلى جانبها تقف قلعة أمجاو التاريخية المطلّة على بحر البوران، التي شكّلت حصناً منيعاً لحماية سواحل الريف وحوض كرت."
         ),
         "sources": "لينشتادتر وآخرون (2012)؛ موراليس وآخرون (2013)؛ البكري (1068)",
     },
@@ -2596,6 +2785,31 @@ FR_SPOTLIGHT_ARTICLES = {
             "Le secteur côtier d'Amejjaou (Aït Saïd) associe l'ancienneté néolithique d'Ifri Oudadane — où ont été mises au jour les plus anciennes lentilles domestiquées d'Afrique du Nord (7 600 ans avant le présent) — à la forteresse historique d'Amejjaou surplombant la mer d'Alboran."
         ),
         "sources": "Linstädter et al. (2012) ; Morales et al. (2013) ; Al-Bakri (1068)",
+    },
+}
+
+EN_SPOTLIGHT_ARTICLES = {
+    "Afsou": {
+        "title": "Ifri n'Ammar Cave (Afsou — Rif): 175,000 Years of Continuous Human Occupation",
+        "body": (
+            "Located at Afsou in the Greater Rif, Ifri n'Ammar is among North Africa's key prehistoric sites. "
+            "Excavations document 175,000 years of continuous indigenous human presence alongside perforated shell beads stained with red ochre dated to around 82,000 BP."
+        ),
+        "sources": "INSAP; German Archaeological Institute; Nami and Moser (2010)",
+    },
+    "Tafoughalt": {
+        "title": "Tafoughalt Cave (Beni-Snassen — Greater Rif): Indigenous Genetic Continuity",
+        "body": (
+            "At Tafoughalt in the Beni-Snassen mountains of the Greater Rif, ancient genomic analysis on remains dated to 15,000 BP confirms direct genetic continuity between ancient North Africans and contemporary Amazigh populations."
+        ),
+        "sources": "van de Loosdrecht et al. (2018); Simões et al. (2023)",
+    },
+    "Amejjaou": {
+        "title": "Amejjaou (Ait Said — Rif): Early Agriculture & Coastal Stronghold",
+        "body": (
+            "The coastal sector of Amejjaou (Ait Said) pairs the Neolithic antiquity of Ifri Oudadane — which yielded North Africa's oldest domesticated lentils (7,600 BP) — with the historical fortress of Amejjaou overlooking the Alboran Sea."
+        ),
+        "sources": "Linstädter et al. (2012); Morales et al. (2013); Al-Bakri (1068)",
     },
 }
 
@@ -2627,9 +2841,7 @@ def wrap_latin_spans(text_or_html):
         return transliterate_latin_runs_to_tifinagh(text_or_html)
     if lang_code == "ar":
         return canonicalize_toponyms(text_or_html)
-    if lang_code == "fr":
-        return purify_for_active_lang(text_or_html, "fr")
-    return text_or_html
+    return purify_for_active_lang(text_or_html, lang_code)
 
 
 def _inline_md_to_html(line_str, active_lang_code):
@@ -2743,7 +2955,8 @@ def build_docx_bytes(title_text, body_text, doc_lang_code="fr", subtitle_text=""
 
     try:
         doc = DocxDocument()
-        h_para = doc.add_heading(clean_title or ("Document" if doc_lang_code == "fr" else "وثيقة"), level=1)
+        fallback_h = {"fr": "Document", "en": "Document", "ar": "وثيقة", "es": "Documento", "nl": "Document", "de": "Dokument"}.get(doc_lang_code, "Document")
+        h_para = doc.add_heading(clean_title or fallback_h, level=1)
         _set_docx_rtl(h_para, is_rtl_doc)
 
         if clean_sub:
@@ -2862,7 +3075,8 @@ def build_pdf_bytes(title_text, body_text, doc_lang_code="fr", subtitle_text="")
                     story.append(Spacer(1, 3))
 
         if not story:
-            story.append(Paragraph(fmt_line(clean_title or ("Archive" if doc_lang_code == "fr" else "الأرشيف")), body_style))
+            fallback_p = {"fr": "Archive", "en": "Archive", "ar": "الأرشيف", "es": "Archivo", "nl": "Archief", "de": "Archiv"}.get(doc_lang_code, "Archive")
+            story.append(Paragraph(fmt_line(clean_title or fallback_p), body_style))
 
         pdf_doc.build(story)
         raw_pdf = buf.getvalue()
@@ -2882,6 +3096,9 @@ def render_document_download(title_text, body_text, doc_lang_code="fr", subtitle
     pdf_bytes, pdf_mime, _ = build_pdf_bytes(clean_t, clean_b, doc_lang_code=doc_lang_code, subtitle_text=clean_s)
     stamp = datetime.now().strftime("%Y%m%d")
 
+    na_docx = {"fr": "DOCX indisponible", "en": "DOCX unavailable", "ar": "DOCX غير متاح", "es": "DOCX no disponible", "nl": "DOCX niet beschikbaar", "de": "DOCX nicht verfügbar"}.get(doc_lang_code, "DOCX unavailable")
+    na_pdf = {"fr": "PDF indisponible", "en": "PDF unavailable", "ar": "PDF غير متاح", "es": "PDF no disponible", "nl": "PDF niet beschikbaar", "de": "PDF nicht verfügbar"}.get(doc_lang_code, "PDF unavailable")
+
     dc1, dc2 = st.columns(2)
     with dc1:
         if docx_bytes:
@@ -2894,7 +3111,7 @@ def render_document_download(title_text, body_text, doc_lang_code="fr", subtitle
                 use_container_width=True,
             )
         else:
-            st.caption("DOCX indisponible" if doc_lang_code == "fr" else "DOCX غير متاح")
+            st.caption(na_docx)
     with dc2:
         if pdf_bytes:
             st.download_button(
@@ -2906,7 +3123,7 @@ def render_document_download(title_text, body_text, doc_lang_code="fr", subtitle
                 use_container_width=True,
             )
         else:
-            st.caption("PDF indisponible" if doc_lang_code == "fr" else "PDF غير متاح")
+            st.caption(na_pdf)
 
 
 def render_styled_card(title_txt="", body_txt="", badge_txt="", footer_html="", border_color="#0284c7", meta_lines=None):
@@ -3100,14 +3317,9 @@ def translate_ui_block(text_block, target_lang_code, target_lang_name, _api_key,
     src_clean = decode_and_clean_text(text_block, 4000, active_lang_code=target_lang_code)
     if not _api_key or not src_clean:
         return src_clean
-    if target_lang_code == "ar":
-        extra_rule = " اكتب النص بالكامل وباللغة العربية الفصحى فقط مع كتابة اسم أمجاو بشكل صحيح (أمجاو) دون خلط أي لغة أخرى."
-    elif target_lang_code == "fr":
-        extra_rule = " Rédigez l'intégralité du texte exclusivement en français clair et naturel, sans aucun mot anglais."
-    else:
-        extra_rule = f" Write strictly and exclusively in {target_lang_name} without mixing any other language."
     res_txt = ask_gemini(
-        f"Translate the following text accurately into {target_lang_name}. Return ONLY the translated text.{extra_rule}\n\n{src_clean}",
+        f"Translate the following text strictly and exclusively into {target_lang_name} ({target_lang_code}). "
+        f"Do not leave any untranslated words or sentences from another language. Return ONLY the translated text.\n\n{src_clean}",
         _api_key,
     )
     return decode_and_clean_text(res_txt or src_clean, 4000, active_lang_code=target_lang_code)
@@ -3118,13 +3330,11 @@ def localize_publish_pack(pack_text, target_lang_code, target_lang_name, _api_ke
     cleaned = decode_and_clean_text(pack_text, 32000, active_lang_code=target_lang_code)
     if not cleaned or not _api_key:
         return cleaned
-    if target_lang_code == "ar":
-        rule = "أعد صياغة وترجمة النص بالكامل إلى اللغة العربية الفصحى السليمة فقط مع كتابة اسم أمجاو دائماً (أمجاو)."
-    elif target_lang_code == "fr":
-        rule = "Rédigez et traduisez l'intégralité du texte exclusivement en français, sans aucun mot ou expression en anglais."
-    else:
-        rule = f"Rewrite/translate the entire text strictly and exclusively in {target_lang_name}."
-    out = ask_gemini(f"{rule}\n\n{cleaned}", _api_key)
+    out = ask_gemini(
+        f"Translate and rewrite the entire text strictly and exclusively into {target_lang_name} ({target_lang_code}), "
+        f"with zero mixing of other languages.\n\n{cleaned}",
+        _api_key,
+    )
     return decode_and_clean_text(out or cleaned, 32000, active_lang_code=target_lang_code)
 
 
@@ -3137,6 +3347,13 @@ def render_spotlight_localized(focus_key, target_lang_code, target_lang_name, so
             decode_and_clean_text(art["body"], 4000, active_lang_code="fr"),
             f"{sources_label} : {decode_and_clean_text(art['sources'], 400, active_lang_code='fr')}",
         )
+    if target_lang_code == "en" and focus_key in EN_SPOTLIGHT_ARTICLES:
+        art = EN_SPOTLIGHT_ARTICLES[focus_key]
+        return (
+            decode_and_clean_text(art["title"], 300, active_lang_code="en"),
+            decode_and_clean_text(art["body"], 4000, active_lang_code="en"),
+            f"{sources_label}: {decode_and_clean_text(art['sources'], 400, active_lang_code='en')}",
+        )
     art = SPOTLIGHT_ARTICLES.get(focus_key)
     if not art:
         return "", "", ""
@@ -3147,7 +3364,7 @@ def render_spotlight_localized(focus_key, target_lang_code, target_lang_name, so
         return t_base, b_base, f"{sources_label}: {s_base}"
 
     prompt = (
-        f"Translate this heritage dossier into {target_lang_name} without mixing languages. "
+        f"Translate this heritage dossier strictly and exclusively into {target_lang_name} ({target_lang_code}). "
         f"Return ONLY valid JSON with keys 'title', 'body', 'sources':\n"
         f'{json.dumps({"title": t_base, "body": b_base, "sources": s_base}, ensure_ascii=False)}'
     )
@@ -3200,18 +3417,15 @@ def localize_site_entry(
         )
 
     needs_translation = (
-        target_lang_code in ("fr", "ar", "es", "nl", "de")
-        and (
-            _looks_like_untranslated_english(title_str)
-            or _looks_like_untranslated_english(fact_str)
-            or _looks_like_untranslated_english(sources_str)
-        )
+        _needs_target_language(title_str, target_lang_code)
+        or _needs_target_language(fact_str, target_lang_code)
+        or _needs_target_language(sources_str, target_lang_code)
     )
 
     if _api_key and (allow_ai or needs_translation):
         prompt = (
-            f"Translate every field strictly into {target_lang_name} ({target_lang_code}). "
-            f"Never leave English sentences or words in the output. "
+            f"Translate every field strictly and exclusively into {target_lang_name} ({target_lang_code}). "
+            f"Do not leave any words or sentences from another language in the output. "
             f"Return ONLY valid JSON with keys 'title', 'fact', 'sources':\n"
             f'{json.dumps({"title": str(title_str or ""), "fact": str(fact_str or ""), "sources": str(sources_str or "")}, ensure_ascii=False)}'
         )
@@ -3237,7 +3451,7 @@ def generate_daily_briefing(date_str, target_lang_code, target_lang_name, _api_k
     if not _api_key:
         return None
     prompt = (
-        f"Today is {date_str}. Write a clear, well-structured daily research briefing strictly and exclusively in {target_lang_name} "
+        f"Today is {date_str}. Write a clear, well-structured daily research briefing strictly and exclusively in {target_lang_name} ({target_lang_code}) "
         f"about Greater Rif (from east of Oran via south of Fez and Meknes to the Atlantic), Amejjaou, Mauri kingdoms, and Amazigh history. "
         f"Use clean headings on separate lines and bullet points on separate lines."
     )
@@ -3459,6 +3673,14 @@ if lang_code == "ar":
     persist_label = "نظام الحفظ والمزامنة متصل وجاهز" if persist_ok else "الحفظ المحلي مفعّل"
 elif lang_code == "fr":
     persist_label = "Synchronisation active et prête" if persist_ok else "Sauvegarde locale activée"
+elif lang_code == "en":
+    persist_label = "Sync active and ready" if persist_ok else "Local storage enabled"
+elif lang_code == "es":
+    persist_label = "Sincronización activa y lista" if persist_ok else "Guardado local activado"
+elif lang_code == "nl":
+    persist_label = "Synchronisatie actief en klaar" if persist_ok else "Lokale opslag ingeschakeld"
+elif lang_code == "de":
+    persist_label = "Synchronisierung aktiv und bereit" if persist_ok else "Lokale Speicherung aktiviert"
 elif lang_code == "zgh":
     persist_label = transliterate_latin_runs_to_tifinagh(persist_label_raw)
 else:
@@ -3603,7 +3825,7 @@ if st.session_state.auto_cycle_active and api_key:
         st.session_state.last_auto_cycle_time = time.time()
         try:
             run_knowledge_cycle(
-                "Grand Rif (de l'est d'Oran via le sud de Fès et de Meknès jusqu'à l'Atlantique), Amejjaou, Oued Kert, Royaumes maures et patrimoine zénète",
+                f"Greater Rif, Amejjaou, Oued Kert, Mauri kingdoms & Zenata heritage ({T['name']})",
                 1, True, lang_code, T["name"], f"{site_url}/?lang={lang_code}", FULL_KB, api_key,
             )
             FULL_KB = load_full_kb(api_key=api_key, key_sig=api_sig, target_lang_code=lang_code)
@@ -3633,707 +3855,859 @@ if st.session_state.sat_auto_scan_active:
 c1, c2, c3, c4 = st.columns(4)
 with c1:
     if st.button(f"{T['s1_t']}\n{T['s1_d']}", key=f"btn_s1_{lang_code}", use_container_width=True):
-        st.session_state.nav_index = 0
+        st.session_state.spot_focus = "Afsou"
         set_search_focus("Afsou", lang_code)
-        st.session_state[f"active_map_site_{lang_code}"] = "Ifri n'Ammar Cave (Afsou)"
-        st.session_state.scroll_target = "content"
+        st.session_state.scroll_target = "spotlight"
         st.rerun()
 with c2:
     if st.button(f"{T['s2_t']}\n{T['s2_d']}", key=f"btn_s2_{lang_code}", use_container_width=True):
-        st.session_state.nav_index = 0
+        st.session_state.spot_focus = "Tafoughalt"
         set_search_focus("Tafoughalt", lang_code)
-        st.session_state[f"active_map_site_{lang_code}"] = "Tafoughalt / Taforalt Cave"
-        st.session_state.scroll_target = "content"
+        st.session_state.scroll_target = "spotlight"
         st.rerun()
 with c3:
     if st.button(f"{T['s3_t']}\n{T['s3_d']}", key=f"btn_s3_{lang_code}", use_container_width=True):
-        st.session_state.nav_index = 0
+        st.session_state.spot_focus = "Amejjaou"
         set_search_focus("Amejjaou", lang_code)
-        st.session_state[f"active_map_site_{lang_code}"] = "Amejjaou Historical Fortress"
-        st.session_state.scroll_target = "content"
+        st.session_state.scroll_target = "spotlight"
         st.rerun()
 with c4:
     if st.button(f"{len(FULL_KB)} {T['s4_t']}\n{T['s4_d']}", key=f"btn_s4_{lang_code}", use_container_width=True):
         st.session_state.nav_index = 0
-        set_search_focus("", lang_code)
         st.session_state.scroll_target = "content"
         st.rerun()
 
-st.markdown('<div id="archive-content"></div>', unsafe_allow_html=True)
-st.divider()
+st.markdown('<div id="spotlight-anchor"></div>', unsafe_allow_html=True)
+spot_key = st.session_state.get("spot_focus")
+if spot_key in SPOTLIGHT_ARTICLES:
+    sp_title, sp_body, sp_src = render_spotlight_localized(
+        spot_key, lang_code, T["name"], T["sources_lbl"], api_key, _key_sig=api_sig
+    )
+    render_styled_card(
+        title_txt=sp_title,
+        body_txt=sp_body,
+        badge_txt=T["spotlight_badge"],
+        footer_html=sp_src,
+        border_color="#d97706",
+    )
+    sc1, sc2, sc3 = st.columns((1.2, 1.2, 1.0))
+    with sc1:
+        render_ondemand_audio(f"{sp_title}. {sp_body}", T["tts"], f"spot_{spot_key}", T["audio_btn"])
+    with sc2:
+        render_share_key(sp_title, subtitle_override=sp_body, key_suffix=f"spot_{spot_key}", doc_body_override=f"{sp_title}\n\n{sp_body}\n\n{sp_src}", doc_lang_override=lang_code)
+    with sc3:
+        if st.button(T["clear_spot"], key=f"clear_spot_btn_{lang_code}", use_container_width=True):
+            st.session_state.spot_focus = None
+            st.rerun()
+    st.markdown("---")
 
-with st.container():
-    if section == T["nav"][0]:
-        pending_s_key = f"pending_search_{lang_code}"
-        if st.session_state.get(pending_s_key) is not None:
-            st.session_state[f"kb_search_box_{lang_code}"] = st.session_state[pending_s_key]
-            st.session_state[pending_s_key] = None
+st.markdown('<div id="content-anchor"></div>', unsafe_allow_html=True)
 
-        focus_key = st.session_state.get(f"map_focus_{lang_code}", "")
-        if focus_key in SPOTLIGHT_ARTICLES:
-            spot_title, spot_body, spot_src = render_spotlight_localized(
-                focus_key, lang_code, T["name"], T["sources_lbl"], api_key, _key_sig=api_sig
-            )
-            col_sp_head, col_sp_btn = st.columns((3.5, 1.2))
-            with col_sp_head:
-                st.markdown(f"**{sanitize_text(T['spotlight_badge'], 120)} — {sanitize_text(spot_title, 220)}**")
-            with col_sp_btn:
-                if st.button(T["clear_spot"], key=f"btn_clear_spot_{lang_code}", use_container_width=True):
-                    set_search_focus("", lang_code)
-                    st.rerun()
-            if render_title_toggle(spot_title, f"spot_open_{focus_key}_{lang_code}", badge_txt=T["spotlight_badge"]):
-                render_styled_card(
-                    title_txt=spot_title,
-                    body_txt=spot_body,
-                    footer_html=wrap_latin_spans(sanitize_text(spot_src, 350)),
-                    border_color="#d97706",
-                )
+if section == T["nav"][0]:
+    lang_map_focus = st.session_state[f"map_focus_{lang_code}"]
+    lang_pending_search = st.session_state[f"pending_search_{lang_code}"]
+    lang_active_site = st.session_state[f"active_map_site_{lang_code}"]
+    lang_clicked_coords = st.session_state[f"last_clicked_coords_{lang_code}"]
 
-        st.subheader(f"{T['nav'][0]} ({len(FULL_KB)})")
-        col_m1, col_m2, col_m3 = st.columns((1.2, 1.4, 1.1))
-        with col_m1:
-            map_style = st.selectbox(T["map_layer"], (T["map_sat"], T["map_str"]), key=f"map_layer_{lang_code}")
-        with col_m2:
-            cat_options = (T["cat_all"],) + tuple(T["cats"].values())
-            selected_cat_label = st.selectbox(T["cat_filter"], cat_options, key=f"cat_filter_{lang_code}")
-        with col_m3:
-            quick_sec = st.selectbox(
-                T["quick_jump_lbl"],
-                list(T["nav"]),
-                index=min(st.session_state.nav_index, len(T["nav"]) - 1),
-                key=f"map_quick_sec_{lang_code}",
-            )
-            q_idx = list(T["nav"]).index(quick_sec)
-            if q_idx != st.session_state.nav_index:
-                st.session_state.nav_index = q_idx
-                st.rerun()
+    search_widget_key = f"map_search_box_{lang_code}"
+    if lang_pending_search is not None:
+        st.session_state[search_widget_key] = lang_pending_search
+        st.session_state[f"pending_search_{lang_code}"] = None
+    elif search_widget_key not in st.session_state:
+        st.session_state[search_widget_key] = lang_map_focus
 
-        rev_cats = {v: k for k, v in T["cats"].items()}
-        selected_cat_key = rev_cats.get(selected_cat_label, "all")
+    f_col1, f_col2 = st.columns((2.0, 1.3))
+    with f_col1:
+        q = st.text_input(
+            T["search_ph"],
+            key=search_widget_key,
+            placeholder=T["search_ph"],
+            label_visibility="collapsed",
+        )
+    with f_col2:
+        cat_options = ["all"] + list(CATEGORY_ORDER)
+        cat_selected = st.selectbox(
+            T["cat_filter"],
+            options=cat_options,
+            format_func=lambda c: T["cat_all"] if c == "all" else T["cats"].get(c, c),
+            key=f"map_cat_select_{lang_code}",
+            label_visibility="collapsed",
+        )
 
-        col_s1, col_s2, col_s3 = st.columns((2.6, 1.1, 1.0))
-        with col_s1:
-            search_kb = st.text_input(
-                T["search_ph"], max_chars=120, label_visibility="collapsed",
-                placeholder=T["search_ph"], key=f"kb_search_box_{lang_code}",
-            )
-            st.session_state[f"map_focus_{lang_code}"] = search_kb
-        with col_s2:
-            only_new = st.checkbox(T["only_new_lbl"], value=False, key=f"only_new_{lang_code}")
-        with col_s3:
-            if st.button(T["clear_spot"], key=f"btn_reset_filter_{lang_code}", use_container_width=True):
-                set_search_focus("", lang_code)
-                st.rerun()
+    only_new = st.checkbox(T["only_new_lbl"], value=False, key=f"only_new_chk_{lang_code}")
+    q_clean = decode_and_clean_text(q, 200, active_lang_code=lang_code).strip()
+    if q_clean != st.session_state[f"map_focus_{lang_code}"]:
+        st.session_state[f"map_focus_{lang_code}"] = q_clean
+        st.session_state[f"active_map_site_{lang_code}"] = ""
+        for _ck in CATEGORY_ORDER:
+            st.session_state[f"cat_idx_{_ck}_{lang_code}"] = 0
 
-        cur_filter_sig = f"{selected_cat_key}|{only_new}|{search_kb.strip().lower()}|{lang_code}"
-        if st.session_state.get(f"filter_sig_{lang_code}", "") != cur_filter_sig:
-            st.session_state[f"filter_sig_{lang_code}"] = cur_filter_sig
-            st.session_state[f"active_map_site_{lang_code}"] = ""
-            st.session_state[f"last_clicked_coords_{lang_code}"] = None
-            for _ck in CATEGORY_ORDER:
-                st.session_state[f"cat_idx_{_ck}_{lang_code}"] = 0
+    current_filter_sig = f"{q_clean}|{cat_selected}|{only_new}"
+    if current_filter_sig != st.session_state[f"filter_sig_{lang_code}"]:
+        st.session_state[f"filter_sig_{lang_code}"] = current_filter_sig
+        st.session_state[f"active_map_site_{lang_code}"] = ""
+        for _ck in CATEGORY_ORDER:
+            st.session_state[f"cat_idx_{_ck}_{lang_code}"] = 0
 
-        q_low = decode_and_clean_text(search_kb, 120).strip().lower()
-        filtered_kb = []
-        for s in reversed(FULL_KB):
-            if selected_cat_key != "all" and s.get("category") != selected_cat_key:
+    q_low = q_clean.lower()
+
+    enriched_sites = []
+    for idx_s, s in enumerate(FULL_KB):
+        if cat_selected != "all" and s.get("category") != cat_selected:
+            continue
+        if only_new and str(s.get("date_added", "2026-01-01")) < "2026-06-01":
+            continue
+
+        raw_t = str(s.get("title") or "").strip()
+        raw_f = str(s.get("fact") or "").strip()
+        raw_src = str(s.get("sources") or "").strip()
+
+        t_loc, f_loc, src_loc, tif_loc, tar_loc = localize_site_entry(
+            raw_t,
+            raw_f,
+            raw_src,
+            lang_code,
+            T["name"],
+            api_key,
+            tifinagh_str=s.get("tifinagh", ""),
+            tarifit_str=s.get("tarifit", ""),
+            _key_sig=api_sig,
+            allow_ai=bool(q_low),
+        )
+        t_disp = ensure_display_title(t_loc, site_dict=s, active_lang_code=lang_code, fallback_idx=idx_s + 1)
+        f_disp = decode_and_clean_text(f_loc, 1500, active_lang_code=lang_code)
+        src_disp = decode_and_clean_text(src_loc, 400, active_lang_code=lang_code)
+        tif_disp = tif_loc if is_valid_tifinagh(tif_loc) else ""
+        tar_disp = "" if lang_code == "ar" else clean_tarifit_value(tar_loc)
+
+        searchable_blob = " ".join((
+            raw_t, raw_f, raw_src,
+            t_disp, f_disp, src_disp, tif_disp, tar_disp,
+            str(s.get("img_query", "")),
+        )).lower()
+
+        if q_low and q_low not in searchable_blob:
+            continue
+
+        lat_v, lon_v = sanitize_coords(s.get("lat"), s.get("lon"))
+        s_copy = dict(s)
+        s_copy["title"] = t_disp
+        s_copy["fact"] = f_disp
+        s_copy["sources"] = src_disp
+        s_copy["tifinagh"] = tif_disp
+        s_copy["tarifit"] = tar_disp
+        s_copy["lat"] = lat_v
+        s_copy["lon"] = lon_v
+        s_copy["loc_precision"] = normalize_precision(s.get("loc_precision"))
+        enriched_sites.append(s_copy)
+
+    if q_low and not enriched_sites:
+        for idx_s, s in enumerate(FULL_KB):
+            if cat_selected != "all" and s.get("category") != cat_selected:
                 continue
-            if only_new and str(s.get("date_added", "")) == "2026-01-01":
-                continue
-            if q_low:
-                raw_haystack = (
-                    f"{decode_and_clean_text(str(s.get('title', '')), 200)} "
-                    f"{str(s.get('tifinagh', ''))} "
-                    f"{decode_and_clean_text(str(s.get('fact', '')), 600)} "
-                    f"{clean_tarifit_value(str(s.get('tarifit', '')))} "
-                    f"{decode_and_clean_text(str(s.get('sources', '')), 200)}"
-                ).lower()
-                ar_tr = AR_SITE_TRANSLATIONS.get(s.get("title", ""), {})
-                fr_tr = FR_SITE_TRANSLATIONS.get(s.get("title", ""), {})
-                alt_haystack = (
-                    f"{decode_and_clean_text(str(ar_tr.get('title', '')), 200)} "
-                    f"{decode_and_clean_text(str(ar_tr.get('fact', '')), 600)} "
-                    f"{decode_and_clean_text(str(fr_tr.get('title', '')), 200)} "
-                    f"{decode_and_clean_text(str(fr_tr.get('fact', '')), 600)}"
-                ).lower()
-                if q_low not in raw_haystack and q_low not in alt_haystack:
-                    continue
-            filtered_kb.append(s)
-
-        verified_map_sites = []
-        for s in filtered_kb:
-            v_lat, v_lon = extract_verified_coords(s)
-            m_lat, m_lon = sanitize_coords(s.get("lat"), s.get("lon"))
-            if v_lat is not None and v_lon is not None and m_lat is not None and m_lon is not None:
+            raw_t = str(s.get("title") or "").strip()
+            raw_f = str(s.get("fact") or "").strip()
+            raw_src = str(s.get("sources") or "").strip()
+            t_loc, f_loc, src_loc, tif_loc, tar_loc = localize_site_entry(
+                raw_t, raw_f, raw_src, lang_code, T["name"], api_key,
+                tifinagh_str=s.get("tifinagh", ""), tarifit_str=s.get("tarifit", ""),
+                _key_sig=api_sig, allow_ai=True,
+            )
+            t_disp = ensure_display_title(t_loc, site_dict=s, active_lang_code=lang_code, fallback_idx=idx_s + 1)
+            f_disp = decode_and_clean_text(f_loc, 1500, active_lang_code=lang_code)
+            src_disp = decode_and_clean_text(src_loc, 400, active_lang_code=lang_code)
+            tif_disp = tif_loc if is_valid_tifinagh(tif_loc) else ""
+            tar_disp = "" if lang_code == "ar" else clean_tarifit_value(tar_loc)
+            if q_low in f"{t_disp} {f_disp} {src_disp}".lower():
+                lat_v, lon_v = sanitize_coords(s.get("lat"), s.get("lon"))
                 s_copy = dict(s)
-                s_copy["raw_lat"] = v_lat
-                s_copy["raw_lon"] = v_lon
-                s_copy["lat"] = m_lat
-                s_copy["lon"] = m_lon
-                verified_map_sites.append(s_copy)
+                s_copy["title"] = t_disp
+                s_copy["fact"] = f_disp
+                s_copy["sources"] = src_disp
+                s_copy["tifinagh"] = tif_disp
+                s_copy["tarifit"] = tar_disp
+                s_copy["lat"] = lat_v
+                s_copy["lon"] = lon_v
+                s_copy["loc_precision"] = normalize_precision(s.get("loc_precision"))
+                enriched_sites.append(s_copy)
 
-        active_site_name = st.session_state.get(f"active_map_site_{lang_code}", "")
-        active_obj = next((x for x in verified_map_sites if x.get("title") == active_site_name), None) if active_site_name else None
-        center_lat, center_lon, zoom_lvl = (NEUTRAL_FALLBACK_LAT, NEUTRAL_FALLBACK_LON, 6)
-        if active_obj:
-            center_lat, center_lon, zoom_lvl = (active_obj["lat"], active_obj["lon"], 11)
-        elif len(verified_map_sites) == 1:
-            center_lat, center_lon, zoom_lvl = (verified_map_sites[0]["lat"], verified_map_sites[0]["lon"], 11)
+    m_col1, m_col2 = st.columns((1.5, 2.5))
+    with m_col1:
+        map_style = st.radio(
+            T["map_layer"],
+            options=["sat", "str"],
+            format_func=lambda x: T["map_sat"] if x == "sat" else T["map_str"],
+            horizontal=True,
+            key=f"map_style_radio_{lang_code}",
+        )
+    with m_col2:
+        exp_fmt = st.selectbox(
+            T["export_lbl"],
+            options=["JSON", "CSV", "TXT"],
+            key=f"exp_fmt_select_{lang_code}",
+        )
+        exp_data, exp_mime, exp_fname = build_export_payload(enriched_sites, exp_fmt, doc_lang_code=lang_code)
+        st.download_button(
+            f"{T['export_lbl']} ({exp_fmt})",
+            data=exp_data,
+            file_name=exp_fname,
+            mime=exp_mime,
+            key=f"dl_exp_btn_{lang_code}_{exp_fmt}",
+            use_container_width=True,
+        )
 
-        sat_layer_name = "Satellite" if lang_code == "en" else ("Imagerie satellite" if lang_code == "fr" else "قمر اصطناعي")
-        str_layer_name = "Map" if lang_code == "en" else ("Carte" if lang_code == "fr" else "خريطة")
+    map_sites = spread_overlapping_markers(enriched_sites)
+    mappable_sites = [x for x in map_sites if x.get("lat") is not None and x.get("lon") is not None]
 
-        esri_tiles = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-        if map_style == T["map_sat"]:
-            m = folium.Map(location=(center_lat, center_lon), zoom_start=zoom_lvl, tiles=esri_tiles, attr="Esri World Imagery", name=sat_layer_name)
-            folium.TileLayer(tiles="OpenStreetMap", attr="OpenStreetMap", name=str_layer_name, overlay=False, control=True).add_to(m)
-        else:
-            m = folium.Map(location=(center_lat, center_lon), zoom_start=zoom_lvl, tiles="OpenStreetMap", name=str_layer_name)
-            folium.TileLayer(tiles=esri_tiles, attr="Esri World Imagery", name=sat_layer_name, overlay=False, control=True).add_to(m)
-        folium.LayerControl().add_to(m)
+    focus_site = None
+    if lang_active_site:
+        for ms in mappable_sites:
+            if ms.get("title") == lang_active_site:
+                focus_site = ms
+                break
+    if focus_site is None and q_low and mappable_sites:
+        focus_site = mappable_sites[0]
 
-        cat_icons = {
-            "fortress": ("orange", "tower"),
-            "cave": ("red", "certificate"),
-            "capital": ("purple", "star"),
-            "zenata": ("blue", "flag"),
-        }
-        prec_labels = T.get("prec_map", {})
+    if focus_site is not None:
+        center_lat, center_lon = focus_site["lat"], focus_site["lon"]
+        zoom_lvl = 11
+    elif mappable_sites:
+        center_lat = sum(x["lat"] for x in mappable_sites) / len(mappable_sites)
+        center_lon = sum(x["lon"] for x in mappable_sites) / len(mappable_sites)
+        zoom_lvl = 6
+    else:
+        center_lat, center_lon = NEUTRAL_FALLBACK_LAT, NEUTRAL_FALLBACK_LON
+        zoom_lvl = 6
 
-        for m_idx, site in enumerate(verified_map_sites):
-            c_key = site.get("category", "zenata")
-            m_color, m_icon = cat_icons.get(c_key, ("red", "info-sign"))
-            is_target = bool(active_obj and site.get("title") == active_obj.get("title"))
-            loc_t, loc_f, _, _, _ = localize_site_entry(
-                site.get("title", ""), site.get("fact", ""), site.get("sources", ""),
-                lang_code, T["name"], api_key,
-                tifinagh_str=site.get("tifinagh", ""), tarifit_str=site.get("tarifit", ""),
-                _key_sig=api_sig, allow_ai=False,
-            )
-            loc_t = ensure_display_title(loc_t, site_dict=site, active_lang_code=lang_code, fallback_idx=m_idx + 1)
-            s_tit = sanitize_text(loc_t, 220)
-            s_fct = sanitize_text(loc_f, 700)
-            raw_lat_v, raw_lon_v = extract_verified_coords(site)
-            map_link = build_maps_link(raw_lat_v, raw_lon_v)
-            link_html = f'<br><a href="{map_link}" target="_blank" rel="noopener noreferrer">{sanitize_text(T["map_layer"], 60)}</a>' if map_link else ""
-            popup_html = f'<div dir="{content_dir}" style="text-align:{text_align_ref};min-width:200px;"><b>{s_tit}</b><br><span style="font-size:12px;">{s_fct}</span>{link_html}</div>'
-            folium.Marker(
-                location=(site["lat"], site["lon"]),
-                popup=folium.Popup(popup_html, max_width=290),
-                tooltip=f"{s_tit} ({raw_lat_v:.4f}, {raw_lon_v:.4f})",
-                icon=folium.Icon(color="darkred" if is_target else m_color, icon=m_icon, prefix="glyphicon"),
+    m = folium.Map(location=[center_lat, center_lon], zoom_start=zoom_lvl, control_scale=True)
+    if map_style == "sat":
+        folium.TileLayer(
+            tiles="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+            attr="Esri World Imagery",
+            name=T["map_sat"],
+            overlay=False,
+            control=True,
+        ).add_to(m)
+    else:
+        folium.TileLayer("OpenStreetMap", name=T["map_str"], overlay=False, control=True).add_to(m)
+
+    if lang_clicked_coords and isinstance(lang_clicked_coords, (list, tuple)) and len(lang_clicked_coords) == 2:
+        c_lat_v, c_lon_v = sanitize_coords(lang_clicked_coords[0], lang_clicked_coords[1])
+        if c_lat_v is not None and c_lon_v is not None:
+            folium.CircleMarker(
+                location=[c_lat_v, c_lon_v],
+                radius=8,
+                color="#dc2626",
+                fill=True,
+                fill_color="#ef4444",
+                fill_opacity=0.85,
+                popup=f"{c_lat_v:.5f}, {c_lon_v:.5f}",
             ).add_to(m)
 
-        map_out = st_folium(m, height=340, use_container_width=True, key=f"folium_map_{lang_code}_{selected_cat_key}")
-        clicked_obj = map_out.get("last_object_clicked") if isinstance(map_out, dict) else None
-        if isinstance(clicked_obj, dict) and clicked_obj.get("lat") is not None and clicked_obj.get("lng") is not None:
-            c_lat = round(float(clicked_obj["lat"]), 6)
-            c_lng = round(float(clicked_obj["lng"]), 6)
-            prev_c = st.session_state.get(f"last_clicked_coords_{lang_code}")
-            if prev_c != (c_lat, c_lng):
-                st.session_state[f"last_clicked_coords_{lang_code}"] = (c_lat, c_lng)
-                nearest = None
-                best_d2 = 1e9
-                for s in verified_map_sites:
-                    d2 = (s["lat"] - c_lat) ** 2 + (s["lon"] - c_lng) ** 2
-                    if d2 < best_d2:
-                        best_d2 = d2
-                        nearest = s
-                if nearest and best_d2 < 0.05:
-                    st.session_state[f"active_map_site_{lang_code}"] = nearest.get("title", "")
-                    cat_of_nearest = nearest.get("category", "zenata")
-                    cat_list_n = [x for x in filtered_kb if x.get("category") == cat_of_nearest]
-                    for idx_n, item_n in enumerate(cat_list_n):
-                        if item_n.get("title") == nearest.get("title"):
-                            st.session_state[f"cat_idx_{cat_of_nearest}_{lang_code}"] = idx_n
-                            break
+    color_map = {"fortress": "red", "capital": "blue", "cave": "green", "zenata": "orange"}
+    for ms in mappable_sites:
+        is_sel = focus_site is not None and ms.get("title") == focus_site.get("title")
+        p_label = T["prec_map"].get(ms.get("loc_precision", "local_area"), "")
+        m_link = build_maps_link(ms.get("raw_lat", ms["lat"]), ms.get("raw_lon", ms["lon"]))
+        link_lbl = {"fr": "Carte", "en": "Map", "ar": "الخريطة", "es": "Mapa", "nl": "Kaart", "de": "Karte"}.get(lang_code, "Map")
+        popup_html = (
+            f"<div dir='{content_dir}' style='text-align:{text_align_ref}; max-width:250px;'>"
+            f"<b>{wrap_latin_spans(html.escape(ms['title']))}</b><br>"
+            f"<small>{wrap_latin_spans(html.escape(p_label))}</small><br>"
+            f"<span>{wrap_latin_spans(html.escape(_clean_truncate(ms['fact'], 180)))}</span>"
+            + (f"<br><a href='{html.escape(m_link)}' target='_blank'>{link_lbl}</a>" if m_link else "")
+            + "</div>"
+        )
+        folium.Marker(
+            [ms["lat"], ms["lon"]],
+            popup=folium.Popup(popup_html, max_width=270),
+            tooltip=wrap_latin_spans(ms["title"]),
+            icon=folium.Icon(
+                color="purple" if is_sel else color_map.get(ms.get("category"), "darkblue"),
+                icon="info-sign",
+            ),
+        ).add_to(m)
+
+    map_out = st_folium(m, width=None, height=430, key=f"folium_map_{lang_code}_{map_style}")
+    if isinstance(map_out, dict):
+        last_clk = map_out.get("last_clicked")
+        if isinstance(last_clk, dict) and last_clk.get("lat") is not None and last_clk.get("lng") is not None:
+            clk_lat, clk_lon = sanitize_coords(last_clk.get("lat"), last_clk.get("lng"))
+            if clk_lat is not None and clk_lon is not None:
+                prev_clk = st.session_state[f"last_clicked_coords_{lang_code}"]
+                if prev_clk != [round(clk_lat, 5), round(clk_lon, 5)]:
+                    st.session_state[f"last_clicked_coords_{lang_code}"] = [round(clk_lat, 5), round(clk_lon, 5)]
                     st.rerun()
 
-        if active_obj:
-            act_loc_t, _, _, _, _ = localize_site_entry(
-                active_obj.get("title", ""), active_obj.get("fact", ""), active_obj.get("sources", ""),
-                lang_code, T["name"], api_key,
-                tifinagh_str=active_obj.get("tifinagh", ""), tarifit_str=active_obj.get("tarifit", ""),
-                _key_sig=api_sig, allow_ai=False,
-            )
-            act_loc_t = ensure_display_title(act_loc_t, site_dict=active_obj, active_lang_code=lang_code, fallback_idx=1)
-            r_lat, r_lon = extract_verified_coords(active_obj)
-            act_link = build_maps_link(r_lat, r_lon)
-            if act_link:
-                st.link_button(f"{sanitize_text(act_loc_t, 120)} ({r_lat:.4f}, {r_lon:.4f})", act_link, use_container_width=True)
+    if lang_clicked_coords and isinstance(lang_clicked_coords, (list, tuple)) and len(lang_clicked_coords) == 2:
+        c_lat_d, c_lon_d = sanitize_coords(lang_clicked_coords[0], lang_clicked_coords[1])
+        if c_lat_d is not None and c_lon_d is not None:
+            coord_lbl = {"fr": "Coordonnées", "en": "Coordinates", "ar": "الإحداثيات", "es": "Coordenadas", "nl": "Coördinaten", "de": "Koordinaten"}.get(lang_code, "Coordinates")
+            st.info(f"{coord_lbl}: {c_lat_d:.5f}, {c_lon_d:.5f}")
 
-        if len(filtered_kb) >= 2:
-            if render_title_toggle(T["compare_title"], f"cmp_toggle_{lang_code}"):
-                col_c1, col_c2 = st.columns(2)
-                titles_list = [
-                    ensure_display_title(x.get("title"), site_dict=x, active_lang_code=lang_code, fallback_idx=i + 1)
-                    for i, x in enumerate(filtered_kb)
-                ]
-                with col_c1:
-                    s_a = st.selectbox("A", titles_list, index=0, key=f"cmp_a_{lang_code}", label_visibility="collapsed")
-                with col_c2:
-                    s_b = st.selectbox("B", titles_list, index=min(1, len(titles_list) - 1), key=f"cmp_b_{lang_code}", label_visibility="collapsed")
-                obj_a = filtered_kb[titles_list.index(s_a)]
-                obj_b = filtered_kb[titles_list.index(s_b)]
-                c_col1, c_col2 = st.columns(2)
-                with c_col1:
-                    render_styled_card(
-                        title_txt=ensure_display_title(obj_a.get("title"), site_dict=obj_a, active_lang_code=lang_code, fallback_idx=1),
-                        body_txt=obj_a.get("fact", ""),
-                        badge_txt=T["cats"].get(obj_a.get("category", "zenata"), ""),
-                        footer_html=wrap_latin_spans(sanitize_text(obj_a.get("sources", ""), 300)),
-                    )
-                with c_col2:
-                    render_styled_card(
-                        title_txt=ensure_display_title(obj_b.get("title"), site_dict=obj_b, active_lang_code=lang_code, fallback_idx=2),
-                        body_txt=obj_b.get("fact", ""),
-                        badge_txt=T["cats"].get(obj_b.get("category", "zenata"), ""),
-                        footer_html=wrap_latin_spans(sanitize_text(obj_b.get("sources", ""), 300)),
-                    )
+    used_img_urls = set()
+    cats_to_render = list(CATEGORY_ORDER) if cat_selected == "all" else [cat_selected]
 
-        used_img_urls = set()
-        cats_to_show = [selected_cat_key] if selected_cat_key != "all" else list(CATEGORY_ORDER)
+    for ck in cats_to_render:
+        cat_sites = [x for x in enriched_sites if x.get("category") == ck]
+        if not cat_sites:
+            continue
 
-        for cat_k in cats_to_show:
-            cat_sites = [s for s in filtered_kb if s.get("category") == cat_k]
-            if not cat_sites:
-                continue
-            cat_title_txt = T["cats"].get(cat_k, cat_k)
-            idx_key = f"cat_idx_{cat_k}_{lang_code}"
-            cur_c_idx = int(st.session_state.get(idx_key, 0)) % len(cat_sites)
-            st.session_state[idx_key] = cur_c_idx
-            site = cat_sites[cur_c_idx]
+        idx_key = f"cat_idx_{ck}_{lang_code}"
+        cur_idx = st.session_state.get(idx_key, 0) % len(cat_sites)
+        st.session_state[idx_key] = cur_idx
+        cur_site = cat_sites[cur_idx]
 
-            loc_t, loc_f, loc_src, loc_tif, loc_tar = localize_site_entry(
-                site.get("title", ""), site.get("fact", ""), site.get("sources", ""),
-                lang_code, T["name"], api_key,
-                tifinagh_str=site.get("tifinagh", ""), tarifit_str=site.get("tarifit", ""),
-                _key_sig=api_sig, allow_ai=False,
-            )
-            loc_t = ensure_display_title(loc_t, site_dict=site, active_lang_code=lang_code, fallback_idx=cur_c_idx + 1)
+        cat_label = T["cats"].get(ck, ck)
+        st.markdown(
+            f'<div class="cat-section-header" dir="{content_dir}">'
+            f'<span>{wrap_latin_spans(html.escape(cat_label))}</span>'
+            f'<span>{html.escape(T["site_of"].format(cur=cur_idx + 1, tot=len(cat_sites)))}</span>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
 
+        p_col1, p_col2, p_col3 = st.columns((1.0, 2.0, 1.0))
+        with p_col1:
+            if st.button(T["prev_page"], key=f"prev_{ck}_{lang_code}", use_container_width=True):
+                st.session_state[idx_key] = (cur_idx - 1) % len(cat_sites)
+                st.session_state[f"active_map_site_{lang_code}"] = cat_sites[(cur_idx - 1) % len(cat_sites)]["title"]
+                st.rerun()
+        with p_col2:
             st.markdown(
-                f'<div class="cat-section-header" dir="{content_dir}">'
-                f'<span>{wrap_latin_spans(sanitize_text(cat_title_txt, 140))} ({len(cat_sites)})</span>'
-                f'<span>{sanitize_text(T["site_of"].format(cur=cur_c_idx + 1, tot=len(cat_sites)), 60)}</span></div>',
+                f"<div style='text-align:center; font-weight:700; padding-top:6px;'>{wrap_latin_spans(html.escape(cur_site['title']))}</div>",
                 unsafe_allow_html=True,
             )
+        with p_col3:
+            if st.button(T["next_page"], key=f"next_{ck}_{lang_code}", use_container_width=True):
+                st.session_state[idx_key] = (cur_idx + 1) % len(cat_sites)
+                st.session_state[f"active_map_site_{lang_code}"] = cat_sites[(cur_idx + 1) % len(cat_sites)]["title"]
+                st.rerun()
 
-            p_col1, p_col2 = st.columns(2)
-            with p_col1:
-                if st.button(T["prev_page"], key=f"prev_{cat_k}_{lang_code}", use_container_width=True):
-                    st.session_state[idx_key] = (cur_c_idx - 1) % len(cat_sites)
-                    st.rerun()
-            with p_col2:
-                if st.button(T["next_page"], key=f"next_{cat_k}_{lang_code}", use_container_width=True):
-                    st.session_state[idx_key] = (cur_c_idx + 1) % len(cat_sites)
-                    st.rerun()
+        detail_state_key = f"site_detail_open_{stable_key_id((ck, cur_site['title'], lang_code))}"
+        if detail_state_key not in st.session_state:
+            st.session_state[detail_state_key] = False
+        is_detail_open = render_title_toggle(cur_site["title"], detail_state_key, badge_txt=cat_label)
 
-            img_u = pick_unique_site_image(site.get("img_query", ""), loc_t, used_img_urls)
+        if is_detail_open:
+            img_u = pick_unique_site_image(cur_site.get("img_query", ""), cur_site["title"], used_img_urls)
             if img_u:
-                try:
-                    st.image(img_u, caption=loc_t, use_container_width=True)
-                except Exception:
-                    pass
+                st.image(img_u, caption=cur_site["title"], use_container_width=True)
 
             meta_rows = []
-            if loc_tif and is_valid_tifinagh(loc_tif) and lang_code != "ar":
-                meta_rows.append((T["tif_lbl"], loc_tif))
-            if loc_tar and lang_code != "ar":
-                meta_rows.append((T["tarifit_lbl"], loc_tar))
-
-            v_lat, v_lon = extract_verified_coords(site)
-            prec_code = normalize_precision(site.get("loc_precision"))
-            prec_txt = prec_labels.get(prec_code, prec_code)
-            if v_lat is not None and v_lon is not None:
-                meta_rows.append((T["loc_prec_lbl"], f"{v_lat:.4f}, {v_lon:.4f} ({prec_txt})"))
+            if cur_site.get("tifinagh") and lang_code != "ar":
+                meta_rows.append((T["tif_lbl"], cur_site["tifinagh"]))
+            if cur_site.get("tarifit") and lang_code != "ar":
+                meta_rows.append((T["tarifit_lbl"], cur_site["tarifit"]))
+            p_txt = T["prec_map"].get(cur_site.get("loc_precision", "local_area"), "")
+            s_lat_v, s_lon_v = sanitize_coords(cur_site.get("lat"), cur_site.get("lon"))
+            if s_lat_v is not None and s_lon_v is not None:
+                meta_rows.append((T["loc_prec_lbl"], f"{p_txt} ({s_lat_v:.4f}, {s_lon_v:.4f})"))
             else:
                 meta_rows.append((T["loc_prec_lbl"], T["unverified_coords_lbl"]))
 
-            footer_parts = [f"{T['sources_lbl']}: {loc_src}"] if loc_src else []
+            src_footer = f"{T['sources_lbl']}: {cur_site['sources']}" if cur_site.get("sources") else ""
             render_styled_card(
-                title_txt=loc_t,
-                body_txt=loc_f,
-                badge_txt=cat_title_txt,
-                footer_html=" | ".join(footer_parts),
+                title_txt=cur_site["title"],
+                body_txt=cur_site["fact"],
+                badge_txt=cat_label,
+                footer_html=src_footer,
+                border_color="#0284c7",
                 meta_lines=meta_rows,
             )
 
-            audio_payload = f"{loc_t}. {loc_f}"
-            ac1, ac2 = st.columns((2.0, 1.0))
+            ac1, ac2, ac3 = st.columns((1.1, 1.1, 1.2))
             with ac1:
-                render_ondemand_audio(
-                    audio_payload, T["tts"],
-                    f"site_{cat_k}_{cur_c_idx}_{stable_key_id((loc_t, cur_c_idx))}", T["audio_btn"],
-                )
+                render_ondemand_audio(f"{cur_site['title']}. {cur_site['fact']}", T["tts"], f"site_{ck}_{cur_idx}", T["audio_btn"])
             with ac2:
                 render_share_key(
-                    loc_t, subtitle_override=loc_f,
-                    key_suffix=f"site_{cat_k}_{cur_c_idx}",
-                    doc_body_override=f"{loc_f}\n\n{T['sources_lbl']}: {loc_src}",
+                    cur_site["title"],
+                    subtitle_override=cur_site["fact"],
+                    key_suffix=f"site_{ck}_{cur_idx}",
+                    doc_body_override=f"{cur_site['title']}\n\n{cur_site['fact']}\n\n{src_footer}",
                     doc_lang_override=lang_code,
                 )
+            with ac3:
+                m_url = build_maps_link(s_lat_v, s_lon_v)
+                map_btn_lbl = {"fr": "Ouvrir dans la carte", "en": "Open in Map", "ar": "فتح في الخريطة", "es": "Abrir en el mapa", "nl": "Openen op kaart", "de": "In Karte öffnen"}.get(lang_code, "Open in Map")
+                if m_url:
+                    st.link_button(map_btn_lbl, url=m_url, use_container_width=True)
 
-        if filtered_kb:
-            exp_rows = []
-            for r_idx, x in enumerate(filtered_kb):
-                rt, rf, rs, rtif, rtar = localize_site_entry(
-                    x.get("title", ""), x.get("fact", ""), x.get("sources", ""),
-                    lang_code, T["name"], api_key,
-                    tifinagh_str=x.get("tifinagh", ""), tarifit_str=x.get("tarifit", ""),
-                    _key_sig=api_sig, allow_ai=False,
-                )
-                rt = ensure_display_title(rt, site_dict=x, active_lang_code=lang_code, fallback_idx=r_idx + 1)
-                exp_rows.append({**x, "title": rt, "fact": rf, "sources": rs, "tifinagh": rtif, "tarifit": rtar})
-            ex1, ex2 = st.columns((1.2, 2.0))
-            with ex1:
-                exp_fmt = st.selectbox(T["export_lbl"], ("JSON", "CSV", "TXT"), key=f"exp_fmt_{lang_code}", label_visibility="collapsed")
-            with ex2:
-                exp_data, exp_mime, exp_name = build_export_payload(exp_rows, exp_fmt, doc_lang_code=lang_code)
-                st.download_button(f"{T['export_lbl']} ({exp_fmt})", data=exp_data, file_name=exp_name, mime=exp_mime, key=f"dl_exp_{lang_code}", use_container_width=True)
+    if len(enriched_sites) >= 2:
+        st.markdown("---")
+        st.markdown(f"#### {wrap_latin_spans(sanitize_text(T['compare_title'], 140))}")
+        site_titles_list = [x["title"] for x in enriched_sites]
+        comp_c1, comp_c2 = st.columns(2)
+        with comp_c1:
+            s_a_title = st.selectbox("A", options=site_titles_list, index=0, key=f"comp_a_{lang_code}", label_visibility="collapsed")
+        with comp_c2:
+            s_b_title = st.selectbox("B", options=site_titles_list, index=min(1, len(site_titles_list) - 1), key=f"comp_b_{lang_code}", label_visibility="collapsed")
+        site_a = next((x for x in enriched_sites if x["title"] == s_a_title), enriched_sites[0])
+        site_b = next((x for x in enriched_sites if x["title"] == s_b_title), enriched_sites[-1])
+        cc1, cc2 = st.columns(2)
+        with cc1:
+            render_styled_card(title_txt=site_a["title"], body_txt=site_a["fact"], badge_txt=T["cats"].get(site_a.get("category", ""), ""), border_color="#1d4ed8")
+        with cc2:
+            render_styled_card(title_txt=site_b["title"], body_txt=site_b["fact"], badge_txt=T["cats"].get(site_b.get("category", ""), ""), border_color="#0f766e")
 
-    elif section == T["nav"][1]:
-        st.subheader(T["nav"][1])
-        if "messages" not in st.session_state:
-            st.session_state.messages = []
-        for idx_m, m in enumerate(st.session_state.messages):
-            role_m = m.get("role", "assistant")
-            raw_m = m.get("content", "")
-            with st.chat_message(role_m):
-                if role_m == "assistant":
-                    clean_m = decode_and_clean_text(raw_m, 12000, active_lang_code=lang_code)
-                    render_styled_card(body_txt=clean_m)
-                    render_ondemand_audio(clean_m, T["tts"], f"chat_{idx_m}", T["audio_btn"])
-                    render_share_key(
-                        T["nav"][1], subtitle_override=clean_m,
-                        key_suffix=f"chat_{idx_m}", doc_body_override=clean_m, doc_lang_override=lang_code,
-                    )
-                else:
-                    st.write(decode_and_clean_text(raw_m, 4000, active_lang_code=lang_code))
+elif section == T["nav"][1]:
+    if "messages" not in st.session_state:
+        st.session_state.messages = []
+    for m_idx, msg in enumerate(st.session_state.messages):
+        with st.chat_message(msg["role"]):
+            st.markdown(markdown_to_safe_html(msg["content"], lang_code), unsafe_allow_html=True)
+            if msg["role"] == "assistant":
+                render_ondemand_audio(msg["content"], T["tts"], f"chat_{m_idx}", T["audio_btn"])
+                render_share_key(T["nav"][1], subtitle_override=msg["content"], key_suffix=f"chat_{m_idx}", doc_body_override=msg["content"], doc_lang_override=lang_code)
 
-        prompt_q = st.chat_input(T["chat_ph"])
-        if prompt_q:
-            q_clean = decode_and_clean_text(prompt_q, 2000, active_lang_code=lang_code)
-            st.session_state.messages.append({"role": "user", "content": q_clean})
-            with st.chat_message("user"):
-                st.write(q_clean)
-            if not api_key:
-                st.warning(T["api_missing"])
-            else:
-                with st.spinner(T["loading_lbl"]):
-                    ctx = "\n".join(
-                        f"- {x['title']}: {x['fact']} ({x['sources']})"
-                        for x in FULL_KB[:16]
-                    )
-                    sys_p = (
-                        f"You are an academic historian & Amazigh heritage defender. Answer strictly and exclusively in {T['name']} ({lang_code}). "
-                        f"Do not mix languages.\n"
-                        f"Use structured sections with clear headings and bullet points.\n"
-                        f"Reference data:\n{ctx}\n\nQuestion: {q_clean}"
-                    )
-                    ans_txt = ask_gemini(sys_p, api_key) or T["req_error"]
-                    ans_txt = decode_and_clean_text(ans_txt, 12000, active_lang_code=lang_code)
-                st.session_state.messages.append({"role": "assistant", "content": ans_txt})
-                with st.chat_message("assistant"):
-                    render_styled_card(body_txt=ans_txt)
-                    render_ondemand_audio(ans_txt, T["tts"], f"chat_new_{len(st.session_state.messages)}", T["audio_btn"])
-                    render_share_key(
-                        T["nav"][1], subtitle_override=ans_txt,
-                        key_suffix=f"chat_new_{len(st.session_state.messages)}",
-                        doc_body_override=ans_txt, doc_lang_override=lang_code,
-                    )
-
-    elif section == T["nav"][2]:
-        st.subheader(T["nav"][2])
-        claim_in = st.text_area(T["audit_label"], height=120, key=f"audit_in_{lang_code}")
-        if st.button(T["audit_btn"], key=f"audit_btn_{lang_code}"):
-            if not api_key:
-                st.warning(T["api_missing"])
-            elif claim_in.strip():
-                with st.spinner(T["loading_lbl"]):
-                    p_aud = (
-                        f"Audit this claim regarding North Africa, Rif, Amejjaou, Mauri kingdoms, or Amazigh history in {T['name']}. "
-                        f"Structure your response with clear section headings and concise bullet points.\n\nClaim:\n{claim_in.strip()}"
-                    )
-                    res_aud = ask_gemini(p_aud, api_key) or T["req_error"]
-                    st.session_state[f"last_audit_txt_{lang_code}"] = decode_and_clean_text(res_aud, 12000, active_lang_code=lang_code)
-        if st.session_state.get(f"last_audit_txt_{lang_code}"):
-            aud_val = st.session_state[f"last_audit_txt_{lang_code}"]
-            render_styled_card(title_txt=T["nav"][2], body_txt=aud_val)
-            render_document_download(T["nav"][2], aud_val, doc_lang_code=lang_code, base_filename="audit_report", key_prefix="audit_dl")
-            render_share_key(T["nav"][2], subtitle_override=aud_val, key_suffix="audit_res", doc_body_override=aud_val, doc_lang_override=lang_code)
-
-    elif section == T["nav"][3]:
-        st.subheader(T["nav"][3])
-        d_type = st.selectbox(T["nav"][3], T["dossier_types"], key=f"dos_type_{lang_code}")
-        d_lang_lbl = st.selectbox(T["lang_lbl"], T["dossier_langs"], key=f"dos_lang_{lang_code}")
-        site_titles = [
-            ensure_display_title(x.get("title"), site_dict=x, active_lang_code=lang_code, fallback_idx=i + 1)
-            for i, x in enumerate(FULL_KB)
-        ]
-        d_site = st.selectbox(T["s4_d"], site_titles, key=f"dos_site_{lang_code}")
-        if st.button(T["nav"][3], key=f"dos_gen_btn_{lang_code}"):
-            if not api_key:
-                st.warning(T["api_missing"])
-            else:
-                with st.spinner(T["loading_lbl"]):
-                    p_dos = (
-                        f"Write a comprehensive institutional dossier of type '{d_type}' focused on '{d_site}' "
-                        f"(covering Greater Rif, Amejjaou, Mauri heritage, and Amazigh history) strictly in {d_lang_lbl}. "
-                        f"Use structured headings and bullet points."
-                    )
-                    dos_out = ask_gemini(p_dos, api_key) or T["req_error"]
-                    st.session_state[f"last_dossier_title_{lang_code}"] = f"{d_type} — {d_site}"
-                    st.session_state[f"last_dossier_body_{lang_code}"] = decode_and_clean_text(dos_out, 24000, active_lang_code=lang_code)
-        if st.session_state.get(f"last_dossier_body_{lang_code}"):
-            dt_v = st.session_state[f"last_dossier_title_{lang_code}"]
-            db_v = st.session_state[f"last_dossier_body_{lang_code}"]
-            render_styled_card(title_txt=dt_v, body_txt=db_v)
-            render_document_download(dt_v, db_v, doc_lang_code=lang_code, base_filename="dossier_unesco_un", key_prefix="dos_dl")
-            render_share_key(dt_v, subtitle_override=db_v, key_suffix="dos_res", doc_body_override=db_v, doc_lang_override=lang_code)
-
-    elif section == T["nav"][4]:
-        st.subheader(T["nav"][4])
-        doc_topic = st.text_input(T["adm_topic_lbl"], value=T["hero"], key=f"doc_topic_{lang_code}")
-        doc_dur = st.selectbox(T["nav"][4], T["durations"], key=f"doc_dur_{lang_code}")
-        if st.button(T["nav"][4], key=f"doc_btn_{lang_code}"):
-            if not api_key:
-                st.warning(T["api_missing"])
-            else:
-                with st.spinner(T["loading_lbl"]):
-                    p_scr = (
-                        f"Write a documentary script and narration for '{doc_topic}' lasting {doc_dur} "
-                        f"strictly and exclusively in {T['name']} ({lang_code}). Include scene headings and narration blocks."
-                    )
-                    scr_out = ask_gemini(p_scr, api_key) or T["req_error"]
-                    st.session_state[f"last_doc_title_{lang_code}"] = f"{doc_topic} ({doc_dur})"
-                    st.session_state[f"last_doc_script_{lang_code}"] = decode_and_clean_text(scr_out, 18000, active_lang_code=lang_code)
-        if st.session_state.get(f"last_doc_script_{lang_code}"):
-            ds_t = st.session_state[f"last_doc_title_{lang_code}"]
-            ds_b = st.session_state[f"last_doc_script_{lang_code}"]
-            render_styled_card(title_txt=ds_t, body_txt=ds_b)
-            render_ondemand_audio(ds_b, T["tts"], "doc_script", T["audio_btn"])
-            render_document_download(ds_t, ds_b, doc_lang_code=lang_code, base_filename="documentary_script", key_prefix="doc_dl")
-            render_share_key(ds_t, subtitle_override=ds_b, key_suffix="doc_res", doc_body_override=ds_b, doc_lang_override=lang_code)
-
-    elif section == T["nav"][5]:
-        st.subheader(T["nav"][5])
-        myths_src = AR_MYTH_BUSTERS if lang_code == "ar" else (FR_MYTH_BUSTERS if lang_code == "fr" else MYTH_BUSTERS)
-        for m_idx, mb in enumerate(myths_src):
-            m_claim = mb["myth"] if lang_code in ("ar", "fr") else translate_ui_block(mb["myth"], lang_code, T["name"], api_key, _key_sig=api_sig)
-            m_fact = mb["fact"] if lang_code in ("ar", "fr") else translate_ui_block(mb["fact"], lang_code, T["name"], api_key, _key_sig=api_sig)
-            m_srcs = mb["sources"] if lang_code in ("ar", "fr") else translate_ui_block(mb["sources"], lang_code, T["name"], api_key, _key_sig=api_sig)
-            if render_title_toggle(m_claim, f"myth_open_{m_idx}_{lang_code}", badge_txt=T["myth_lbl"]):
-                render_styled_card(
-                    title_txt=m_claim,
-                    body_txt=f"**{T['fact_lbl']} :** {m_fact}",
-                    footer_html=wrap_latin_spans(sanitize_text(f"{T['sources_lbl']} : {m_srcs}", 350)),
-                    border_color="#dc2626",
-                )
-                render_ondemand_audio(f"{m_claim}. {m_fact}", T["tts"], f"myth_{m_idx}", T["audio_btn"])
-                render_share_key(m_claim, subtitle_override=m_fact, key_suffix=f"myth_{m_idx}", doc_body_override=f"{m_claim}\n\n{m_fact}\n\n{T['sources_lbl']}: {m_srcs}", doc_lang_override=lang_code)
-
-    elif section == T["nav"][6]:
-        st.subheader(T["nav"][6])
-        cits_src = AR_ACADEMIC_CITATIONS if lang_code == "ar" else (FR_ACADEMIC_CITATIONS if lang_code == "fr" else ACADEMIC_CITATIONS)
-        for c_idx, cit in enumerate(cits_src):
-            c_top = cit["topic"] if lang_code in ("ar", "fr") else translate_ui_block(cit["topic"], lang_code, T["name"], api_key, _key_sig=api_sig)
-            if render_title_toggle(c_top, f"cit_open_{c_idx}_{lang_code}", badge_txt=T["nav"][6]):
-                render_styled_card(title_txt=c_top, body_txt=f"**APA :** {cit['apa']}")
-                st.code(cit["bibtex"], language="bibtex")
-                render_share_key(c_top, subtitle_override=cit["apa"], key_suffix=f"cit_{c_idx}", doc_body_override=f"{c_top}\n\nAPA:\n{cit['apa']}\n\nBibTeX:\n{cit['bibtex']}", doc_lang_override=lang_code)
-
-    elif section == T["nav"][7]:
-        st.subheader(T["nav"][7])
-        q_key = f"quiz_item_{lang_code}"
-        if st.button(T["quiz_gen_btn"], key=f"q_gen_{lang_code}") or q_key not in st.session_state:
-            if api_key:
-                with st.spinner(T["loading_lbl"]):
-                    pq = (
-                        f"Create one multiple-choice heritage question about Greater Rif, Amejjaou, Mauri kingdoms, or Amazigh history in {T['name']} ({lang_code}). "
-                        f"Return ONLY valid JSON: {{\"question\": \"...\", \"options\": [\"...\", \"...\", \"...\", \"...\"], \"answer\": \"...\", \"explanation\": \"...\"}}."
-                    )
-                    qd = parse_json_loose(ask_gemini(pq, api_key))
-                    if qd and isinstance(qd.get("options"), list) and len(qd["options"]) >= 2:
-                        st.session_state[q_key] = qd
-            if q_key not in st.session_state:
-                st.session_state[q_key] = {
-                    "question": "Quel site rifain a livré les plus anciennes lentilles domestiquées d'Afrique du Nord (7 600 ans AP) ?" if lang_code == "fr" else "Which Rifian site yielded the oldest domesticated lentils in North Africa (7,600 BP)?",
-                    "options": ["Ifri Oudadane (Amejjaou)", "Volubilis (Walili)", "Tafoughalt", "Lixus"],
-                    "answer": "Ifri Oudadane (Amejjaou)",
-                    "explanation": "Ifri Oudadane, situé sur le littoral d'Amejjaou (Aït Saïd), a livré des lentilles domestiquées datées d'environ 7 600 ans avant le présent." if lang_code == "fr" else "Ifri Oudadane on the Amejjaou coast (Ait Said) yielded domesticated lentils dating to ~7,600 BP.",
-                }
-
-        q_obj = st.session_state[q_key]
-        render_styled_card(title_txt=decode_and_clean_text(q_obj.get("question", ""), 400, active_lang_code=lang_code))
-        opts = [decode_and_clean_text(str(o), 200, active_lang_code=lang_code) for o in q_obj.get("options", [])]
-        chosen_opt = st.radio(T["quiz_opt_lbl"], opts, key=f"q_radio_{lang_code}")
-        if st.button(T["quiz_verify_btn"], key=f"q_ver_{lang_code}"):
-            is_ok = _norm_answer(chosen_opt) == _norm_answer(q_obj.get("answer", ""))
-            exp_txt = decode_and_clean_text(str(q_obj.get("explanation", "")), 800, active_lang_code=lang_code)
-            if is_ok:
-                st.success(exp_txt or "Correct")
-            else:
-                st.error(f"{q_obj.get('answer', '')} — {exp_txt}")
-
-    elif section == T["nav"][8]:
-        st.subheader(T["nav"][8])
-        tl_src = AR_COSMIC_TIMELINE if lang_code == "ar" else (FR_COSMIC_TIMELINE if lang_code == "fr" else COSMIC_TIMELINE)
-        for t_idx, ev in enumerate(tl_src):
-            ev_era = ev["era"] if lang_code in ("ar", "fr") else translate_ui_block(ev["era"], lang_code, T["name"], api_key, _key_sig=api_sig)
-            ev_tit = ev["title"] if lang_code in ("ar", "fr") else translate_ui_block(ev["title"], lang_code, T["name"], api_key, _key_sig=api_sig)
-            ev_det = ev["detail"] if lang_code in ("ar", "fr") else translate_ui_block(ev["detail"], lang_code, T["name"], api_key, _key_sig=api_sig)
-            if render_title_toggle(f"{ev_era} — {ev_tit}", f"tl_open_{t_idx}_{lang_code}", badge_txt=ev_era):
-                render_styled_card(title_txt=f"{ev_era} — {ev_tit}", body_txt=ev_det, border_color="#0f766e")
-                render_ondemand_audio(f"{ev_era}. {ev_tit}. {ev_det}", T["tts"], f"tl_{t_idx}", T["audio_btn"])
-                render_share_key(f"{ev_era} — {ev_tit}", subtitle_override=ev_det, key_suffix=f"tl_{t_idx}", doc_body_override=f"{ev_era}\n{ev_tit}\n\n{ev_det}", doc_lang_override=lang_code)
-
-    elif section == T["nav"][9]:
-        st.subheader(T["nav"][9])
-        today_s = datetime.now().strftime("%Y-%m-%d")
-        nonce_k = f"brief_refresh_nonce_{lang_code}"
-        if st.button(T["refresh_lbl"], key=f"btn_ref_brief_{lang_code}"):
-            st.session_state[nonce_k] = int(st.session_state.get(nonce_k, 0)) + 1
-            st.rerun()
-
-        brief_txt = generate_daily_briefing(
-            today_s, lang_code, T["name"], api_key,
-            _key_sig=api_sig, _refresh_nonce=int(st.session_state.get(nonce_k, 0)),
-        )
-        if brief_txt:
-            render_styled_card(title_txt=f"{T['nav'][9]} ({today_s})", body_txt=brief_txt)
-            render_ondemand_audio(brief_txt, T["tts"], f"brief_{today_s}_{st.session_state.get(nonce_k, 0)}", T["audio_btn"])
-            render_document_download(f"{T['nav'][9]} ({today_s})", brief_txt, doc_lang_code=lang_code, base_filename="daily_briefing", key_prefix="brief_dl")
-            render_share_key(f"{T['nav'][9]} ({today_s})", subtitle_override=brief_txt, key_suffix="brief_res", doc_body_override=brief_txt, doc_lang_override=lang_code)
+    prompt_txt = st.chat_input(T["chat_ph"])
+    if prompt_txt:
+        clean_p = decode_and_clean_text(prompt_txt, 2000, active_lang_code=lang_code)
+        st.session_state.messages.append({"role": "user", "content": clean_p})
+        with st.chat_message("user"):
+            st.markdown(markdown_to_safe_html(clean_p, lang_code), unsafe_allow_html=True)
+        if not api_key:
+            st.error(T["api_missing"])
         else:
-            st.info(T["api_missing"] if not api_key else T["req_error"])
+            with st.spinner(T["loading_lbl"]):
+                reply, err_detail = ask_gemini(
+                    f"You are an academic historian and archaeologist specializing in Greater Rif (from east of Oran via south of Fez and Meknes to the Atlantic), Amejjaou, Mauri kingdoms, and Amazigh heritage. "
+                    f"Write your entire answer strictly and exclusively in {T['name']} ({lang_code}), using clean headings and bullet points.\n\nQuestion: {clean_p}",
+                    api_key,
+                    return_error=True,
+                )
+            if reply:
+                clean_reply = decode_and_clean_text(reply, 16000, active_lang_code=lang_code)
+                st.session_state.messages.append({"role": "assistant", "content": clean_reply})
+                st.rerun()
+            else:
+                st.error(f"{T['req_error']} ({err_detail or 'API error'})")
 
-        st.divider()
-        tr_txt = st.text_area(T["tr_ph"], height=100, key=f"tr_in_{lang_code}")
-        if st.button(T["tr_btn"], key=f"tr_btn_{lang_code}") and tr_txt.strip():
-            tif_out = latin_to_tifinagh(tr_txt.strip())
-            lat_out = tifinagh_to_latin(tr_txt.strip())
+elif section == T["nav"][2]:
+    claim_txt = st.text_area(T["audit_label"], height=110, key=f"audit_ta_{lang_code}")
+    if st.button(T["audit_btn"], key=f"audit_run_btn_{lang_code}") and claim_txt.strip():
+        if not api_key:
+            st.error(T["api_missing"])
+        else:
+            with st.spinner(T["loading_lbl"]):
+                res, err_detail = ask_gemini(
+                    f"Audit the following claim for historical, archaeological, or toponymic distortions regarding Greater Rif, Amejjaou, the Mauri, and Amazigh heritage. "
+                    f"Write the entire response strictly and exclusively in {T['name']} ({lang_code}).\n\nClaim:\n{decode_and_clean_text(claim_txt, 4000, active_lang_code=lang_code)}",
+                    api_key,
+                    return_error=True,
+                )
+            if res:
+                st.session_state[f"last_audit_txt_{lang_code}"] = decode_and_clean_text(res, 16000, active_lang_code=lang_code)
+            else:
+                st.error(f"{T['req_error']} ({err_detail or 'API error'})")
+
+    audit_saved = st.session_state.get(f"last_audit_txt_{lang_code}", "")
+    if audit_saved:
+        render_styled_card(title_txt=T["nav"][2], body_txt=audit_saved, badge_txt=T["name"], border_color="#dc2626")
+        render_ondemand_audio(audit_saved, T["tts"], "audit_out", T["audio_btn"])
+        render_document_download(T["nav"][2], audit_saved, doc_lang_code=lang_code, base_filename="audit_report", key_prefix="audit_dl")
+        render_share_key(T["nav"][2], subtitle_override=audit_saved, key_suffix="audit_out", doc_body_override=audit_saved, doc_lang_override=lang_code)
+
+elif section == T["nav"][3]:
+    d_type = st.selectbox("Type", options=list(T["dossier_types"]), key=f"dos_type_{lang_code}")
+    d_lang = st.selectbox("Target", options=list(T["dossier_langs"]), key=f"dos_lang_{lang_code}")
+    d_topic = st.text_input("Topic", value=T["hero"], key=f"dos_topic_{lang_code}")
+    if st.button(T["nav"][3], key=f"dos_gen_btn_{lang_code}"):
+        if not api_key:
+            st.error(T["api_missing"])
+        else:
+            with st.spinner(T["loading_lbl"]):
+                out_d, err_detail = ask_gemini(
+                    f"Draft an institutional dossier ({d_type}) on '{decode_and_clean_text(d_topic, 300)}' "
+                    f"strictly and exclusively in {d_lang} (matching interface language {T['name']}). "
+                    f"Use clear headings and structured sections without mixing languages.",
+                    api_key,
+                    return_error=True,
+                )
+            if out_d:
+                st.session_state[f"last_dossier_title_{lang_code}"] = f"{d_type} — {decode_and_clean_text(d_topic, 160)}"
+                st.session_state[f"last_dossier_body_{lang_code}"] = decode_and_clean_text(out_d, 24000, active_lang_code=lang_code)
+            else:
+                st.error(f"{T['req_error']} ({err_detail or 'API error'})")
+
+    d_body = st.session_state.get(f"last_dossier_body_{lang_code}", "")
+    d_title = st.session_state.get(f"last_dossier_title_{lang_code}", T["nav"][3])
+    if d_body:
+        render_styled_card(title_txt=d_title, body_txt=d_body, badge_txt=d_lang, border_color="#1e3a8a")
+        render_ondemand_audio(d_body, T["tts"], "dossier_out", T["audio_btn"])
+        render_document_download(d_title, d_body, doc_lang_code=lang_code, base_filename="unesco_un_dossier", key_prefix="dos_dl")
+        render_share_key(d_title, subtitle_override=d_body, key_suffix="dossier_out", doc_body_override=d_body, doc_lang_override=lang_code)
+
+elif section == T["nav"][4]:
+    doc_topic = st.text_input("Topic", value=T["s3_d"], key=f"doc_topic_{lang_code}")
+    doc_dur = st.selectbox("Duration", options=list(T["durations"]), key=f"doc_dur_{lang_code}")
+    if st.button(T["nav"][4], key=f"doc_gen_btn_{lang_code}"):
+        if not api_key:
+            st.error(T["api_missing"])
+        else:
+            with st.spinner(T["loading_lbl"]):
+                scr, err_detail = ask_gemini(
+                    f"Write a documentary narration script ({doc_dur}) on '{decode_and_clean_text(doc_topic, 260)}' "
+                    f"covering Greater Rif, Amejjaou, and Mauri heritage, strictly and exclusively in {T['name']} ({lang_code}).",
+                    api_key,
+                    return_error=True,
+                )
+            if scr:
+                st.session_state[f"last_doc_title_{lang_code}"] = f"{T['nav'][4]} — {decode_and_clean_text(doc_topic, 160)}"
+                st.session_state[f"last_doc_script_{lang_code}"] = decode_and_clean_text(scr, 20000, active_lang_code=lang_code)
+            else:
+                st.error(f"{T['req_error']} ({err_detail or 'API error'})")
+
+    scr_out = st.session_state.get(f"last_doc_script_{lang_code}", "")
+    scr_title = st.session_state.get(f"last_doc_title_{lang_code}", T["nav"][4])
+    if scr_out:
+        render_styled_card(title_txt=scr_title, body_txt=scr_out, badge_txt=doc_dur, border_color="#0f766e")
+        render_ondemand_audio(scr_out, T["tts"], "doc_script_out", T["audio_btn"])
+        render_document_download(scr_title, scr_out, doc_lang_code=lang_code, base_filename="documentary_script", key_prefix="doc_dl")
+        render_share_key(scr_title, subtitle_override=scr_out, key_suffix="doc_script_out", doc_body_override=scr_out, doc_lang_override=lang_code)
+
+elif section == T["nav"][5]:
+    if lang_code == "ar":
+        active_myths = AR_MYTH_BUSTERS
+    elif lang_code == "fr":
+        active_myths = FR_MYTH_BUSTERS
+    elif lang_code == "en":
+        active_myths = MYTH_BUSTERS
+    else:
+        active_myths = [
+            {
+                "myth": translate_ui_block(m["myth"], lang_code, T["name"], api_key, _key_sig=api_sig),
+                "fact": translate_ui_block(m["fact"], lang_code, T["name"], api_key, _key_sig=api_sig),
+                "sources": translate_ui_block(m["sources"], lang_code, T["name"], api_key, _key_sig=api_sig),
+            }
+            for m in MYTH_BUSTERS
+        ]
+
+    for m_i, mb in enumerate(active_myths):
+        m_toggle_key = f"myth_open_{m_i}_{lang_code}"
+        if m_toggle_key not in st.session_state:
+            st.session_state[m_toggle_key] = False
+        is_m_open = render_title_toggle(mb["myth"], m_toggle_key, badge_txt=T["myth_lbl"])
+        if is_m_open:
             render_styled_card(
-                title_txt=T["tr_btn"],
-                body_txt=f"**{T['tif_lbl']} :** {tif_out}\n\n**{T['lat_lbl']} :** {lat_out}",
+                title_txt=mb["myth"],
+                body_txt=mb["fact"],
+                badge_txt=T["fact_lbl"],
+                footer_html=f"{T['sources_lbl']}: {mb['sources']}",
+                border_color="#dc2626",
+            )
+            render_ondemand_audio(f"{mb['myth']}. {mb['fact']}", T["tts"], f"myth_{m_i}", T["audio_btn"])
+            render_share_key(mb["myth"], subtitle_override=mb["fact"], key_suffix=f"myth_{m_i}", doc_body_override=f"{mb['myth']}\n\n{mb['fact']}\n\n{mb['sources']}", doc_lang_override=lang_code)
+
+elif section == T["nav"][6]:
+    if lang_code == "ar":
+        active_cites = AR_ACADEMIC_CITATIONS
+    elif lang_code == "fr":
+        active_cites = FR_ACADEMIC_CITATIONS
+    elif lang_code == "en":
+        active_cites = ACADEMIC_CITATIONS
+    else:
+        active_cites = [
+            {
+                "topic": translate_ui_block(c_item["topic"], lang_code, T["name"], api_key, _key_sig=api_sig),
+                "apa": c_item["apa"],
+                "bibtex": c_item["bibtex"],
+            }
+            for c_item in ACADEMIC_CITATIONS
+        ]
+
+    for c_i, cit in enumerate(active_cites):
+        c_toggle_key = f"cit_open_{c_i}_{lang_code}"
+        if c_toggle_key not in st.session_state:
+            st.session_state[c_toggle_key] = False
+        is_c_open = render_title_toggle(cit["topic"], c_toggle_key, badge_txt="APA / BibTeX")
+        if is_c_open:
+            render_styled_card(title_txt=cit["topic"], body_txt=cit["apa"], badge_txt="APA", border_color="#1d4ed8")
+            st.code(cit["bibtex"], language="bibtex")
+            render_share_key(cit["topic"], subtitle_override=cit["apa"], key_suffix=f"cit_{c_i}", doc_body_override=f"{cit['topic']}\n\n{cit['apa']}\n\n{cit['bibtex']}", doc_lang_override=lang_code)
+
+    st.markdown("---")
+    site_titles_for_cite = [
+        ensure_display_title(x.get("title"), site_dict=x, active_lang_code=lang_code, fallback_idx=i_s + 1)
+        for i_s, x in enumerate(FULL_KB)
+    ]
+    sel_cite_site = st.selectbox(T["cite_site_btn"], options=site_titles_for_cite, key=f"cite_site_sel_{lang_code}")
+    if st.button(T["cite_site_btn"], key=f"cite_site_run_{lang_code}"):
+        chosen_s = next((x for i_s, x in enumerate(FULL_KB) if ensure_display_title(x.get("title"), site_dict=x, active_lang_code=lang_code, fallback_idx=i_s + 1) == sel_cite_site), FULL_KB[0])
+        if api_key:
+            with st.spinner(T["loading_lbl"]):
+                c_res = ask_gemini(
+                    f"Generate an academic APA citation and brief archival note strictly and exclusively in {T['name']} ({lang_code}) "
+                    f"for this documented heritage entry:\nTitle: {chosen_s.get('title','')}\nFact: {chosen_s.get('fact','')}\nSources: {chosen_s.get('sources','')}",
+                    api_key,
+                )
+            if c_res:
+                st.session_state[f"custom_site_cite_{lang_code}"] = decode_and_clean_text(c_res, 4000, active_lang_code=lang_code)
+    custom_c = st.session_state.get(f"custom_site_cite_{lang_code}", "")
+    if custom_c:
+        render_styled_card(title_txt=sel_cite_site, body_txt=custom_c, badge_txt="APA", border_color="#0f766e")
+
+elif section == T["nav"][7]:
+    q_key = f"quiz_item_{lang_code}"
+    if q_key not in st.session_state and api_key:
+        q_raw = ask_gemini(
+            f"Create one multiple-choice heritage question with 4 options ('A) ...', 'B) ...', 'C) ...', 'D) ...') "
+            f"about Greater Rif, Amejjaou, Mauri kingdoms, or Amazigh history strictly and exclusively in {T['name']} ({lang_code}). "
+            f"Return ONLY valid JSON: {{\"question\": \"...\", \"options\": [\"...\", \"...\", \"...\", \"...\"], \"answer\": \"...\", \"explanation\": \"...\"}}.",
+            api_key,
+        )
+        parsed_q = parse_json_loose(q_raw)
+        if parsed_q and isinstance(parsed_q.get("options"), list) and len(parsed_q["options"]) >= 2:
+            st.session_state[q_key] = parsed_q
+
+    if st.button(T["quiz_gen_btn"], key=f"quiz_new_btn_{lang_code}"):
+        if not api_key:
+            st.error(T["api_missing"])
+        else:
+            with st.spinner(T["loading_lbl"]):
+                q_raw = ask_gemini(
+                    f"Create one multiple-choice heritage question with 4 options ('A) ...', 'B) ...', 'C) ...', 'D) ...') "
+                    f"about Greater Rif, Amejjaou, Mauri kingdoms, or Amazigh history strictly and exclusively in {T['name']} ({lang_code}). "
+                    f"Return ONLY valid JSON: {{\"question\": \"...\", \"options\": [\"...\", \"...\", \"...\", \"...\"], \"answer\": \"...\", \"explanation\": \"...\"}}.",
+                    api_key,
+                )
+            parsed_q = parse_json_loose(q_raw)
+            if parsed_q and isinstance(parsed_q.get("options"), list) and len(parsed_q["options"]) >= 2:
+                st.session_state[q_key] = parsed_q
+                st.rerun()
+            else:
+                st.warning(T["req_error"])
+
+    cur_q = st.session_state.get(q_key)
+    if isinstance(cur_q, dict) and cur_q.get("question"):
+        q_txt = decode_and_clean_text(str(cur_q["question"]), 600, active_lang_code=lang_code)
+        opts_list = [decode_and_clean_text(str(o), 300, active_lang_code=lang_code) for o in cur_q.get("options", [])]
+        ans_txt = decode_and_clean_text(str(cur_q.get("answer", "")), 300, active_lang_code=lang_code)
+        exp_txt = decode_and_clean_text(str(cur_q.get("explanation", "")), 1200, active_lang_code=lang_code)
+
+        render_styled_card(title_txt=q_txt, badge_txt=T["nav"][7], border_color="#1d4ed8")
+        chosen_opt = st.radio(T["quiz_opt_lbl"], options=opts_list, key=f"quiz_choice_{lang_code}")
+        if st.button(T["quiz_verify_btn"], key=f"quiz_chk_btn_{lang_code}"):
+            is_ok = _norm_answer(chosen_opt) == _norm_answer(ans_txt) or (
+                _norm_answer(ans_txt) and _norm_answer(ans_txt) in _norm_answer(chosen_opt)
+            )
+            verdict_ok = {"fr": "Réponse exacte", "en": "Correct answer", "ar": "إجابة صحيحة", "es": "Respuesta correcta", "nl": "Juist antwoord", "de": "Richtige Antwort"}.get(lang_code, "Correct answer")
+            verdict_no = {"fr": "Réponse à revoir", "en": "Review answer", "ar": "إجابة تحتاج مراجعة", "es": "Respuesta a revisar", "nl": "Antwoord herzien", "de": "Antwort prüfen"}.get(lang_code, "Review answer")
+            render_styled_card(
+                title_txt=verdict_ok if is_ok else verdict_no,
+                body_txt=f"{ans_txt}\n\n{exp_txt}",
+                badge_txt=T["fact_lbl"],
+                border_color="#15803d" if is_ok else "#dc2626",
             )
 
-    elif section == T["nav"][10]:
-        st.subheader(T["nav"][10])
-        st.caption(persist_label)
-        topic_in = st.text_input(
-            T["adm_topic_lbl"],
-            value="Grand Rif (de l'est d'Oran via le sud de Fès et de Meknès jusqu'à l'Atlantique), Amejjaou, Oued Kert, Royaumes maures et Zénètes",
-            key=f"adm_topic_{lang_code}",
-        )
-        ac1, ac2, ac3 = st.columns(3)
-        with ac1:
-            cnt_in = st.number_input(T["adm_count_lbl"], min_value=1, max_value=5, value=2, key=f"adm_cnt_{lang_code}")
-        with ac2:
-            mins_in = st.number_input(T["adm_mins_lbl"], min_value=5, max_value=240, value=30, key=f"adm_mins_{lang_code}")
-        with ac3:
-            auto_pub = st.checkbox(T["adm_auto_lbl"], value=True, key=f"adm_auto_{lang_code}")
+elif section == T["nav"][8]:
+    if lang_code == "ar":
+        active_tl = AR_COSMIC_TIMELINE
+    elif lang_code == "fr":
+        active_tl = FR_COSMIC_TIMELINE
+    elif lang_code == "en":
+        active_tl = COSMIC_TIMELINE
+    else:
+        active_tl = [
+            {
+                "era": translate_ui_block(ev["era"], lang_code, T["name"], api_key, _key_sig=api_sig),
+                "title": translate_ui_block(ev["title"], lang_code, T["name"], api_key, _key_sig=api_sig),
+                "detail": translate_ui_block(ev["detail"], lang_code, T["name"], api_key, _key_sig=api_sig),
+            }
+            for ev in COSMIC_TIMELINE
+        ]
 
-        cycle_on = st.checkbox(T["adm_cycle_lbl"], value=st.session_state.auto_cycle_active, key=f"adm_cycle_{lang_code}")
-        st.session_state.auto_cycle_active = cycle_on
-        st.session_state.auto_cycle_minutes = int(mins_in)
+    for t_i, ev in enumerate(active_tl):
+        t_toggle_key = f"tl_open_{t_i}_{lang_code}"
+        if t_toggle_key not in st.session_state:
+            st.session_state[t_toggle_key] = False
+        is_t_open = render_title_toggle(ev["title"], t_toggle_key, badge_txt=ev["era"])
+        if is_t_open:
+            render_styled_card(title_txt=ev["title"], body_txt=ev["detail"], badge_txt=ev["era"], border_color="#0f766e")
+            render_ondemand_audio(f"{ev['era']}. {ev['title']}. {ev['detail']}", T["tts"], f"tl_{t_i}", T["audio_btn"])
+            render_share_key(ev["title"], subtitle_override=ev["detail"], key_suffix=f"tl_{t_i}", doc_body_override=f"{ev['era']} — {ev['title']}\n\n{ev['detail']}", doc_lang_override=lang_code)
 
-        if st.button(T["adm_run_lbl"], key=f"adm_run_{lang_code}"):
-            if not api_key:
-                st.warning(T["api_missing"])
-            else:
-                with st.spinner(T["loading_lbl"]):
-                    n_saved, s_mode, gen_list = run_knowledge_cycle(
-                        topic_in, int(cnt_in), auto_pub, lang_code, T["name"],
-                        f"{site_url}/?lang={lang_code}", FULL_KB, api_key,
-                    )
-                if gen_list:
-                    st.success(f"{T['added_prefix']} ({len(gen_list)}) — {s_mode}")
-                    FULL_KB = load_full_kb(api_key=api_key, key_sig=api_sig, target_lang_code=lang_code)
-                else:
-                    st.info(T["no_new_items"])
+elif section == T["nav"][9]:
+    today_str = datetime.now().strftime("%Y-%m-%d")
+    if st.button(T["refresh_lbl"], key=f"ref_brief_btn_{lang_code}"):
+        st.session_state[f"brief_refresh_nonce_{lang_code}"] = int(st.session_state.get(f"brief_refresh_nonce_{lang_code}", 0)) + 1
+        st.rerun()
 
-        pending_items = load_json_list(PENDING_FILE, get_secret)
-        if pending_items:
-            for p_idx, p_item in enumerate(list(pending_items)):
-                p_uid = _pending_item_uid(p_item, p_idx)
-                p_title = ensure_display_title(p_item.get("title"), site_dict=p_item, active_lang_code=lang_code, fallback_idx=p_idx + 1)
-                tag_lbl = f"{T['upd_tag_prefix']}: {p_item.get('update_target_title')}" if p_item.get("action") == "update" else T["new_tag"]
-                render_styled_card(title_txt=p_title, body_txt=p_item.get("fact", ""), badge_txt=tag_lbl)
-                b_ap, b_ds = st.columns(2)
-                with b_ap:
-                    if st.button(T["approve_btn"], key=f"app_{p_uid}_{p_idx}_{lang_code}"):
-                        apply_approved_entry_to_archive(p_item, get_secret)
-                        rem = [x for i, x in enumerate(pending_items) if _pending_item_uid(x, i) != p_uid]
-                        save_json_list(PENDING_FILE, rem, "Approve pending entry", get_secret)
-                        st.rerun()
-                with b_ds:
-                    if st.button(T["discard_btn"], key=f"dis_{p_uid}_{p_idx}_{lang_code}"):
-                        rem = [x for i, x in enumerate(pending_items) if _pending_item_uid(x, i) != p_uid]
-                        save_json_list(PENDING_FILE, rem, "Discard pending entry", get_secret)
-                        st.rerun()
+    brief_nonce = int(st.session_state.get(f"brief_refresh_nonce_{lang_code}", 0))
+    brief_txt = generate_daily_briefing(
+        today_str, lang_code, T["name"], api_key, _key_sig=api_sig, _refresh_nonce=brief_nonce
+    )
+    if brief_txt:
+        render_styled_card(title_txt=f"{T['nav'][9]} ({today_str})", body_txt=brief_txt, badge_txt=T["name"], border_color="#0284c7")
+        render_ondemand_audio(brief_txt, T["tts"], "daily_brief", T["audio_btn"])
+        render_document_download(f"{T['nav'][9]} ({today_str})", brief_txt, doc_lang_code=lang_code, base_filename="daily_briefing", key_prefix="brief_dl")
+        render_share_key(f"{T['nav'][9]} ({today_str})", subtitle_override=brief_txt, key_suffix="daily_brief", doc_body_override=brief_txt, doc_lang_override=lang_code)
+    else:
+        st.info(T["api_missing"] if not api_key else T["req_error"])
 
-        logs_list = load_publish_log_safe()
-        if logs_list:
-            for l_idx, lg in enumerate(reversed(logs_list[-8:])):
-                l_title = ensure_display_title(lg.get("title"), site_dict=lg, active_lang_code=lang_code, fallback_idx=l_idx + 1)
-                l_pack = localize_publish_pack(lg.get("pack", ""), lang_code, T["name"], api_key, _key_sig=api_sig)
-                render_styled_card(title_txt=l_title, body_txt=l_pack, badge_txt=lg.get("timestamp", ""))
-        else:
-            st.caption(T["no_logs"])
-
-    elif section == T["nav"][11]:
-        st.subheader(T["nav"][11])
-        sector_labels = [get_sector_label(s, lang_code) for s in RIF_SURVEY_SECTORS]
-        sec_label_lbl = "Secteur" if lang_code == "fr" else ("القطاع" if lang_code == "ar" else "Sector")
-        cands_lbl = "Candidats" if lang_code == "fr" else ("المرشحات" if lang_code == "ar" else "Candidates")
-        scan_btn_lbl = "Lancer le scan satellitaire" if lang_code == "fr" else ("بدء المسح الفضائي" if lang_code == "ar" else "Run Satellite Scan")
-
-        sel_sec_lbl = st.selectbox(sec_label_lbl, sector_labels, index=int(st.session_state.sat_sector_cursor) % len(sector_labels), key=f"sat_sec_sel_{lang_code}")
-        sel_sec_idx = sector_labels.index(sel_sec_lbl)
-        st.session_state.sat_sector_cursor = sel_sec_idx
-        n_cands_in = st.number_input(cands_lbl, min_value=1, max_value=4, value=2, key=f"sat_cnt_{lang_code}")
-
-        if st.button(scan_btn_lbl, key=f"sat_run_btn_{lang_code}"):
+    st.markdown("---")
+    tr_src = st.text_area(T["tr_ph"], key=f"tr_src_{lang_code}", height=90)
+    tr_target_code = st.selectbox(
+        T["lang_lbl"],
+        options=list(UI.keys()),
+        format_func=lambda k: UI[k]["name"],
+        index=0,
+        key=f"tr_target_sel_{lang_code}",
+    )
+    if st.button(T["tr_btn"], key=f"tr_run_btn_{lang_code}") and tr_src.strip():
+        tr_target_name = UI[tr_target_code]["name"]
+        if api_key:
             with st.spinner(T["loading_lbl"]):
-                created_c, s_mode = run_rif_satellite_scan(
-                    sector_index=sel_sec_idx,
-                    candidates_per_scan=int(n_cands_in),
-                    gemini_key=api_key,
-                    out_lang_code=lang_code,
-                    promote_to_pending=False,
-                    auto_publish_to_map=True,
-                    kb_list=FULL_KB,
-                )
-            if created_c:
-                st.success(f"{T['added_prefix']} ({len(created_c)}) — {s_mode}")
-                FULL_KB = load_full_kb(api_key=api_key, key_sig=api_sig, target_lang_code=lang_code)
-            else:
-                st.info(T["no_new_items"])
-
-        all_scans = filter_entries_for_lang(load_json_list(SAT_SURVEY_FILE, get_secret), lang_code)
-        if all_scans:
-            dem_lbl = "Altitude et pente" if lang_code == "fr" else ("الارتفاع والميل" if lang_code == "ar" else "DEM / Slope")
-            stac_lbl = "Sentinel-2 / Radar Sentinel-1 / Landsat" if lang_code == "fr" else "Sentinel-2 / SAR / Landsat"
-            for sc_idx, sc in enumerate(reversed(all_scans[-12:])):
-                sc_title = ensure_display_title(sc.get("title"), site_dict=sc, active_lang_code=lang_code, fallback_idx=sc_idx + 1)
-                sc_meta = [
-                    (T["loc_prec_lbl"], f"{sc.get('lat', '')}, {sc.get('lon', '')}"),
-                    (dem_lbl, f"{sc.get('elevation_m', 'N/D')} m | {sc.get('slope_deg', 'N/D')}°"),
-                    (stac_lbl, f"S2: {sc.get('sentinel2_scenes', 0)} | S1: {sc.get('sentinel1_sar_scenes', 0)} | L8: {sc.get('landsat_scenes', 0)}"),
-                ]
-                render_styled_card(title_txt=sc_title, body_txt=sc.get("fact", ""), meta_lines=sc_meta)
+                out_tr = translate_ui_block(tr_src, tr_target_code, tr_target_name, api_key, _key_sig=api_sig)
         else:
-            no_scan_msg = "Aucun scan satellitaire effectué pour cette langue. Cliquez sur « Lancer le scan satellitaire » pour démarrer." if lang_code == "fr" else ("لم يتم إجراء مسح فضائي لهذه اللغة بعد." if lang_code == "ar" else "No satellite scan run yet for this language.")
-            st.info(no_scan_msg)
+            out_tr = decode_and_clean_text(tr_src, 4000, active_lang_code=tr_target_code)
+        tif_tr = latin_to_tifinagh(tifinagh_to_latin(out_tr) or out_tr)
+        render_styled_card(
+            title_txt=tr_target_name,
+            body_txt=out_tr,
+            badge_txt=T["tr_btn"],
+            meta_lines=[(T["tif_lbl"], tif_tr)] if tr_target_code != "ar" and is_valid_tifinagh(tif_tr) else None,
+            border_color="#1e3a8a",
+        )
 
-st.markdown('<div class="site-footer-box">', unsafe_allow_html=True)
-f1, f2, f3 = st.columns((1.2, 2.0, 0.8))
-with f1:
-    st.link_button(T["support_btn"], gumroad_link, use_container_width=True)
-with f2:
-    nl_email = st.text_input(T["nl_ph"], placeholder=T["nl_ph"], key=f"nl_email_{lang_code}", label_visibility="collapsed")
-with f3:
+elif section == T["nav"][10]:
+    st.caption(persist_label)
+    if not AUTONOMOUS_ENGINE_AVAILABLE:
+        st.warning(f"Autonomous engine fallback active ({AUTONOMOUS_ENGINE_ERR})")
+
+    topic_in = st.text_input(
+        T["adm_topic_lbl"],
+        value=f"Greater Rif, Amejjaou, Mauri kingdoms & Amazigh heritage ({T['name']})",
+        key=f"adm_topic_{lang_code}",
+    )
+    ac1, ac2 = st.columns(2)
+    with ac1:
+        cnt_in = st.number_input(T["adm_count_lbl"], min_value=1, max_value=5, value=2, key=f"adm_cnt_{lang_code}")
+    with ac2:
+        mins_in = st.number_input(T["adm_mins_lbl"], min_value=5, max_value=240, value=30, key=f"adm_mins_{lang_code}")
+
+    auto_pub_in = st.checkbox(T["adm_auto_lbl"], value=True, key=f"adm_auto_{lang_code}")
+    cycle_on = st.checkbox(T["adm_cycle_lbl"], value=st.session_state.auto_cycle_active, key=f"adm_cycle_{lang_code}")
+    st.session_state.auto_cycle_active = cycle_on
+    st.session_state.auto_cycle_minutes = int(mins_in)
+
+    if st.button(T["adm_run_lbl"], key=f"adm_run_btn_{lang_code}"):
+        if not api_key:
+            st.error(T["api_missing"])
+        else:
+            with st.spinner(T["loading_lbl"]):
+                n_saved, s_mode, gen_list = run_knowledge_cycle(
+                    topic_in, int(cnt_in), auto_pub_in, lang_code, T["name"], f"{site_url}/?lang={lang_code}", FULL_KB, api_key
+                )
+            st.success(f"{T['added_prefix']}: {n_saved} ({s_mode})")
+            if gen_list:
+                st.rerun()
+
+    pack_key = f"last_publish_pack_{lang_code}"
+    if st.session_state.get(pack_key):
+        pack_txt = decode_and_clean_text(st.session_state[pack_key], 32000, active_lang_code=lang_code)
+        render_styled_card(title_txt=T["nav"][10], body_txt=pack_txt, badge_txt=T["name"], border_color="#0f766e")
+        render_document_download(T["nav"][10], pack_txt, doc_lang_code=lang_code, base_filename="autonomous_publish_pack", key_prefix="adm_pack_dl")
+
+    pending_q = load_json_list(PENDING_FILE, get_secret)
+    if pending_q:
+        st.markdown("---")
+        for p_idx, p_item in enumerate(list(pending_q)):
+            p_uid = _pending_item_uid(p_item, p_idx)
+            p_title = ensure_display_title(p_item.get("title"), site_dict=p_item, active_lang_code=lang_code, fallback_idx=p_idx + 1)
+            tag_lbl = T["upd_tag_prefix"] if p_item.get("action") == "update" else T["new_tag"]
+            render_styled_card(title_txt=p_title, body_txt=str(p_item.get("fact", "")), badge_txt=tag_lbl, border_color="#d97706")
+            bc1, bc2 = st.columns(2)
+            with bc1:
+                if st.button(T["approve_btn"], key=f"app_{p_uid}_{p_idx}_{lang_code}"):
+                    apply_approved_entry_to_archive(p_item, get_secret)
+                    rem = [x for j, x in enumerate(pending_q) if _pending_item_uid(x, j) != p_uid]
+                    save_json_list(PENDING_FILE, rem, "Approve pending item", get_secret)
+                    st.rerun()
+            with bc2:
+                if st.button(T["discard_btn"], key=f"dis_{p_uid}_{p_idx}_{lang_code}"):
+                    rem = [x for j, x in enumerate(pending_q) if _pending_item_uid(x, j) != p_uid]
+                    save_json_list(PENDING_FILE, rem, "Discard pending item", get_secret)
+                    st.rerun()
+
+    logs = load_publish_log_safe()
+    if logs:
+        st.markdown("---")
+        for l_idx, lg in enumerate(reversed(logs[-8:])):
+            lg_title = ensure_display_title(lg.get("title"), site_dict=lg, active_lang_code=lang_code, fallback_idx=l_idx + 1)
+            lg_pack = localize_publish_pack(str(lg.get("pack", "")), lang_code, T["name"], api_key, _key_sig=api_sig)
+            render_styled_card(
+                title_txt=lg_title,
+                body_txt=lg_pack,
+                badge_txt=str(lg.get("timestamp", "")),
+                border_color="#475569",
+            )
+    else:
+        st.caption(T["no_logs"])
+
+elif section == T["nav"][11]:
+    sc_col1, sc_col2, sc_col3 = st.columns((2.0, 1.0, 1.0))
+    with sc_col1:
+        sel_sec_idx = st.selectbox(
+            "Sector",
+            options=list(range(len(RIF_SURVEY_SECTORS))),
+            format_func=lambda i: get_sector_label(RIF_SURVEY_SECTORS[i], lang_code),
+            index=int(st.session_state.sat_sector_cursor) % len(RIF_SURVEY_SECTORS),
+            key=f"sat_sec_sel_{lang_code}",
+        )
+    with sc_col2:
+        n_cands_in = st.number_input(T["adm_count_lbl"], min_value=1, max_value=4, value=2, key=f"sat_cnt_{lang_code}")
+    with sc_col3:
+        sat_mins_in = st.number_input(T["adm_mins_lbl"], min_value=5, max_value=240, value=20, key=f"sat_mins_{lang_code}")
+
+    sat_auto_on = st.checkbox(T["adm_cycle_lbl"], value=st.session_state.sat_auto_scan_active, key=f"sat_auto_chk_{lang_code}")
+    st.session_state.sat_auto_scan_active = sat_auto_on
+    st.session_state.sat_scan_interval_mins = int(sat_mins_in)
+
+    if st.button(T["nav"][11], key=f"sat_run_btn_{lang_code}"):
+        with st.spinner(T["loading_lbl"]):
+            created_list, s_mode = run_rif_satellite_scan(
+                sector_index=int(sel_sec_idx),
+                candidates_per_scan=int(n_cands_in),
+                gemini_key=api_key,
+                out_lang_code=lang_code,
+                promote_to_pending=False,
+                auto_publish_to_map=True,
+                kb_list=FULL_KB,
+            )
+        st.session_state.sat_sector_cursor = (int(sel_sec_idx) + 1) % len(RIF_SURVEY_SECTORS)
+        if created_list:
+            st.success(f"{T['added_prefix']}: {len(created_list)} ({s_mode})")
+            st.rerun()
+        else:
+            st.info(T["no_new_items"])
+
+    all_sat_scans = load_json_list(SAT_SURVEY_FILE, get_secret)
+    scoped_sat = filter_entries_for_lang(all_sat_scans, lang_code)
+    for s_i, sc_item in enumerate(reversed(scoped_sat[-12:])):
+        sc_title = ensure_display_title(sc_item.get("title"), site_dict=sc_item, active_lang_code=lang_code, fallback_idx=s_i + 1)
+        sc_fact = decode_and_clean_text(str(sc_item.get("fact", "")), 1400, active_lang_code=lang_code)
+        sc_meta = []
+        if sc_item.get("lat") is not None and sc_item.get("lon") is not None:
+            coord_lbl = {"fr": "Coordonnées", "en": "Coordinates", "ar": "الإحداثيات", "es": "Coordenadas", "nl": "Coördinaten", "de": "Koordinaten"}.get(lang_code, "Coordinates")
+            sc_meta.append((coord_lbl, f"{float(sc_item['lat']):.5f}, {float(sc_item['lon']):.5f}"))
+        render_styled_card(
+            title_txt=sc_title,
+            body_txt=sc_fact,
+            badge_txt=str(sc_item.get("scanned_at", sc_item.get("date_added", ""))),
+            footer_html=f"{T['sources_lbl']}: {sc_item.get('sources', '')}",
+            meta_lines=sc_meta,
+            border_color="#0f766e",
+        )
+        render_share_key(sc_title, subtitle_override=sc_fact, key_suffix=f"sat_{s_i}", doc_body_override=f"{sc_title}\n\n{sc_fact}", doc_lang_override=lang_code)
+
+st.markdown('<div class="site-footer-box" dir="' + content_dir + '">', unsafe_allow_html=True)
+fc1, fc2, fc3 = st.columns((1.6, 1.4, 1.0))
+with fc1:
+    st.caption(wrap_latin_spans(sanitize_text(T["hero"], 180)))
+    st.caption(wrap_latin_spans(sanitize_text(persist_label, 120)))
+with fc2:
+    nl_email = st.text_input(T["nl_ph"], key=f"nl_input_{lang_code}", placeholder=T["nl_ph"], label_visibility="collapsed")
     if st.button(T["nl_btn"], key=f"nl_btn_{lang_code}", use_container_width=True):
         ok_sub, code_sub, _ = save_newsletter_subscriber(nl_email, lang_code)
         if not ok_sub:
@@ -4342,21 +4716,6 @@ with f3:
             st.info(T["exists_email"])
         else:
             st.success(T["sub_ok"])
+with fc3:
+    st.link_button(T["support_btn"], url=gumroad_link, use_container_width=True)
 st.markdown("</div>", unsafe_allow_html=True)
-
-if st.session_state.scroll_target == "content":
-    st.session_state.scroll_target = "none"
-    components.html(
-        """
-        <script>
-        (function() {
-          try {
-            const doc = window.parent && window.parent.document ? window.parent.document : document;
-            const el = doc.getElementById("archive-content");
-            if (el) el.scrollIntoView({behavior: "smooth", block: "start"});
-          } catch (e) {}
-        })();
-        </script>
-        """,
-        height=0,
-    )
