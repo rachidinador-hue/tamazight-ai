@@ -264,5 +264,29 @@
     "date_added": "2024-03-07",
     "lat": 35.15,
     "lon": -3.8333
+  },
+  {
+    "category": "zenata",
+    "title": "Zenata Pastoral Strongholds of Amejjaou and the Lower Oued Kert",
+    "tifinagh": "ⵜⵉⵖⵔⵎⵉⵏ ⵏ ⵉⵥⵏⴰⵜⵏ ⵏ ⵓⵎⴻⵊⵊⴰⵡ",
+    "img_query": "Rif mountains valley historical ruins Morocco",
+    "fact": "During the medieval period, the Zenata confederations established a network of fortified agrarian and pastoral settlements along the lower Oued Kert basin, with Amejjaou serving as an essential territorial node controlling local transhumance routes and trade pathways connecting the inland Greater Rif to the Mediterranean coast.",
+    "tarifit": "Tigrmin n Iẓnaten n Umejjaw d Wued Kert",
+    "sources": "['Ibn Khaldun, Kitab al-Ibar', 'Archaeological Reconnaissance of the Oued Kert Basin']",
+    "date_added": "2026-12-19",
+    "lat": 35.1205,
+    "lon": -3.5821
+  },
+  {
+    "category": "capital",
+    "title": "Mauri Royal Hinterland Capitals of the Oued Kert",
+    "tifinagh": "ⵜⴰⵎⴰⵏⵓⵜ ⵏ ⵉⵎⵓⵔⵉⵢⵏ ⵏ ⵡⵓⴻⴷ ⴽⴻⵔⵜ",
+    "img_query": "Ancient Mauritanian kingdom archaeological site Morocco",
+    "fact": "The Oued Kert river valley functioned as an integrated hinterland for the ancient Mauri Kingdoms, bridging coastal trade hubs with inland royal domains where local chieftains and client kings maintained fortified administrative centers and agricultural estates.",
+    "tarifit": "Tamanut n Imuriyen n Wued Kert",
+    "sources": "['Roman and Indigenous Interaction in Mauretania Tingitana', 'Geographical Journal of North African Antiquities']",
+    "date_added": "2026-12-19",
+    "lat": 35.0842,
+    "lon": -3.6154
   }
 ]
