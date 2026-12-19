@@ -324,5 +324,29 @@
     "date_added": "2024-03-07",
     "lat": 35.15,
     "lon": -3.5333
+  },
+  {
+    "category": "zenata",
+    "title": "Upland Morphological Anomaly in the Amejjaou Massif",
+    "tifinagh": "",
+    "img_query": "Upland Morphological Anomaly in the Amejjaou Massif",
+    "fact": "Remote sensing data indicate a moderate anomaly (score 0.55) on a low-gradient upland terrace (slope 4.4°, elevation 881 m), presenting spatial characteristics consistent with either degraded pastoral/defensive structural remnants or localized lithological weathering requiring field validation. — Located ~1.89 km from 'Mauri Highland Strongholds of the Greater Rif'.",
+    "tarifit": "",
+    "sources": "Open-Elevation DEM + Earth Search STAC (Sentinel-2 / Sentinel-1 SAR / Landsat) — مؤشر رصد ذاتي",
+    "date_added": "2026-12-19",
+    "lat": 35.072607,
+    "lon": -3.515055
+  },
+  {
+    "category": "zenata",
+    "title": "High-Elevation Plateau Surface Anomaly, Amejjaou Sector",
+    "tifinagh": "",
+    "img_query": "High-Elevation Plateau Surface Anomaly, Amejjaou Sector",
+    "fact": "A strong multi-sensor anomaly (score 0.99) on low-gradient terrain (1.83° slope at 503 m elevation) indicates potential geometric or surface-texture divergence consistent with an enclosure, leveled habitation terrace, or localized clearing, though non-archaeological pedological variation cannot be ruled out without field validation. — Located ~2.83 km from 'Amejjaou Historical Fortress'.",
+    "tarifit": "",
+    "sources": "Open-Meteo DEM + Earth Search STAC (Sentinel-2 / Sentinel-1 SAR / Landsat) — مؤشر رصد ذاتي",
+    "date_added": "2026-12-19",
+    "lat": 35.043398,
+    "lon": -3.511373
   }
 ]
