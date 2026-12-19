@@ -300,5 +300,17 @@
     "date_added": "2024-05-01",
     "lat": 35.15,
     "lon": -3.7
+  },
+  {
+    "category": "zenata",
+    "title": "Tazaghine Ancient Settlement and Zenata Necropolis",
+    "tifinagh": "ⵜⴰⵣⴰⵖⵉⵏ",
+    "img_query": "Tazaghine Driouch landscape",
+    "fact": "Located in the modern Driouch province within the eastern Rif, Tazaghine features archaeological traces linked to early Zenata Berbers and indigenous Mauri pastoral communities who utilized the upper coastal plateaus for trade and defense.",
+    "tarifit": "Tazaghine",
+    "sources": "['Archaeological Reconnaissance of the Eastern Rif', 'Zenata Tribal Migrations and Settlement Patterns']",
+    "date_added": "2024-03-07",
+    "lat": 35.1833,
+    "lon": -3.5333
   }
 ]
