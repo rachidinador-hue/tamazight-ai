@@ -79,7 +79,7 @@ st.set_page_config(
     layout="wide",
 )
 
-LANG_PIPELINE_VERSION = "v32_hard_purge_clean_all_langs"
+LANG_PIPELINE_VERSION = "v33_clean_prose_no_entities"
 NEUTRAL_FALLBACK_LAT = 35.1681
 NEUTRAL_FALLBACK_LON = -2.9335
 
@@ -890,20 +890,19 @@ def hard_clean_text(text_val):
         return ""
     s = text_val
 
-    # Normaliser d'abord les vraies balises d'emphase en Markdown propre
     s = re.sub(r"<\s*(strong|b)\s*>", "**", s, flags=re.IGNORECASE)
     s = re.sub(r"<\s*/\s*(strong|b)\s*>", "**", s, flags=re.IGNORECASE)
     s = re.sub(r"<\s*(em|i)\s*>", "*", s, flags=re.IGNORECASE)
     s = re.sub(r"<\s*/\s*(em|i)\s*>", "*", s, flags=re.IGNORECASE)
     s = re.sub(r"<\s*br\s*/?\s*>", "\n", s, flags=re.IGNORECASE)
 
-    # Supprimer toute balise HTML ou fragment de balise cassé
     s = re.sub(r"</?[a-zA-Z0-9_-]+[^>]*>", "", s)
     s = re.sub(r"\b/?(?:strong|em|span|div|p|br|ul|li|h[1-6])>", "", s, flags=re.IGNORECASE)
 
-    for _ in range(10):
+    for _ in range(12):
         prev = s
-        # Réparer les entités inversées ou corrompues
+        s = re.sub(r"[A-Za-z0-9#;&]*x27#&[A-Za-z0-9#;&]*", "'", s, flags=re.IGNORECASE)
+        s = re.sub(r"[A-Za-z0-9#;&]*;amp&[A-Za-z0-9#;&]*", "&", s, flags=re.IGNORECASE)
         s = re.sub(r";\s*amp\s*&", "&", s, flags=re.IGNORECASE)
         s = re.sub(r"\bamp\s*&", "&", s, flags=re.IGNORECASE)
         s = re.sub(r"(?:x27|&#x27|#x27|27#)\s*#?\s*&\s*;?", "'", s, flags=re.IGNORECASE)
@@ -913,13 +912,14 @@ def hard_clean_text(text_val):
         s = re.sub(r"\b(quot|amp|lt|gt|apos)\s*&\s*;?", r"&\1;", s, flags=re.IGNORECASE)
         s = s.replace("quot&", '"').replace("&quot", '"')
         s = html.unescape(s)
+        s = re.sub(r"[A-Za-z0-9#;&]*x27#&[A-Za-z0-9#;&]*", "'", s, flags=re.IGNORECASE)
         s = re.sub(r";\s*amp\s*&", "&", s, flags=re.IGNORECASE)
         s = s.replace("quot&", '"')
         if s == prev:
             break
 
-    # Réparer la ponctuation et les espaces cassés
-    s = re.sub(r"[ \t]+,", ",", s)
+    s = re.sub(r"\s+,\s*", ", ", s)
+    s = re.sub(r",\s*,+", ", ", s)
     s = re.sub(r",([^\s\d\W])", r", \1", s)
     s = re.sub(r"\s+([.;:!?])", r"\1", s)
     s = re.sub(r"\.(\()", r". \1", s)
@@ -1570,7 +1570,6 @@ def sanitize_text(val, max_len=32000):
 def wrap_latin_spans(text_or_html):
     if not text_or_html:
         return ""
-    # Protéger les balises HTML existantes avant d'envelopper les segments linguistiques
     placeholders = {}
 
     def _stash(m):
@@ -3282,11 +3281,16 @@ elif section == T["nav"][3]:
                     if out_lang_code == "ar"
                     else f"Write the complete dossier strictly and exclusively in {target_un_lang} without mixing other languages, HTML entities, or raw HTML tags."
                 )
+                prose_rule = (
+                    "Write plain, clean natural prose only with proper spacing and punctuation after commas. "
+                    "Do NOT output HTML entities, ampersands with codes, x27, backslashes, or raw markup symbols."
+                )
                 doc_prompt = (
                     f"Draft a complete, comprehensive, and formal diplomatic and academic dossier strictly in {target_un_lang} "
                     f"suitable for submission to: {dossier_type}.\n"
                     f"Subject: {subj_clean}\n"
                     f"{lang_instruction}\n"
+                    f"{prose_rule}\n"
                     "Do NOT truncate, abbreviate, or summarize prematurely; write every section thoroughly with full analytical depth and institutional completeness:\n"
                     "1. Executive Summary (الملخص التنفيذي)\n"
                     "2. Verified Evidence & Historical/Archaeological Sources (الأدلة المثبتة والمصادر)\n"
