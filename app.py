@@ -79,7 +79,7 @@ st.set_page_config(
     layout="wide",
 )
 
-LANG_PIPELINE_VERSION = "v34_zgh_strict_tifinagh"
+LANG_PIPELINE_VERSION = "v35_strict_layout_order_tifinagh"
 NEUTRAL_FALLBACK_LAT = 35.1681
 NEUTRAL_FALLBACK_LON = -2.9335
 
@@ -137,7 +137,6 @@ def tifinagh_to_latin(text):
 def transliterate_latin_runs_to_tifinagh(text_val):
     if not isinstance(text_val, str) or not text_val:
         return ""
-    # Convert sequences of Latin/Berber-Latin letters into Tifinagh while preserving digits, punctuation, and symbols
     return re.sub(
         r"[A-Za-zÀ-ÿɛɣḥṛṣṭḍẓʷ]+",
         lambda m: latin_to_tifinagh(m.group(0)),
@@ -1272,10 +1271,10 @@ font_url = f"https://{font_host}/css2?family=Cairo:wght@400;600;700;900&family=N
 css_lines = (
     '<div id="top-anchor"></div><style>',
     f"@import url('{font_url}');",
-    f"html, body, [class*='css'], .main, .main .block-container, [data-testid='stAppViewContainer'] {{ direction: {content_dir} !important; text-align: {text_align_ref} !important; font-family: 'Cairo', 'Noto Sans Tifinagh', 'Inter', sans-serif; scroll-behavior: smooth; }}",
+    f"html, body, [class*='css'], .main, .main .block-container, [data-testid='stAppViewContainer'] {{ direction: {content_dir} !important; text-align: {text_align_ref} !important; font-family: 'Cairo', 'Noto Sans Tifinagh', 'Inter', sans-serif; scroll-behavior: smooth; overflow-x: hidden !important; }}",
     f".main [data-testid='stMarkdownContainer'], .main [data-testid='stMarkdownContainer'] p, .main [data-testid='stMarkdownContainer'] li, .main [data-testid='stMarkdownContainer'] h1, .main [data-testid='stMarkdownContainer'] h2, .main [data-testid='stMarkdownContainer'] h3, .main [data-testid='stMarkdownContainer'] h4, .main [data-testid='stChatMessage'], .main h1, .main h2, .main h3, .main h4 {{ direction: {content_dir} !important; text-align: {text_align_ref} !important; }}",
     ".stApp, [data-testid='stAppViewContainer'], [data-testid='stHeader'] { background-color: #f8fafc !important; color: #0f172a !important; }",
-    ".main .block-container { max-width: 960px !important; width: 100% !important; margin-left: auto !important; margin-right: auto !important; padding-top: 0.45rem !important; padding-bottom: 1.5rem !important; }",
+    ".main .block-container { max-width: 960px !important; width: 100% !important; margin-left: auto !important; margin-right: auto !important; padding-top: 0.45rem !important; padding-bottom: 5.5rem !important; }",
     "p, span, label, h1, h2, h3, h4, li, div { color: #0f172a; }",
     "p { margin-top: 0.12rem !important; margin-bottom: 0.28rem !important; line-height: 1.48 !important; }",
     "h4 { margin-top: 0.1rem !important; margin-bottom: 0.22rem !important; }",
@@ -1305,8 +1304,9 @@ css_lines = (
     ".cat-badge { background: #e0f2fe; color: #0369a1 !important; border: 1px solid #38bdf8; padding: 1px 8px; border-radius: 14px; font-weight: bold; display: inline-block; margin-bottom: 4px; font-size: 0.78rem; }",
     ".ltr-inline { direction: ltr !important; unicode-bidi: isolate !important; display: inline; text-align: left !important; }",
     ".rtl-inline { direction: rtl !important; unicode-bidi: isolate !important; display: inline; text-align: right !important; }",
-    ".back-to-top { position: fixed; top: auto !important; bottom: 52px !important; right: 12px !important; left: auto !important; background: rgba(217, 119, 6, 0.94); color: #ffffff !important; padding: 4px 9px; border-radius: 50px; font-weight: 800; font-size: 0.76rem; text-decoration: none; z-index: 1000; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2); }",
-    "@media (max-width: 768px) { .main .block-container { padding-bottom: 4.5rem !important; padding-left: 0.5rem !important; padding-right: 0.5rem !important; } .hero-box { padding: 0.72rem 0.65rem; border-radius: 10px; } .hero-title { font-size: 1.12rem; } .hero-sub { font-size: 0.8rem; } .reading-card { padding: 0.56rem 0.7rem; margin-bottom: 0.24rem; font-size: 0.91rem; line-height: 1.42; } .stButton > button, .stDownloadButton > button, .stLinkButton > a { min-height: 36px !important; font-size: 0.8rem !important; } .back-to-top { bottom: 64px !important; right: 8px !important; padding: 4px 7px !important; font-size: 0.7rem !important; } }",
+    ".site-footer-box { margin-top: 1.4rem; padding: 0.85rem; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; }",
+    ".back-to-top { position: fixed; top: auto !important; bottom: 82px !important; right: 14px !important; left: auto !important; background: rgba(217, 119, 6, 0.96); color: #ffffff !important; padding: 5px 10px; border-radius: 50px; font-weight: 800; font-size: 0.76rem; text-decoration: none; z-index: 998; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22); }",
+    "@media (max-width: 768px) { .main .block-container { padding-bottom: 6.5rem !important; padding-left: 0.45rem !important; padding-right: 0.45rem !important; } [data-testid='stHorizontalBlock'] { flex-direction: column !important; gap: 0.4rem !important; } [data-testid='column'] { width: 100% !important; flex: 1 1 100% !important; min-width: 100% !important; } .hero-box { padding: 0.72rem 0.65rem; border-radius: 10px; } .hero-title { font-size: 1.12rem; } .hero-sub { font-size: 0.8rem; } .reading-card { padding: 0.56rem 0.7rem; margin-bottom: 0.24rem; font-size: 0.91rem; line-height: 1.42; } .stButton > button, .stDownloadButton > button, .stLinkButton > a { min-height: 36px !important; font-size: 0.8rem !important; } .back-to-top { bottom: 92px !important; right: 10px !important; padding: 4px 8px !important; font-size: 0.72rem !important; } }",
     f'</style><a href="#top-anchor" class="back-to-top">{html.escape(T["top_btn"])}</a>',
 )
 st.markdown("\n".join(css_lines), unsafe_allow_html=True)
@@ -2749,6 +2749,7 @@ for _ck in CATEGORY_ORDER:
     if f"cat_idx_{_ck}" not in st.session_state:
         st.session_state[f"cat_idx_{_ck}"] = 0
 
+# 1. Barre de navigation et de langue en haut
 with st.container():
     st.markdown('<div class="sticky-nav-marker"></div>', unsafe_allow_html=True)
     col_menu, col_lang = st.columns((2.3, 1.2))
@@ -2782,6 +2783,7 @@ with st.container():
 
 section = T["nav"][st.session_state.nav_index]
 
+# 2. En-tête principal et barre calendrier / soutien / partage
 st.markdown(
     f'<div class="hero-box" dir="{content_dir}"><div class="hero-title">{wrap_latin_spans(sanitize_text(T["hero"], 240))}</div>'
     f'<div class="hero-sub">{wrap_latin_spans(sanitize_text(T["sub"], 320))}</div></div>',
@@ -2819,6 +2821,7 @@ if st.session_state.auto_cycle_active and api_key:
         except Exception as cycle_err:
             st.warning(f"{T['req_error']} ({cycle_err})")
 
+# 3. 4 cartes clés d'accès rapide
 c1, c2, c3, c4 = st.columns(4)
 with c1:
     if st.button(f"{T['s1_t']}\n{T['s1_d']}", key="btn_s1", use_container_width=True):
@@ -2851,6 +2854,7 @@ with c4:
 st.markdown('<div id="archive-content"></div>', unsafe_allow_html=True)
 st.divider()
 
+# 4. Contenu principal de la rubrique active
 if section == T["nav"][0]:
     focus_key = st.session_state.map_focus
     if focus_key in SPOTLIGHT_ARTICLES:
@@ -3690,6 +3694,8 @@ elif section == T["nav"][10]:
                 key_prefix=f"dl_log_{stable_key_id((log_ts, log_title_raw))}",
             )
 
+# 5. Pied de page unique tout en bas
+st.markdown('<div id="site-footer" class="site-footer-box">', unsafe_allow_html=True)
 col_ft1, col_ft2 = st.columns((1.1, 2.9))
 with col_ft1:
     st.link_button(T["support_btn"], gumroad_link, use_container_width=True)
@@ -3710,11 +3716,12 @@ with col_ft2:
                 st.error(T["req_error"])
             else:
                 st.success(T["sub_ok"])
+st.markdown("</div>", unsafe_allow_html=True)
 
 scroll_tgt = st.session_state.get("scroll_target", "none")
 if scroll_tgt == "content":
     components.html(
-        "<script>setTimeout(function(){var el=window.parent.document.getElementById('archive-content');if(el){el.scrollIntoView({behavior:'smooth',block:'start'});}}, 180);</script>",
+        "<script>setTimeout(function(){var el=window.parent.document.getElementById('archive-content');if(el){el.scrollIntoView({behavior:'smooth',block:'start'});}},180);</script>",
         height=0,
     )
     st.session_state.scroll_target = "none"
