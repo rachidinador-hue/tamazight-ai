@@ -99,7 +99,7 @@ st.set_page_config(
     layout="wide",
 )
 
-LANG_PIPELINE_VERSION = "v22_pure_page_lang_and_controlled_updates"
+LANG_PIPELINE_VERSION = "v23_strict_script_direction_and_pure_page_lang"
 NEUTRAL_FALLBACK_LAT = 35.1681
 NEUTRAL_FALLBACK_LON = -2.9335
 
@@ -597,7 +597,7 @@ UI = {
             "Citas académicas (APA)",
             "Cuestionario interactivo del patrimonio",
             "Cronología civilizatoria",
-            "Observatorio diario y traductor",
+            "Observatorio diario y traducteur",
             "Gestión y publicación autónoma (IA)",
         ),
         "chat_ph": "Pregunta sobre el Rif, Amejjaou, los Mauros, Volubilis...",
@@ -1022,7 +1022,7 @@ font_url = f"https://{font_host}/css2?family=Cairo:wght@400;600;700;900&family=I
 css_lines = (
     '<div id="top-anchor"></div><style>',
     f"@import url('{font_url}');",
-    f"html, body, [class*='css'], .main .block-container {{ direction: {content_dir} !important; text-align: {text_align_ref} !important; font-family: 'Cairo', 'Inter', sans-serif; scroll-behavior: smooth; }}",
+    f"html, body, [class*='css'], .main, .main .block-container, [data-testid='stAppViewContainer'] {{ direction: {content_dir} !important; text-align: {text_align_ref} !important; font-family: 'Cairo', 'Inter', sans-serif; scroll-behavior: smooth; }}",
     f".main [data-testid='stMarkdownContainer'], .main [data-testid='stMarkdownContainer'] p, .main [data-testid='stMarkdownContainer'] li, .main [data-testid='stMarkdownContainer'] h1, .main [data-testid='stMarkdownContainer'] h2, .main [data-testid='stMarkdownContainer'] h3, .main [data-testid='stMarkdownContainer'] h4, .main [data-testid='stChatMessage'] {{ direction: {content_dir} !important; text-align: {text_align_ref} !important; }}",
     ".stApp, [data-testid='stAppViewContainer'], [data-testid='stHeader'] { background-color: #f8fafc !important; color: #0f172a !important; }",
     ".main .block-container { max-width: 960px !important; width: 100% !important; margin-left: auto !important; margin-right: auto !important; padding-top: 0.45rem !important; padding-bottom: 1.5rem !important; }",
@@ -1030,29 +1030,31 @@ css_lines = (
     "p { margin-top: 0.12rem !important; margin-bottom: 0.28rem !important; line-height: 1.48 !important; }",
     "h4 { margin-top: 0.1rem !important; margin-bottom: 0.22rem !important; }",
     "hr { margin-top: 0.28rem !important; margin-bottom: 0.32rem !important; border-color: #e2e8f0 !important; }",
-    f"input, textarea, select, [data-baseweb='input'], [data-baseweb='textarea'], [data-baseweb='select'] > div {{ direction: {content_dir} !important; text-align: {text_align_ref} !important; background-color: #ffffff !important; color: #0f172a !important; border: 1px solid #94a3b8 !important; border-radius: 8px !important; box-sizing: border-box !important; }}",
+    f"input, textarea, select, [data-baseweb='input'], [data-baseweb='textarea'], [data-baseweb='select'], [data-baseweb='select'] > div, [data-baseweb='select'] span {{ direction: {content_dir} !important; text-align: {text_align_ref} !important; background-color: #ffffff !important; color: #0f172a !important; border: 1px solid #94a3b8 !important; border-radius: 8px !important; box-sizing: border-box !important; }}",
+    f"[data-baseweb='select'] > div {{ justify-content: {'flex-start' if is_rtl else 'flex-end'} !important; }}",
     "input, [data-baseweb='input'], [data-baseweb='select'] > div { min-height: 38px !important; }",
     "[data-baseweb='textarea'], textarea { min-height: 70px !important; }",
     "input::placeholder, textarea::placeholder { color: #64748b !important; opacity: 1 !important; font-size: 0.85rem !important; }",
     "[data-testid='InputInstructions'], [data-testid='stForm'] [data-testid='stCaptionContainer'], [data-testid='stForm'] small { display: none !important; }",
-    f"div[data-baseweb='popover'], ul[role='listbox'], li[role='option'], li[role='option'] * {{ direction: {content_dir} !important; text-align: {text_align_ref} !important; background-color: #ffffff !important; color: #0f172a !important; }}",
+    f"div[data-baseweb='popover'], div[data-baseweb='popover'] > div, ul[role='listbox'], li[role='option'], li[role='option'] * {{ direction: {content_dir} !important; text-align: {text_align_ref} !important; background-color: #ffffff !important; color: #0f172a !important; justify-content: {'flex-start' if is_rtl else 'flex-end'} !important; }}",
     "li[role='option']:hover, li[role='option']:hover * { background-color: #e0f2fe !important; color: #0369a1 !important; }",
     "[data-testid='stVerticalBlock']:has(.sticky-nav-marker) { position: sticky !important; top: 2rem !important; z-index: 999 !important; background-color: rgba(248, 250, 252, 0.98) !important; backdrop-filter: blur(6px) !important; padding: 3px 4px !important; border-bottom: 2px solid #d97706 !important; }",
-    ".stButton > button, .stDownloadButton > button { background-color: #1d4ed8 !important; color: #ffffff !important; border: none !important; border-radius: 8px !important; font-weight: 700 !important; min-height: 36px !important; padding: 4px 10px !important; width: 100% !important; display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; line-height: 1.25 !important; }",
+    f".stButton > button, .stDownloadButton > button {{ background-color: #1d4ed8 !important; color: #ffffff !important; border: none !important; border-radius: 8px !important; font-weight: 700 !important; min-height: 36px !important; padding: 4px 10px !important; width: 100% !important; direction: {content_dir} !important; display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; line-height: 1.25 !important; }}",
     f".title-trigger-btn .stButton > button {{ background-color: #ffffff !important; color: #0f172a !important; border: 1px solid #94a3b8 !important; border-{border_side_ref}: 4px solid #0284c7 !important; justify-content: flex-start !important; text-align: {text_align_ref} !important; padding: 8px 12px !important; min-height: 42px !important; }}",
     f".title-trigger-btn .stButton > button * {{ color: #0f172a !important; text-align: {text_align_ref} !important; }}",
     ".stLinkButton > a { background-color: #ffffff !important; color: #0f172a !important; border: 1px solid #94a3b8 !important; border-radius: 8px !important; font-weight: 700 !important; min-height: 36px !important; padding: 4px 10px !important; width: 100% !important; display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; line-height: 1.2 !important; }",
     ".stLinkButton > a * { color: #0f172a !important; }",
     ".stButton > button *, .stDownloadButton > button * { color: #ffffff !important; }",
     ".compact-share-btn .stButton > button { min-height: 30px !important; width: auto !important; min-width: 82px !important; padding: 2px 10px !important; background-color: #0f172a !important; font-size: 0.78rem !important; }",
-    ".hero-box { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0f766e 100%); width: 100% !important; padding: 0.85rem 0.9rem; border-radius: 12px; text-align: center; margin-bottom: 0.35rem; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12); border-bottom: 3px solid #d97706; box-sizing: border-box !important; }",
+    f".hero-box {{ direction: {content_dir} !important; text-align: center !important; background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0f766e 100%); width: 100% !important; padding: 0.85rem 0.9rem; border-radius: 12px; margin-bottom: 0.35rem; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12); border-bottom: 3px solid #d97706; box-sizing: border-box !important; }}",
     ".hero-title { font-size: 1.32rem; font-weight: 900; margin-bottom: 0.2rem; color: #ffffff !important; line-height: 1.25; }",
     ".hero-sub { font-size: 0.86rem; color: #e2e8f0 !important; max-width: 820px; margin: 0 auto; line-height: 1.35; }",
     f".reading-card {{ direction: {content_dir} !important; text-align: {text_align_ref} !important; width: 100% !important; background: #ffffff; border: 1px solid #cbd5e1; border-{border_side_ref}: 4px solid #0284c7; padding: 0.65rem 0.82rem; border-radius: 9px; margin-bottom: 0.28rem; line-height: 1.48; font-size: 0.94rem; color: #0f172a !important; box-shadow: 0 1px 5px rgba(0,0,0,0.03); box-sizing: border-box !important; }}",
     f".cat-section-header {{ direction: {content_dir} !important; text-align: {text_align_ref} !important; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 0.36rem 0.72rem; margin-top: 0.42rem; margin-bottom: 0.26rem; font-weight: 800; color: #1e3a8a !important; display: flex; align-items: center; justify-content: space-between; }}",
     f".cal-bar-box {{ direction: {content_dir} !important; text-align: {text_align_ref} !important; width: 100% !important; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 10px; min-height: 36px; display: flex; align-items: center; font-weight: 700; font-size: 0.88rem; box-sizing: border-box !important; }}",
     ".cat-badge { background: #e0f2fe; color: #0369a1 !important; border: 1px solid #38bdf8; padding: 1px 8px; border-radius: 14px; font-weight: bold; display: inline-block; margin-bottom: 4px; font-size: 0.78rem; }",
-    ".ltr-inline { direction: ltr !important; unicode-bidi: isolate !important; display: inline; }",
+    ".ltr-inline { direction: ltr !important; unicode-bidi: isolate !important; display: inline; text-align: left !important; }",
+    ".rtl-inline { direction: rtl !important; unicode-bidi: isolate !important; display: inline; text-align: right !important; }",
     ".back-to-top { position: fixed; top: auto !important; bottom: 52px !important; right: 12px !important; left: auto !important; background: rgba(217, 119, 6, 0.94); color: #ffffff !important; padding: 4px 9px; border-radius: 50px; font-weight: 800; font-size: 0.76rem; text-decoration: none; z-index: 1000; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2); }",
     "@media (max-width: 768px) { .main .block-container { padding-bottom: 4.5rem !important; padding-left: 0.5rem !important; padding-right: 0.5rem !important; } .hero-box { padding: 0.72rem 0.65rem; border-radius: 10px; } .hero-title { font-size: 1.12rem; } .hero-sub { font-size: 0.8rem; } .reading-card { padding: 0.56rem 0.7rem; margin-bottom: 0.24rem; font-size: 0.91rem; line-height: 1.42; } .stButton > button, .stDownloadButton > button, .stLinkButton > a { min-height: 34px !important; font-size: 0.81rem !important; } .back-to-top { bottom: 64px !important; right: 8px !important; padding: 4px 7px !important; font-size: 0.7rem !important; } }",
     f'</style><a href="#top-anchor" class="back-to-top">{html.escape(T["top_btn"])}</a>',
@@ -1335,26 +1337,32 @@ def sanitize_text(val, max_len=3000):
 
 
 def wrap_latin_spans(escaped_text):
-    if not is_rtl or not escaped_text:
+    if not escaped_text:
         return escaped_text
+    if is_rtl:
+        return re.sub(
+            r"(?<![A-Za-zÀ-ÿ0-9\u2D30-\u2D7F])([A-Za-zÀ-ÿ0-9\u2D30-\u2D7F@._:/-]+(?:\s+[A-Za-zÀ-ÿ0-9\u2D30-\u2D7F@._:/()-]+)*)(?![A-Za-zÀ-ÿ0-9\u2D30-\u2D7F])",
+            r'<span class="ltr-inline" dir="ltr">\1</span>',
+            escaped_text,
+        )
     return re.sub(
-        r"(?<![A-Za-zÀ-ÿ0-9])([A-Za-zÀ-ÿ0-9@._:/-]+(?:\s+[A-Za-zÀ-ÿ0-9@._:/()-]+)*)(?![A-Za-zÀ-ÿ0-9])",
-        r'<span class="ltr-inline">\1</span>',
+        r"(?<![\u0600-\u06FF])([\u0600-\u06FF]+(?:\s+[\u0600-\u06FF]+)*)(?![\u0600-\u06FF])",
+        r'<span class="rtl-inline" dir="rtl">\1</span>',
         escaped_text,
     )
 
 
 def render_styled_card(title_txt="", body_txt="", badge_txt="", footer_html="", border_color="#0284c7", meta_lines=None):
-    parts = [f'<div class="reading-card" style="border-{border_side_ref}-color:{border_color};">']
+    parts = [f'<div class="reading-card" dir="{content_dir}" style="text-align:{text_align_ref}; border-{border_side_ref}-color:{border_color};">']
     if badge_txt:
-        parts.append(f'<span class="cat-badge">{sanitize_text(badge_txt, 100)}</span><br>')
+        parts.append(f'<span class="cat-badge">{wrap_latin_spans(sanitize_text(badge_txt, 100))}</span><br>')
     if title_txt:
         t_clean = wrap_latin_spans(sanitize_text(title_txt, 260))
         parts.append(f"<h4>{t_clean}</h4>")
     if meta_lines:
         for lbl, val in meta_lines:
             if val and str(val).strip():
-                lbl_s = sanitize_text(str(lbl), 80)
+                lbl_s = wrap_latin_spans(sanitize_text(str(lbl), 80))
                 val_s = wrap_latin_spans(html.escape(decode_and_clean_text(str(val), 800)))
                 parts.append(f"<p><strong>{lbl_s}:</strong> {val_s}</p>")
     if body_txt:
@@ -2240,14 +2248,17 @@ with st.container():
 section = T["nav"][st.session_state.nav_index]
 
 st.markdown(
-    f'<div class="hero-box"><div class="hero-title">{sanitize_text(T["hero"], 240)}</div>'
-    f'<div class="hero-sub">{sanitize_text(T["sub"], 320)}</div></div>',
+    f'<div class="hero-box" dir="{content_dir}"><div class="hero-title">{wrap_latin_spans(sanitize_text(T["hero"], 240))}</div>'
+    f'<div class="hero-sub">{wrap_latin_spans(sanitize_text(T["sub"], 320))}</div></div>',
     unsafe_allow_html=True,
 )
 
 col_cal, col_sup, col_sh = st.columns((2.0, 1.0, 0.7))
 with col_cal:
-    st.markdown(f'<div class="cal-bar-box">{sanitize_text(cal_text, 120)}</div>', unsafe_allow_html=True)
+    st.markdown(
+        f'<div class="cal-bar-box" dir="{content_dir}" style="text-align:{text_align_ref};">{wrap_latin_spans(sanitize_text(cal_text, 120))}</div>',
+        unsafe_allow_html=True,
+    )
 with col_sup:
     st.link_button(T["support_btn"], gumroad_link, use_container_width=True)
 with col_sh:
@@ -2443,8 +2454,8 @@ if section == T["nav"][0]:
         prec_txt = prec_labels.get(normalize_precision(site.get("loc_precision")), "")
         raw_lat_v, raw_lon_v = sanitize_coords(site.get("raw_lat", site.get("lat")), site.get("raw_lon", site.get("lon")))
         map_link = build_maps_link(raw_lat_v, raw_lon_v)
-        tif_line = f'<div style="color:#0369a1; font-weight:bold;">{s_tif}</div>' if s_tif else ""
-        tar_line = f'<div><b>{sanitize_text(T["tarifit_lbl"], 60)}:</b> {s_tar}</div>' if s_tar else ""
+        tif_line = f'<div dir="ltr" style="text-align:left; color:#0369a1; font-weight:bold;">{s_tif}</div>' if s_tif else ""
+        tar_line = f'<div><b>{sanitize_text(T["tarifit_lbl"], 60)}:</b> <span dir="ltr">{s_tar}</span></div>' if s_tar else ""
         prec_line = f'<div><small style="color:#0f766e;"><b>{sanitize_text(T["loc_prec_lbl"], 60)}:</b> {sanitize_text(prec_txt, 80)}</small></div>' if prec_txt else ""
         popup_html = (
             f'<div dir="{content_dir}" style="width:245px; text-align:{text_align_ref}; font-family:sans-serif; color:#0f172a;">'
@@ -2453,7 +2464,7 @@ if section == T["nav"][0]:
             f'<small style="color:#334155;">{s_fct}</small><br>'
             f'{tar_line}'
             f'{prec_line}'
-            f'<small style="color:#475569;">{raw_lat_v:.4f}, {raw_lon_v:.4f}</small><br>'
+            f'<small dir="ltr" style="color:#475569;">{raw_lat_v:.4f}, {raw_lon_v:.4f}</small><br>'
             f'<a href="{map_link}" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8; font-weight:bold;">{sanitize_text(T["map_sat"], 80)}</a></div>'
         )
         folium.Marker(
@@ -2512,7 +2523,7 @@ if section == T["nav"][0]:
         site = cat_sites[cur_c_idx]
 
         st.markdown(
-            f'<div class="cat-section-header">'
+            f'<div class="cat-section-header" dir="{content_dir}">'
             f'<span>{sanitize_text(cat_label_txt, 140)} ({len(cat_sites)})</span>'
             f'<span style="font-size:0.84rem; color:#475569;">{sanitize_text(T["site_of"].format(cur=cur_c_idx + 1, tot=len(cat_sites)), 60)}</span>'
             f'</div>',
@@ -2666,16 +2677,20 @@ elif section == T["nav"][1]:
         for idx_m, msg in enumerate(st.session_state.messages):
             with st.chat_message(msg["role"]):
                 msg_clean = decode_and_clean_text(msg["content"], 4000)
-                st.markdown(f'<div dir="{content_dir}" style="text-align:{text_align_ref};">', unsafe_allow_html=True)
-                st.markdown(msg_clean)
-                st.markdown("</div>", unsafe_allow_html=True)
+                st.markdown(
+                    f'<div dir="{content_dir}" style="text-align:{text_align_ref};">{wrap_latin_spans(sanitize_text(msg_clean, 4000)).replace(chr(10), "<br>")}</div>',
+                    unsafe_allow_html=True,
+                )
                 if msg["role"] == "assistant":
                     render_ondemand_audio(msg_clean, T["tts"], f"chat_{lang_code}_{idx_m}", T["audio_btn"])
         if prompt := st.chat_input(T["chat_ph"], max_chars=1500):
             safe_q = decode_and_clean_text(prompt.strip(), 1500)
             st.session_state.messages.append({"role": "user", "content": safe_q})
             with st.chat_message("user"):
-                st.markdown(f'<div dir="{content_dir}" style="text-align:{text_align_ref};">{sanitize_text(safe_q, 1500)}</div>', unsafe_allow_html=True)
+                st.markdown(
+                    f'<div dir="{content_dir}" style="text-align:{text_align_ref};">{wrap_latin_spans(sanitize_text(safe_q, 1500))}</div>',
+                    unsafe_allow_html=True,
+                )
             with st.chat_message("assistant"):
                 lang_rule = (
                     "أجب بالكامل وباللغة العربية الفصحى فقط دون خلط أي لغة أخرى."
@@ -2698,9 +2713,10 @@ elif section == T["nav"][1]:
                 ans = ask_gemini(f"{sys_prompt}\n\nQuestion: {safe_q}", api_key)
                 if ans:
                     ans = decode_and_clean_text(ans, 4500)
-                    st.markdown(f'<div dir="{content_dir}" style="text-align:{text_align_ref};">', unsafe_allow_html=True)
-                    st.markdown(ans)
-                    st.markdown("</div>", unsafe_allow_html=True)
+                    st.markdown(
+                        f'<div dir="{content_dir}" style="text-align:{text_align_ref};">{wrap_latin_spans(sanitize_text(ans, 4500)).replace(chr(10), "<br>")}</div>',
+                        unsafe_allow_html=True,
+                    )
                     st.session_state.messages.append({"role": "assistant", "content": ans})
                     render_ondemand_audio(ans, T["tts"], f"chat_{lang_code}_{len(st.session_state.messages) - 1}", T["audio_btn"])
                 else:
@@ -2947,11 +2963,11 @@ elif section == T["nav"][9]:
     with c_t1:
         t_in = st.text_area(T["tif_lbl"], height=72, max_chars=1000)
         if t_in:
-            st.success(tifinagh_to_latin(t_in))
+            st.markdown(f'<div dir="ltr" style="text-align:left;">{html.escape(tifinagh_to_latin(t_in))}</div>', unsafe_allow_html=True)
     with c_t2:
         l_in = st.text_area(T["lat_lbl"], height=72, max_chars=1000)
         if l_in:
-            st.success(latin_to_tifinagh(l_in))
+            st.markdown(f'<div dir="ltr" style="text-align:left;">{html.escape(latin_to_tifinagh(l_in))}</div>', unsafe_allow_html=True)
 
 elif section == T["nav"][10]:
     st.subheader(f"{T['nav'][10]} ({T['name']})")
@@ -3028,7 +3044,12 @@ elif section == T["nav"][10]:
                 )
                 loc_p_target = localize_site_entry(raw_p_target, "", "", lang_code, T["name"], api_key, _key_sig=api_sig)[0] if raw_p_target else ""
                 tag_lbl = f"[{T['upd_tag_prefix']} — {loc_p_target}]" if is_upd else f"[{T['new_tag']}]"
-                st.markdown(f"- **{sanitize_text(tag_lbl, 240)} {sanitize_text(loc_p_title, 200)}** — {sanitize_text(loc_p_fact, 450)}")
+                line_html = (
+                    f'<div dir="{content_dir}" style="text-align:{text_align_ref};">- '
+                    f'<strong>{wrap_latin_spans(sanitize_text(tag_lbl, 240))} {wrap_latin_spans(sanitize_text(loc_p_title, 200))}</strong> — '
+                    f'{wrap_latin_spans(sanitize_text(loc_p_fact, 450))}</div>'
+                )
+                st.markdown(line_html, unsafe_allow_html=True)
                 cp1, cp2 = st.columns(2)
                 with cp1:
                     if st.button(T["approve_btn"], key=f"app_p_{idx}"):
