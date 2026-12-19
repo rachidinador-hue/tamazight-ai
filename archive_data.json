@@ -288,5 +288,17 @@
     "date_added": "2026-12-19",
     "lat": 35.0842,
     "lon": -3.6154
+  },
+  {
+    "category": "zenata",
+    "title": "Tleta Boudinar Historical Heights",
+    "tifinagh": "ⵜⵍⴻⵜⴰ ⴱⵓⴷⵉⵏⴰⵔ",
+    "img_query": "Tleta Boudinar Rif mountains landscape",
+    "fact": "Tleta Boudinar in the Temsamane region features traditional Zenata highland settlements and strategic overlooks that historically controlled pastoral routes connecting the inland Rif ranges to the Mediterranean coast.",
+    "tarifit": "Tleta Boudinar",
+    "sources": "['Archaeological Reconnaissance of the Eastern Rif', 'Zenata Tribal Movements in Northern Morocco']",
+    "date_added": "2024-05-01",
+    "lat": 35.15,
+    "lon": -3.7
   }
 ]
