@@ -79,7 +79,7 @@ st.set_page_config(
     layout="wide",
 )
 
-LANG_PIPELINE_VERSION = "v30_clean_html_quot_full_docx_pdf"
+LANG_PIPELINE_VERSION = "v31_radical_clean_all_langs_docx_pdf"
 NEUTRAL_FALLBACK_LAT = 35.1681
 NEUTRAL_FALLBACK_LON = -2.9335
 
@@ -889,13 +889,18 @@ def scrub_corrupted_markup(text_val):
     if not isinstance(text_val, str) or not text_val:
         return ""
     s = text_val
-    for _ in range(8):
+    for _ in range(10):
         prev = s
         s = re.sub(r"<\s*(strong|b)\s*>", "**", s, flags=re.IGNORECASE)
         s = re.sub(r"<\s*/\s*(strong|b)\s*>", "**", s, flags=re.IGNORECASE)
         s = re.sub(r"<\s*(em|i)\s*>", "*", s, flags=re.IGNORECASE)
         s = re.sub(r"<\s*/\s*(em|i)\s*>", "*", s, flags=re.IGNORECASE)
         s = re.sub(r"<\s*br\s*/?\s*>", "\n", s, flags=re.IGNORECASE)
+
+        s = re.sub(r"(?:x27|&#x27|#x27|27#)\s*#?\s*&\s*;?", "'", s, flags=re.IGNORECASE)
+        s = re.sub(r"&\s*#\s*x?\s*27\s*;?", "'", s, flags=re.IGNORECASE)
+        s = re.sub(r"(?:39#&#|&#39;|#39;)\s*;?", "'", s, flags=re.IGNORECASE)
+        s = re.sub(r"&\s*#\s*39\s*;?", "'", s, flags=re.IGNORECASE)
 
         s = re.sub(r"\b(quot|amp|lt|gt|apos)\s*&\s*;?", r"&\1;", s, flags=re.IGNORECASE)
         s = re.sub(r"&\s*(quot|amp|lt|gt|apos)\s*;?", r"&\1;", s, flags=re.IGNORECASE)
@@ -905,9 +910,15 @@ def scrub_corrupted_markup(text_val):
             s,
         )
         s = html.unescape(s)
+        s = s.replace("quot&", '"').replace("&quot", '"')
         s = re.sub(r"\bquot\b", '"', s, flags=re.IGNORECASE)
         s = re.sub(r"\bamp\b\s*&?", "&", s, flags=re.IGNORECASE)
-        s = s.replace("quot&", '"').replace("&quot", '"')
+
+        s = re.sub(r"[ \t]+,", ",", s)
+        s = re.sub(r",([^\s\d\W])", r", \1", s)
+        s = re.sub(r"\s+([.;:!?])", r"\1", s)
+        s = re.sub(r"[ \t]{2,}", " ", s)
+
         if s == prev:
             break
     return s
@@ -1530,6 +1541,8 @@ def sanitize_text(val, max_len=32000):
 
 def wrap_latin_spans(escaped_text):
     if not escaped_text:
+        return escaped_text
+    if "<span " in escaped_text:
         return escaped_text
     if is_rtl:
         return re.sub(
