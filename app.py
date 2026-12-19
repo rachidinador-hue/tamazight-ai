@@ -38,78 +38,40 @@ except Exception:
 
 try:
     from autonomous_engine import (
-        ARCHIVE_FILE,
-        PENDING_FILE,
-        PUBLISH_LOG_FILE,
-        SUBSCRIBERS_FILE,
-        append_publish_log,
-        check_persistence_status,
-        commit_archive_entries,
-        generate_new_knowledge,
-        generate_publish_pack,
-        load_json_list,
-        normalize_entry,
-        save_json_list,
+        ARCHIVE_FILE as _AE_ARCHIVE,
+        PENDING_FILE as _AE_PENDING,
+        PUBLISH_LOG_FILE as _AE_LOG,
+        SUBSCRIBERS_FILE as _AE_SUBS,
+        append_publish_log as _ae_append_log,
+        check_persistence_status as _ae_check_persist,
+        commit_archive_entries as _ae_commit_archive,
+        generate_new_knowledge as _ae_gen_knowledge,
+        generate_publish_pack as _ae_gen_pack,
+        load_json_list as _ae_load_list,
+        normalize_entry as _ae_normalize,
+        save_json_list as _ae_save_list,
     )
     AUTONOMOUS_ENGINE_AVAILABLE = True
 except Exception as exc:
     AUTONOMOUS_ENGINE_AVAILABLE = False
     AUTONOMOUS_ENGINE_ERR = str(exc)
-    ARCHIVE_FILE = "archive_data.json"
-    PENDING_FILE = "pending_data.json"
-    PUBLISH_LOG_FILE = "publish_log.json"
-    SUBSCRIBERS_FILE = "subscribers.json"
+    _AE_ARCHIVE = "archive_data.json"
+    _AE_PENDING = "pending_data.json"
+    _AE_LOG = "publish_log.json"
+    _AE_SUBS = "subscribers.json"
+    _ae_append_log = None
+    _ae_check_persist = None
+    _ae_commit_archive = None
+    _ae_gen_knowledge = None
+    _ae_gen_pack = None
+    _ae_load_list = None
+    _ae_normalize = None
+    _ae_save_list = None
 
-    def _local_load_list(path, _secret_fn=None):
-        if os.path.exists(path):
-            try:
-                with open(path, "r", encoding="utf-8") as f:
-                    data = json.load(f)
-                return data if isinstance(data, list) else []
-            except Exception:
-                return []
-        return []
-
-    def _local_save_list(path, data, _msg="", _secret_fn=None):
-        try:
-            with open(path, "w", encoding="utf-8") as f:
-                json.dump(data, f, ensure_ascii=False, indent=2)
-            return len(data), "local_only"
-        except Exception:
-            return 0, "local_only"
-
-    def load_json_list(path, secret_fn=None):
-        return _local_load_list(path, secret_fn)
-
-    def save_json_list(path, data, msg="", secret_fn=None):
-        return _local_save_list(path, data, msg, secret_fn)
-
-    def normalize_entry(d):
-        return d if isinstance(d, dict) else {}
-
-    def check_persistence_status(_secret_fn=None):
-        return False, "Local file fallback mode (autonomous_engine unavailable)"
-
-    def commit_archive_entries(items, secret_fn=None):
-        existing = _local_load_list(ARCHIVE_FILE, secret_fn)
-        existing.extend(items if isinstance(items, list) else [])
-        return _local_save_list(ARCHIVE_FILE, existing, "Commit archive", secret_fn)
-
-    def append_publish_log(title, channel, pack, secret_fn=None):
-        logs = _local_load_list(PUBLISH_LOG_FILE, secret_fn)
-        logs.append({
-            "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M"),
-            "title": title,
-            "channel": channel,
-            "pack": pack,
-        })
-        return _local_save_list(PUBLISH_LOG_FILE, logs, "Append log", secret_fn)
-
-    def generate_new_knowledge(_topic, _count, _ask_fn, _api_key, _kb):
-        return []
-
-    def generate_publish_pack(item, _lang_name, _url, _ask_fn, _api_key):
-        return f"{item.get('title', '')} — {item.get('fact', '')}"
+ARCHIVE_FILE = _AE_ARCHIVE
+PENDING_FILE = _AE_PENDING
+PUBLISH_LOG_FILE = _AE_LOG
+SUBSCRIBERS_FILE = _AE_SUBS
 
 st.set_page_config(
     page_title="Greater Rif & Amazigh Global Portal",
@@ -117,7 +79,7 @@ st.set_page_config(
     layout="wide",
 )
 
-LANG_PIPELINE_VERSION = "v28_clean_entities_full_docx_pdf"
+LANG_PIPELINE_VERSION = "v29_universal_scrub_full_docx_pdf"
 NEUTRAL_FALLBACK_LAT = 35.1681
 NEUTRAL_FALLBACK_LON = -2.9335
 
@@ -923,22 +885,21 @@ def stable_key_id(parts):
     return hashlib.sha256(payload).hexdigest()[:16]
 
 
-def repair_html_entities(text_val):
+def scrub_corrupted_markup(text_val):
     if not isinstance(text_val, str) or not text_val:
         return ""
     s = text_val
-    for _ in range(4):
+    for _ in range(6):
         prev = s
-        s = re.sub(r"\b(quot|amp|lt|gt|apos)&", r"&\1;", s, flags=re.IGNORECASE)
-        s = re.sub(r"&(quot|amp|lt|gt|apos)\b(?!;)", r"&\1;", s, flags=re.IGNORECASE)
+        s = re.sub(r"\b(quot|amp|lt|gt|apos)\s*&\s*;?", r"&\1;", s, flags=re.IGNORECASE)
+        s = re.sub(r"&\s*(quot|amp|lt|gt|apos)\s*;?", r"&\1;", s, flags=re.IGNORECASE)
+        s = re.sub(r"&\s*#\s*x?\s*([0-9a-fA-F]+)\s*;?", lambda m: f"&#{'x' if 'x' in m.group(0).lower() else ''}{m.group(1)};", s)
         s = html.unescape(s)
-        s = re.sub(r"&?#x?27;?", "'", s)
-        s = re.sub(r"&quot;?", '"', s)
-        s = re.sub(r"\bquot\b\s*&\s*", '"', s, flags=re.IGNORECASE)
         s = re.sub(r"\bquot\b", '"', s, flags=re.IGNORECASE)
-        s = re.sub(r"\bamp\b\s*&\s*", "&", s, flags=re.IGNORECASE)
+        s = re.sub(r"\bamp\b\s*&", "&", s, flags=re.IGNORECASE)
         if s == prev:
             break
+    s = s.replace("quot&", '"').replace("&quot", '"')
     return s
 
 
@@ -965,19 +926,142 @@ def canonicalize_toponyms(text_val):
 def decode_and_clean_text(val, max_len=32000, active_lang_code=None):
     if not isinstance(val, str) or not val:
         return ""
-    s = repair_html_entities(val)
+    s = scrub_corrupted_markup(val)
     s = canonicalize_toponyms(s.strip())
     if active_lang_code:
         s = purify_for_active_lang(s, active_lang_code)
-    s = repair_html_entities(s)
+    s = scrub_corrupted_markup(s)
     return s[:max_len]
+
+
+def scrub_nested_strings(obj, active_lang_code=None):
+    if isinstance(obj, str):
+        return decode_and_clean_text(obj, 32000, active_lang_code=active_lang_code)
+    if isinstance(obj, list):
+        return [scrub_nested_strings(x, active_lang_code=active_lang_code) for x in obj]
+    if isinstance(obj, dict):
+        return {k: scrub_nested_strings(v, active_lang_code=active_lang_code) for k, v in obj.items()}
+    return obj
+
+
+def load_json_list(path, secret_fn=None):
+    data = None
+    if AUTONOMOUS_ENGINE_AVAILABLE and callable(_ae_load_list):
+        try:
+            data = _ae_load_list(path, secret_fn)
+        except Exception:
+            data = None
+    if data is None and os.path.exists(path):
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+        except Exception:
+            data = []
+    if not isinstance(data, list):
+        return []
+    return [scrub_nested_strings(x) for x in data if isinstance(x, dict)]
+
+
+def save_json_list(path, data, msg="", secret_fn=None):
+    cleaned_data = [scrub_nested_strings(x) for x in data] if isinstance(data, list) else []
+    if AUTONOMOUS_ENGINE_AVAILABLE and callable(_ae_save_list):
+        try:
+            return _ae_save_list(path, cleaned_data, msg, secret_fn)
+        except Exception:
+            pass
+    try:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(cleaned_data, f, ensure_ascii=False, indent=2)
+        return len(cleaned_data), "local_only"
+    except Exception:
+        return 0, "local_only"
+
+
+def normalize_entry(d):
+    if not isinstance(d, dict):
+        return {}
+    base = dict(d)
+    if AUTONOMOUS_ENGINE_AVAILABLE and callable(_ae_normalize):
+        try:
+            res = _ae_normalize(d)
+            if isinstance(res, dict):
+                base = res
+        except Exception:
+            pass
+    return scrub_nested_strings(base)
+
+
+def check_persistence_status(secret_fn=None):
+    if AUTONOMOUS_ENGINE_AVAILABLE and callable(_ae_check_persist):
+        try:
+            return _ae_check_persist(secret_fn)
+        except Exception as e:
+            return False, str(e)
+    return False, "Local file fallback mode (autonomous_engine unavailable)"
+
+
+def commit_archive_entries(items, secret_fn=None):
+    clean_items = [scrub_nested_strings(x) for x in items] if isinstance(items, list) else []
+    if AUTONOMOUS_ENGINE_AVAILABLE and callable(_ae_commit_archive):
+        try:
+            return _ae_commit_archive(clean_items, secret_fn)
+        except Exception:
+            pass
+    existing = load_json_list(ARCHIVE_FILE, secret_fn)
+    existing.extend(clean_items)
+    return save_json_list(ARCHIVE_FILE, existing, "Commit archive", secret_fn)
+
+
+def append_publish_log(title, channel, pack, secret_fn=None):
+    c_title = decode_and_clean_text(title, 300)
+    c_pack = decode_and_clean_text(pack, 32000)
+    if AUTONOMOUS_ENGINE_AVAILABLE and callable(_ae_append_log):
+        try:
+            return _ae_append_log(c_title, channel, c_pack, secret_fn)
+        except Exception:
+            pass
+    logs = load_json_list(PUBLISH_LOG_FILE, secret_fn)
+    logs.append({
+        "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M"),
+        "title": c_title,
+        "channel": channel,
+        "pack": c_pack,
+    })
+    return save_json_list(PUBLISH_LOG_FILE, logs, "Append log", secret_fn)
+
+
+def generate_new_knowledge(topic, count, ask_fn, api_key, kb):
+    items = []
+    if AUTONOMOUS_ENGINE_AVAILABLE and callable(_ae_gen_knowledge):
+        try:
+            res = _ae_gen_knowledge(topic, count, ask_fn, api_key, kb)
+            if isinstance(res, list):
+                items = res
+        except Exception:
+            items = []
+    return [scrub_nested_strings(x) for x in items if isinstance(x, dict)]
+
+
+def generate_publish_pack(item, lang_name, url, ask_fn, api_key):
+    c_item = scrub_nested_strings(item)
+    raw_pack = ""
+    if AUTONOMOUS_ENGINE_AVAILABLE and callable(_ae_gen_pack):
+        try:
+            res = _ae_gen_pack(c_item, lang_name, url, ask_fn, api_key)
+            if isinstance(res, str):
+                raw_pack = res
+        except Exception:
+            raw_pack = ""
+    if not raw_pack:
+        raw_pack = f"{c_item.get('title', '')} — {c_item.get('fact', '')}"
+    return decode_and_clean_text(raw_pack, 32000)
 
 
 def clean_tarifit_value(val):
     if not isinstance(val, str) or not val:
         return ""
     cleaned = re.sub(r"\s*[—–-]\s*Ville d'Amejjaou\s*$", "", val.strip(), flags=re.IGNORECASE)
-    return cleaned.strip()[:800]
+    return decode_and_clean_text(cleaned, 800)
 
 
 def is_valid_tifinagh(val):
@@ -1624,7 +1708,7 @@ def build_pdf_bytes(title_text, body_text, doc_lang_code="ar", subtitle_text="")
     )
 
     def fmt_line(s_val):
-        s_clean = re.sub(r"\*+", "", s_val).strip()
+        s_clean = decode_and_clean_text(re.sub(r"\*+", "", s_val).strip(), 4000, active_lang_code=doc_lang_code)
         if is_rtl_doc and font_name != "Helvetica":
             s_clean = _arabic_pdf_display(s_clean)
         return html.escape(s_clean)
@@ -1656,43 +1740,56 @@ def build_pdf_bytes(title_text, body_text, doc_lang_code="ar", subtitle_text="")
 
 
 def render_document_download(title_text, body_text, doc_lang_code="ar", subtitle_text="", base_filename="document", key_prefix="dl_doc"):
-    fmt_choice = st.selectbox(
-        "صيغة الملف / Format" if doc_lang_code == "ar" else "File format",
-        options=("DOCX", "PDF"),
-        key=f"{key_prefix}_fmt_sel",
-    )
-    if fmt_choice == "PDF":
-        file_bytes, mime_str, ext_str = build_pdf_bytes(title_text, body_text, doc_lang_code=doc_lang_code, subtitle_text=subtitle_text)
-    else:
-        file_bytes, mime_str, ext_str = build_docx_bytes(title_text, body_text, doc_lang_code=doc_lang_code, subtitle_text=subtitle_text)
+    clean_t = decode_and_clean_text(title_text, 400, active_lang_code=doc_lang_code)
+    clean_s = decode_and_clean_text(subtitle_text, 600, active_lang_code=doc_lang_code)
+    clean_b = decode_and_clean_text(body_text, 32000, active_lang_code=doc_lang_code)
 
-    st.download_button(
-        f"{T['download_lbl']} ({ext_str.upper()})",
-        data=file_bytes,
-        file_name=f"{base_filename}_{datetime.now().strftime('%Y%m%d')}.{ext_str}",
-        mime=mime_str,
-        key=f"{key_prefix}_btn_{ext_str}",
-        use_container_width=True,
-    )
+    docx_bytes, docx_mime, _ = build_docx_bytes(clean_t, clean_b, doc_lang_code=doc_lang_code, subtitle_text=clean_s)
+    pdf_bytes, pdf_mime, _ = build_pdf_bytes(clean_t, clean_b, doc_lang_code=doc_lang_code, subtitle_text=clean_s)
+    stamp = datetime.now().strftime("%Y%m%d")
+
+    dc1, dc2 = st.columns(2)
+    with dc1:
+        st.download_button(
+            f"{T['download_lbl']} (DOCX)",
+            data=docx_bytes,
+            file_name=f"{base_filename}_{stamp}.docx",
+            mime=docx_mime,
+            key=f"{key_prefix}_btn_docx",
+            use_container_width=True,
+        )
+    with dc2:
+        st.download_button(
+            f"{T['download_lbl']} (PDF)",
+            data=pdf_bytes,
+            file_name=f"{base_filename}_{stamp}.pdf",
+            mime=pdf_mime,
+            key=f"{key_prefix}_btn_pdf",
+            use_container_width=True,
+        )
 
 
 def render_styled_card(title_txt="", body_txt="", badge_txt="", footer_html="", border_color="#0284c7", meta_lines=None):
+    clean_title = decode_and_clean_text(title_txt, 400, active_lang_code=lang_code)
+    clean_body = decode_and_clean_text(body_txt, 32000, active_lang_code=lang_code)
+    clean_badge = decode_and_clean_text(badge_txt, 120, active_lang_code=lang_code)
+    clean_footer = decode_and_clean_text(footer_html, 1200, active_lang_code=lang_code)
+
     parts = [f'<div class="reading-card" dir="{content_dir}" style="text-align:{text_align_ref}; border-{border_side_ref}-color:{border_color};">']
-    if badge_txt:
-        parts.append(f'<span class="cat-badge">{wrap_latin_spans(sanitize_text(badge_txt, 100))}</span><br>')
-    if title_txt:
-        t_clean = wrap_latin_spans(sanitize_text(title_txt, 300))
-        parts.append(f"<h4>{t_clean}</h4>")
+    if clean_badge:
+        parts.append(f'<span class="cat-badge">{wrap_latin_spans(html.escape(clean_badge))}</span><br>')
+    if clean_title:
+        parts.append(f"<h4>{wrap_latin_spans(html.escape(clean_title))}</h4>")
     if meta_lines:
         for lbl, val in meta_lines:
             if val and str(val).strip():
-                lbl_s = wrap_latin_spans(sanitize_text(str(lbl), 80))
-                val_s = wrap_latin_spans(html.escape(decode_and_clean_text(str(val), 1200, active_lang_code=lang_code)))
+                lbl_s = wrap_latin_spans(html.escape(decode_and_clean_text(str(lbl), 100, active_lang_code=lang_code)))
+                val_s = wrap_latin_spans(html.escape(decode_and_clean_text(str(val), 1500, active_lang_code=lang_code)))
                 parts.append(f"<p><strong>{lbl_s}:</strong> {val_s}</p>")
-    if body_txt:
-        parts.append(markdown_to_safe_html(body_txt, lang_code))
-    if footer_html:
-        parts.append(f'<small style="color:#475569;">{footer_html}</small>')
+    if clean_body:
+        parts.append(markdown_to_safe_html(clean_body, lang_code))
+    if clean_footer:
+        parts.append(f'<small style="color:#475569;">{clean_footer}</small>')
     parts.append("</div>")
     st.markdown("".join(parts), unsafe_allow_html=True)
 
@@ -1723,7 +1820,7 @@ def get_secret(key_name):
 def ask_gemini(prompt_text, _api_key):
     if not _api_key:
         return None
-    safe_prompt = prompt_text[:28000]
+    safe_prompt = decode_and_clean_text(prompt_text, 28000)
     try:
         client = genai.Client(api_key=_api_key)
     except Exception:
@@ -1745,13 +1842,13 @@ def ask_gemini(prompt_text, _api_key):
 def parse_json_loose(raw_text):
     if not raw_text:
         return None
-    txt = raw_text.strip()
+    txt = decode_and_clean_text(raw_text, 32000).strip()
     if txt.startswith("```"):
         txt = txt.split("\n", 1)[-1].rsplit("```", 1)[0].strip()
     try:
         parsed = json.loads(txt)
         if isinstance(parsed, dict):
-            return parsed
+            return scrub_nested_strings(parsed)
     except Exception:
         pass
     match = re.search(r"\{.*\}", txt, flags=re.DOTALL)
@@ -1759,7 +1856,7 @@ def parse_json_loose(raw_text):
         try:
             parsed = json.loads(match.group(0))
             if isinstance(parsed, dict):
-                return parsed
+                return scrub_nested_strings(parsed)
         except Exception:
             pass
     return None
@@ -1808,7 +1905,7 @@ def spread_overlapping_markers(items, min_sep=0.0045):
 
 
 def _norm_answer(val):
-    s = re.sub(r"\s+", " ", str(val or "").strip().lower())
+    s = re.sub(r"\s+", " ", decode_and_clean_text(str(val or ""), 400).strip().lower())
     s = re.sub(r"^[a-d][\)\.\:\-]\s*", "", s)
     return s.strip(" .،؛:")
 
@@ -1817,7 +1914,7 @@ def load_publish_log_safe(path=PUBLISH_LOG_FILE):
     try:
         data = load_json_list(path, get_secret)
         if isinstance(data, list):
-            return [x for x in data if isinstance(x, dict)]
+            return [scrub_nested_strings(x) for x in data if isinstance(x, dict)]
     except Exception:
         pass
     if os.path.exists(path):
@@ -1825,7 +1922,7 @@ def load_publish_log_safe(path=PUBLISH_LOG_FILE):
             with open(path, "r", encoding="utf-8") as f:
                 raw = json.load(f)
             if isinstance(raw, list):
-                return [x for x in raw if isinstance(x, dict)]
+                return [scrub_nested_strings(x) for x in raw if isinstance(x, dict)]
         except Exception:
             return []
     return []
@@ -1928,13 +2025,13 @@ def load_full_kb(api_key="", key_sig="no_key"):
     combined = []
     for x in BASE_KB:
         lat_f, lon_f = sanitize_coords(x.get("lat"), x.get("lon"))
-        item = dict(x)
-        raw_tif = str(x.get("tifinagh", "")).strip()[:240]
+        item = scrub_nested_strings(dict(x))
+        raw_tif = str(item.get("tifinagh", "")).strip()[:240]
         item["tifinagh"] = raw_tif if is_valid_tifinagh(raw_tif) else ""
-        item["tarifit"] = clean_tarifit_value(x.get("tarifit", ""))
+        item["tarifit"] = clean_tarifit_value(item.get("tarifit", ""))
         item["lat"] = lat_f
         item["lon"] = lon_f
-        item["loc_precision"] = normalize_precision(x.get("loc_precision"))
+        item["loc_precision"] = normalize_precision(item.get("loc_precision"))
         combined.append(item)
 
     try:
@@ -1945,10 +2042,7 @@ def load_full_kb(api_key="", key_sig="no_key"):
     if isinstance(dynamic_items, list):
         for d in dynamic_items:
             if isinstance(d, dict):
-                try:
-                    norm_d = normalize_entry(d)
-                except Exception:
-                    norm_d = d
+                norm_d = normalize_entry(d)
                 title_s = decode_and_clean_text(str(norm_d.get("title", "")), 240)
                 fact_s = decode_and_clean_text(str(norm_d.get("fact", "")), 1200)
                 src_s = decode_and_clean_text(str(norm_d.get("sources", "")), 350)
@@ -2022,7 +2116,7 @@ def translate_ui_block(text_block, target_lang_code, target_lang_name, _api_key,
     if not _api_key or not src_clean:
         return src_clean
     extra_rule = (
-        " اكتب النص بالكامل وباللغة العربية الفصحى فقط دون خلط أي لغة أخرى."
+        " اكتب النص بالكامل وباللغة العربية الفصحى فقط دون خلط أي لغة أخرى أو علامات HTML خام مثل quot&."
         if target_lang_code == "ar"
         else (
             " Use Tifinagh script. Maintain factual accuracy and distinguish verified evidence from interpretation."
@@ -2116,7 +2210,7 @@ def localize_site_entry(
         s_out = decode_and_clean_text(ar_item.get("sources") or s_in, 400, active_lang_code="ar")
     elif _api_key:
         script_note = (
-            "اكتب بالكامل وباللغة العربية الفصحى فقط دون خلط أي لغة أخرى."
+            "اكتب بالكامل وباللغة العربية الفصحى فقط دون خلط أي لغة أخرى أو علامات HTML خام مثل quot&."
             if target_lang_code == "ar"
             else (
                 "Write strictly in Tarifit Amazigh using Tifinagh script. Keep facts and sources factual and clear."
@@ -2143,7 +2237,7 @@ def generate_daily_briefing(date_str, target_lang_code, target_lang_name, _api_k
     if not _api_key:
         return None
     lang_rule = (
-        "اكتب الموجز بالكامل وباللغة العربية الفصحى فقط دون خلط أي لغة أخرى."
+        "اكتب الموجز بالكامل وباللغة العربية الفصحى فقط دون خلط أي لغة أخرى أو علامات HTML خام مثل quot&."
         if target_lang_code == "ar"
         else (
             "Write the entire briefing strictly in Tarifit Amazigh using Tifinagh script. Keep evidence and sources rational and accurate."
@@ -2183,17 +2277,18 @@ def build_site_citation(title_val, fact_val, sources_val):
 
 
 def build_export_payload(rows, fmt):
+    clean_rows = [scrub_nested_strings(r, active_lang_code=lang_code) for r in rows]
     if fmt == "JSON":
-        return json.dumps(rows, ensure_ascii=False, indent=2), "application/json", "archive_results.json"
+        return json.dumps(clean_rows, ensure_ascii=False, indent=2), "application/json", "archive_results.json"
     if fmt == "CSV":
         buf = io.StringIO()
         writer = csv.DictWriter(buf, fieldnames=["title", "tifinagh", "category", "fact", "tarifit", "sources", "lat", "lon", "date_added"])
         writer.writeheader()
-        for r in rows:
-            writer.writerow({k: decode_and_clean_text(str(r.get(k, "")), 1500, active_lang_code=lang_code) if isinstance(r.get(k, ""), str) else r.get(k, "") for k in writer.fieldnames})
+        for r in clean_rows:
+            writer.writerow({k: r.get(k, "") for k in writer.fieldnames})
         return buf.getvalue(), "text/csv", "archive_results.csv"
     lines = []
-    for r in rows:
+    for r in clean_rows:
         extra_bits = []
         if r.get("tifinagh"):
             extra_bits.append(f"Tifinagh: {r.get('tifinagh')}")
@@ -2201,9 +2296,9 @@ def build_export_payload(rows, fmt):
             extra_bits.append(f"Tarifit: {clean_tarifit_value(str(r.get('tarifit', '')))}")
         meta_str = f" ({' | '.join(extra_bits)})" if extra_bits else ""
         lines.append(
-            f"- {decode_and_clean_text(str(r.get('title', '')), 260, active_lang_code=lang_code)}{meta_str} ({r.get('lat', '')}, {r.get('lon', '')})\n"
-            f"  {decode_and_clean_text(str(r.get('fact', '')), 1500, active_lang_code=lang_code)}\n"
-            f"  [{decode_and_clean_text(str(r.get('sources', '')), 400, active_lang_code=lang_code)}]"
+            f"- {r.get('title', '')}{meta_str} ({r.get('lat', '')}, {r.get('lon', '')})\n"
+            f"  {r.get('fact', '')}\n"
+            f"  [{r.get('sources', '')}]"
         )
     return "\n\n".join(lines), "text/plain", "archive_results.txt"
 
@@ -2248,7 +2343,7 @@ def apply_approved_entry_to_archive(item, secret_fn):
         archive_list = []
 
     target_title = item.get("update_target_title") or find_matching_kb_entry(item.get("title", ""), archive_list)
-    clean_item = {k: v for k, v in item.items() if k not in ("action", "update_target_title")}
+    clean_item = scrub_nested_strings({k: v for k, v in item.items() if k not in ("action", "update_target_title")})
     clean_item["date_added"] = datetime.now().strftime("%Y-%m-%d")
 
     if target_title:
@@ -2260,7 +2355,7 @@ def apply_approved_entry_to_archive(item, secret_fn):
                 merged = dict(existing)
                 merged.update(clean_item)
                 merged["title"] = existing.get("title") or clean_item.get("title", "")
-                updated_archive.append(merged)
+                updated_archive.append(scrub_nested_strings(merged))
                 replaced = True
             else:
                 updated_archive.append(existing)
@@ -2281,7 +2376,7 @@ def run_knowledge_cycle(topic_str, count_val, auto_commit_flag, target_lang_code
     for it in new_items:
         if not isinstance(it, dict):
             continue
-        item_copy = dict(it)
+        item_copy = scrub_nested_strings(dict(it))
         for k in ("title", "fact", "sources", "img_query"):
             if isinstance(item_copy.get(k), str):
                 item_copy[k] = decode_and_clean_text(item_copy[k], 1500)
@@ -2493,7 +2588,7 @@ def render_share_key(item_title, subtitle_override="", key_suffix="", doc_body_o
         if doc_body_override:
             render_document_download(
                 clean_title,
-                doc_body_override,
+                decode_and_clean_text(doc_body_override, 32000, active_lang_code=lang_curr),
                 doc_lang_code=lang_curr,
                 subtitle_text=sub_curr,
                 base_filename=f"share_{key_suffix or 'item'}",
@@ -3000,6 +3095,11 @@ if section == T["nav"][0]:
         with ex_c2:
             payload_str, mime_str, file_nm = build_export_payload(rows_for_export, ex_fmt)
             st.download_button(f"{T['export_lbl']} ({ex_fmt})", data=payload_str, file_name=file_nm, mime=mime_str, key="btn_exp_dl")
+        all_sites_txt = "\n\n".join(
+            f"### {r.get('title', '')}\n{r.get('fact', '')}\n{T['sources_lbl']}: {r.get('sources', '')}"
+            for r in rows_for_export
+        )
+        render_document_download(f"{T['nav'][0]} — {T['s4_t']}", all_sites_txt, doc_lang_code=lang_code, base_filename="archive_sites", key_prefix="dl_kb_full")
 
 elif section == T["nav"][1]:
     st.subheader(f"{T['nav'][1]} ({T['name']})")
@@ -3027,7 +3127,7 @@ elif section == T["nav"][1]:
                 )
             with st.chat_message("assistant"):
                 lang_rule = (
-                    "أجب بالكامل وباللغة العربية الفصحى فقط دون خلط أي لغة أخرى."
+                    "أجب بالكامل وباللغة العربية الفصحى فقط دون خلط أي لغة أخرى أو علامات HTML خام مثل quot&."
                     if lang_code == "ar"
                     else (
                         "Respond strictly in Tarifit Amazigh using Tifinagh script. Keep facts, sources, and interpretations clearly distinguished."
@@ -3065,7 +3165,7 @@ elif section == T["nav"][2]:
         if st.button(T["audit_btn"]) and suspect_text.strip():
             with st.spinner(T["loading_lbl"]):
                 lang_rule = (
-                    "اكتب بالكامل وباللغة العربية الفصحى فقط دون خلط أي لغة أخرى أو كيانات HTML مثل quot&."
+                    "اكتب بالكامل وباللغة العربية الفصحى فقط دون خلط أي لغة أخرى أو علامات HTML خام مثل quot&."
                     if lang_code == "ar"
                     else (
                         "Write strictly in Tarifit Amazigh using Tifinagh script."
@@ -3114,7 +3214,7 @@ elif section == T["nav"][3]:
                 }
                 out_lang_code = target_code_map.get(target_un_lang, lang_code)
                 lang_instruction = (
-                    "اكتب الملف بالكامل وباللغة العربية الفصحى فقط دون إدراج كلمات أجنبية أو علامات تنسيق خام أو كيانات HTML مثل quot&."
+                    "اكتب الملف بالكامل وباللغة العربية الفصحى فقط دون إدراج كلمات أجنبية أو علامات تنسيق خام أو علامات HTML مثل quot&."
                     if out_lang_code == "ar"
                     else f"Write the complete dossier strictly and exclusively in {target_un_lang} without mixing other languages or HTML entities."
                 )
@@ -3171,7 +3271,7 @@ elif section == T["nav"][4]:
             with st.spinner(T["loading_lbl"]):
                 vid_clean = decode_and_clean_text(vid_topic.strip(), 250, active_lang_code=lang_code)
                 lang_rule = (
-                    "اكتب بالكامل وباللغة العربية الفصحى فقط دون خلط أي لغة أخرى."
+                    "اكتب بالكامل وباللغة العربية الفصحى فقط دون خلط أي لغة أخرى أو علامات HTML خام مثل quot&."
                     if lang_code == "ar"
                     else (
                         "Write strictly in Tarifit Amazigh using Tifinagh script."
@@ -3219,17 +3319,14 @@ elif section == T["nav"][5]:
                 body_txt=f"{T['fact_lbl']}: {m_fact}",
                 footer_html=f"{sanitize_text(T['sources_lbl'], 80)}: {wrap_latin_spans(sanitize_text(m_src, 400))}",
             )
-            c_s, c_d = st.columns((1, 1))
-            with c_s:
-                render_share_key(m_title, subtitle_override=m_fact[:240], key_suffix=f"myth_{idx}", doc_body_override=full_myth_body, doc_lang_override=lang_code)
-            with c_d:
-                render_document_download(
-                    f"{T['myth_lbl']}: {m_title}",
-                    full_myth_body,
-                    doc_lang_code=lang_code,
-                    base_filename=f"myth_{idx+1}",
-                    key_prefix=f"dl_m_{idx}",
-                )
+            render_document_download(
+                f"{T['myth_lbl']}: {m_title}",
+                full_myth_body,
+                doc_lang_code=lang_code,
+                base_filename=f"myth_{idx+1}",
+                key_prefix=f"dl_m_{idx}",
+            )
+            render_share_key(m_title, subtitle_override=m_fact[:240], key_suffix=f"myth_{idx}", doc_body_override=full_myth_body, doc_lang_override=lang_code)
 
 elif section == T["nav"][6]:
     st.subheader(f"{T['nav'][6]} ({T['name']})")
@@ -3246,6 +3343,7 @@ elif section == T["nav"][6]:
             apa_out, bib_out = build_site_citation(lt, lf, ls)
             render_styled_card(title_txt=lt, body_txt=apa_out)
             st.code(bib_out, language="bibtex")
+            render_document_download(lt, f"{apa_out}\n\n{bib_out}", doc_lang_code=lang_code, base_filename="citation_site", key_prefix="dl_dyn_cite")
 
     source_cites = AR_ACADEMIC_CITATIONS if lang_code == "ar" else ACADEMIC_CITATIONS
     for idx, c in enumerate(source_cites):
@@ -3255,6 +3353,7 @@ elif section == T["nav"][6]:
             topic_txt = translate_ui_block(topic_txt, lang_code, T["name"], api_key, _key_sig=api_sig)
         if render_title_toggle(topic_txt, f"apa_open_{lang_code}_{idx}"):
             render_styled_card(title_txt=topic_txt, body_txt=apa_txt)
+            render_document_download(topic_txt, f"{apa_txt}\n\n{c['bibtex']}", doc_lang_code=lang_code, base_filename=f"citation_{idx+1}", key_prefix=f"dl_apa_{idx}")
             render_share_key(topic_txt, subtitle_override=apa_txt[:240], key_suffix=f"apa_{idx}")
             with st.expander("BibTeX"):
                 st.code(c["bibtex"], language="bibtex")
@@ -3267,7 +3366,7 @@ elif section == T["nav"][7]:
         if st.button(T["quiz_gen_btn"]) or "quiz_data" not in st.session_state:
             with st.spinner(T["loading_lbl"]):
                 lang_rule = (
-                    "اكتب السؤال والخيارات والشرح بالكامل وباللغة العربية الفصحى فقط دون خلط أي لغة أخرى."
+                    "اكتب السؤال والخيارات والشرح بالكامل وباللغة العربية الفصحى فقط دون خلط أي لغة أخرى أو علامات HTML خام مثل quot&."
                     if lang_code == "ar"
                     else (
                         "Write strictly in Tarifit Amazigh using Tifinagh script."
@@ -3317,6 +3416,7 @@ elif section == T["nav"][8]:
         heading_line = f"{era_t} — {tit_t}"
         if render_title_toggle(heading_line, f"time_open_{lang_code}_{idx}"):
             render_styled_card(title_txt=heading_line, body_txt=det_t)
+            render_document_download(heading_line, det_t, doc_lang_code=lang_code, base_filename=f"timeline_{idx+1}", key_prefix=f"dl_time_{idx}")
             render_share_key(heading_line, subtitle_override=det_t[:240], key_suffix=f"time_{idx}")
 
 elif section == T["nav"][9]:
@@ -3417,13 +3517,13 @@ elif section == T["nav"][10]:
 
         if "last_publish_pack" in st.session_state:
             loc_last_pack = localize_publish_pack(
-                str(st.session_state["last_publish_pack"]),
+                decode_and_clean_text(str(st.session_state["last_publish_pack"]), 32000),
                 lang_code,
                 T["name"],
                 api_key,
                 _key_sig=api_sig,
             )
-            render_styled_card(body_txt=loc_last_pack[:32000])
+            render_styled_card(body_txt=loc_last_pack)
             render_document_download(T["nav"][10], loc_last_pack, doc_lang_code=lang_code, base_filename="publish_pack", key_prefix="dl_pack")
 
         pending_list = load_json_list(PENDING_FILE, get_secret)
@@ -3474,8 +3574,16 @@ elif section == T["nav"][10]:
             log_detail_loc = localize_publish_pack(log_detail_raw, lang_code, T["name"], api_key, _key_sig=api_sig)
             render_styled_card(
                 title_txt=f"{log_ts} | {log_title_loc}",
-                body_txt=log_detail_loc[:32000],
+                body_txt=log_detail_loc,
                 footer_html=wrap_latin_spans(sanitize_text(str(log_channel), 60)),
+            )
+            render_document_download(
+                log_title_loc or f"{log_ts}",
+                log_detail_loc,
+                doc_lang_code=lang_code,
+                subtitle_text=f"{log_ts} | {log_channel}".strip(" |"),
+                base_filename="publish_entry",
+                key_prefix=f"dl_log_{stable_key_id((log_ts, log_title_raw))}",
             )
 
 col_ft1, col_ft2 = st.columns((1.1, 2.9))
