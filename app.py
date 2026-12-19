@@ -99,7 +99,7 @@ st.set_page_config(
     layout="wide",
 )
 
-LANG_PIPELINE_VERSION = "v24_force_dom_rtl_ltr_headings"
+LANG_PIPELINE_VERSION = "v25_pure_language_pages"
 NEUTRAL_FALLBACK_LAT = 35.1681
 NEUTRAL_FALLBACK_LON = -2.9335
 
@@ -123,7 +123,7 @@ UI = {
         "clear_spot": "عرض الكل",
         "refresh_lbl": "تحديث موجز اليوم",
         "hero": "البوابة العالمية للهوية الأمازيغية وتاريخ الريف الكبير والمور",
-        "sub": "منظومة أكاديمية ودبلوماسية ذاتية التوسع لتوثيق حضارة الريف وأمجاو (Amejjaou) والمور أمام العالم والمؤسسات الدولية",
+        "sub": "منظومة أكاديمية ودبلوماسية ذاتية التوسع لتوثيق حضارة الريف وأمجاو والمور أمام العالم والمؤسسات الدولية",
         "support_btn": "دعم الأرشيف",
         "nl_ph": "بريدك الإلكتروني للنشرة",
         "nl_btn": "اشتراك",
@@ -132,7 +132,7 @@ UI = {
         "s2_t": "15,000 سنة",
         "s2_d": "تافوغالت (الحمض النووي)",
         "s3_t": "7,600 سنة",
-        "s3_d": "إفري أودادان وأمجاو (Amejjaou)",
+        "s3_d": "إفري أودادان وأمجاو",
         "s4_t": "موقعاً موثقاً",
         "s4_d": "الخريطة والأرشيف",
         "nav": (
@@ -148,8 +148,8 @@ UI = {
             "المرصد اليومي والمترجم",
             "الإدارة والنشر الذاتي (AI)",
         ),
-        "chat_ph": "اسأل عن الريف، أمجاو (Amejjaou)، المور، وليلي...",
-        "search_ph": "ابحث (Amejjaou، أمجاو، وليلي، تافوغالت، نكور)...",
+        "chat_ph": "اسأل عن الريف، أمجاو، المور، وليلي...",
+        "search_ph": "ابحث (أمجاو، وليلي، تافوغالت، نكور)...",
         "cat_filter": "تصنيف المواقع حسب الطبيعة:",
         "cat_all": "جميع الفئات",
         "cats": {
@@ -162,7 +162,7 @@ UI = {
         "map_sat": "قمر اصطناعي عالي الدقة",
         "map_str": "خريطة التضاريس والطرق",
         "sources_lbl": "المصادر",
-        "tarifit_lbl": "الريفية (Tarifit)",
+        "tarifit_lbl": "الريفية",
         "loc_prec_lbl": "دقة الموقع",
         "prec_map": {
             "exact": "إحداثيات موقع محددة",
@@ -597,7 +597,7 @@ UI = {
             "Citas académicas (APA)",
             "Cuestionario interactivo del patrimonio",
             "Cronología civilizatoria",
-            "Observatorio diario y traducteur",
+            "Observatorio diario y traductor",
             "Gestión y publicación autónoma (IA)",
         ),
         "chat_ph": "Pregunta sobre el Rif, Amejjaou, los Mauros, Volubilis...",
@@ -905,6 +905,17 @@ def stable_key_id(parts):
     return hashlib.sha256(payload).hexdigest()[:16]
 
 
+def purify_for_active_lang(text_val, active_lang_code):
+    if not isinstance(text_val, str) or not text_val:
+        return ""
+    s = text_val
+    if active_lang_code == "ar":
+        s = re.sub(r"\s*\([A-Za-zÀ-ÿ\s'’\-]+\)", "", s)
+        s = re.sub(r"\s*/\s*[A-Za-zÀ-ÿ\s'’\-]+", "", s)
+        s = re.sub(r"\s{2,}", " ", s)
+    return s.strip()
+
+
 def canonicalize_toponyms(text_val):
     if not isinstance(text_val, str) or not text_val:
         return ""
@@ -912,13 +923,16 @@ def canonicalize_toponyms(text_val):
     return s.replace("Amjاو", "Amejjaou")
 
 
-def decode_and_clean_text(val, max_len=3500):
+def decode_and_clean_text(val, max_len=3500, active_lang_code=None):
     if not isinstance(val, str) or not val:
         return ""
     s = html.unescape(val)
     s = re.sub(r"&?#x?27;?", "'", s)
     s = re.sub(r"&quot;?", '"', s)
-    return canonicalize_toponyms(s.strip())[:max_len]
+    s = canonicalize_toponyms(s.strip())
+    if active_lang_code:
+        s = purify_for_active_lang(s, active_lang_code)
+    return s[:max_len]
 
 
 def clean_tarifit_value(val):
@@ -1117,17 +1131,17 @@ LATIN_TO_TIFINAGH = {v: k for k, v in TIFINAGH_TO_LATIN.items()}
 
 AR_SITE_TRANSLATIONS = {
     "Amejjaou Historical Fortress": {
-        "title": "قلعة أمجاو (Amejjaou) التاريخية",
-        "fact": "حصن ريفي ساحلي استراتيجي في أمجاو / Amejjaou (آيت سعيد) يطل على بحر البوران، ويدافع عن الملاحة والسيادة الريفية عبر حوضي نكور وكرت.",
+        "title": "قلعة أمجاو التاريخية",
+        "fact": "حصن ريفي ساحلي استراتيجي في أمجاو (آيت سعيد) يطل على بحر البوران، ويدافع عن الملاحة والسيادة الريفية عبر حوضي نكور وكرت.",
         "sources": "البكري (1068)؛ التراث الأثري الريفي",
     },
     "Ifri Oudadane Cave (Amejjaou)": {
-        "title": "مغارة إفري أودادان — أمجاو (Amejjaou)",
-        "fact": "أقدم حبوب العدس المدجّنة في شمال إفريقيا (7,600 سنة قبل الحاضر) على ساحل أمجاو / Amejjaou (آيت سعيد).",
+        "title": "مغارة إفري أودادان — أمجاو",
+        "fact": "أقدم حبوب العدس المدجّنة في شمال إفريقيا (7,600 سنة قبل الحاضر) على ساحل أمجاو (آيت سعيد).",
         "sources": "Linstädter et al. (2012)",
     },
     "Volubilis (Walili) — Royal Capital of the Mauri": {
-        "title": "وليلي (Walili) — العاصمة الملكية للمور",
+        "title": "وليلي — العاصمة الملكية للمور",
         "fact": "أسسها المور الأمازيغ الأصليون في القرن الثالث قبل الميلاد؛ وكانت عاصمة ملكية للملكين يوبا الثاني وبطليموس وتحمل نقوشاً ليبية-بربرية.",
         "sources": "المعهد الوطني لعلوم الآثار والتراث (INSAP) / Jodin (1987)",
     },
@@ -1142,8 +1156,8 @@ AR_SITE_TRANSLATIONS = {
         "sources": "سترابون؛ غابرييل كامبس",
     },
     "Ifri n'Ammar Cave (Afsou)": {
-        "title": "مغارة إفري ن عمار (أفسو / Afsou)",
-        "fact": "175,000 سنة من الاستقرار البشري المتواصل وحليّ أصداف تعود إلى 82,000 سنة في أفسو (Afsou).",
+        "title": "مغارة إفري ن عمار (أفسو)",
+        "fact": "175,000 سنة من الاستقرار البشري المتواصل وحليّ أصداف تعود إلى 82,000 سنة في أفسو.",
         "sources": "INSAP / المعهد الألماني للآثار (DAI)",
     },
     "Oued Kert Estuary & Mauri Tumuli": {
@@ -1152,22 +1166,22 @@ AR_SITE_TRANSLATIONS = {
         "sources": "يوسف بوكبوط",
     },
     "Tafoughalt / Taforalt Cave": {
-        "title": "مغارة تافوغالت (Taforalt / مغارة الحمام)",
+        "title": "مغارة تافوغالت (مغارة الحمام)",
         "fact": "حمض نووي قديم يعود إلى 15,000 سنة يؤكد الاستمرارية الجينية الأصلية المباشرة.",
         "sources": "مجلة Science (2018)",
     },
     "Rusaddir & Tazuda Fortress (Gourougou)": {
-        "title": "روسادير وقلعة تازودا (غوروغو / Gourougou)",
+        "title": "روسادير وقلعة تازودا (غوروغو)",
         "fact": "حواضر مور مستقلة وحصن جبلي كان يسك عملة محلية.",
         "sources": "تقارير INSAP",
     },
     "Ajdir & Emirate of Nekor (Al Hoceima)": {
-        "title": "أجدير وإمارة نكور (الحسيمة / Al Hoceima)",
+        "title": "أجدير وإمارة نكور (الحسيمة)",
         "fact": "إمارة نكور (710م) وأجدير عاصمة جمهورية الريف الكونفدرالية (1921م).",
         "sources": "البكري (1068)",
     },
     "Lixus (Larache) — Ancient Mauri Port": {
-        "title": "ليكسوس (العرائش / Larache) — ميناء المور القديم",
+        "title": "ليكسوس (العرائش) — ميناء المور القديم",
         "fact": "مدينة ملكية مور كبرى وميناء أطلسي للملك يوبا الثاني يضم معابد أمازيغية ضخمة.",
         "sources": "INSAP / Tarradell",
     },
@@ -1177,12 +1191,12 @@ AR_SITE_TRANSLATIONS = {
         "sources": "ابن خلدون",
     },
     "Tingis (Tangier) & Achakar Caves": {
-        "title": "طنجة (تينجيس / Tingis) ومغارات أشقار",
+        "title": "طنجة (تينجيس) ومغارات أشقار",
         "fact": "عاصمة موريطنية الطنجية والحد الغربي للمجال الريفي-الموري.",
         "sources": "INSAP / Jodin (1958)",
     },
     "Beni Snous & Trara": {
-        "title": "بني سنوس وترارة (Trara)",
+        "title": "بني سنوس وترارة",
         "fact": "الامتداد اللغوي الشرقي للمجال الريفي-الزناتي الكبير.",
         "sources": "Edmond Destaing (1907)",
     },
@@ -1202,14 +1216,14 @@ COSMIC_TIMELINE = (
 
 AR_COSMIC_TIMELINE = (
     {"era": "قبل 5.33 مليون سنة", "title": "التشكّل الجيولوجي لقوس الريف وبحر البوران", "detail": "انفتاح مضيق جبل طارق بعد أزمة ملوحة البحر المتوسط، ليشكّل الريف الكبير جسراً طبيعياً بين حوض المتوسط والأطلسي."},
-    {"era": "قبل 175,000 سنة", "title": "أقدم استقرار بشري متواصل في مغارة إفري ن عمار (أفسو / Afsou)", "detail": "يوثّق 175,000 سنة من الوجود البشري الأصيل المتواصل في الريف."},
-    {"era": "قبل 82,000 سنة", "title": "أقدم حليّ رمزية في العالم من الأصداف", "detail": "حبات أصداف مثقوبة ومصبوغة بالمغرة الحمراء في تافوغالت (Taforalt) وإفري ن عمار، وتُعد من أقدم شواهد الفكر الرمزي البشري."},
-    {"era": "قبل 15,000 سنة", "title": "استمرارية جينية عميقة (الحمض النووي في تافوغالت / Taforalt)", "detail": "أبحاث علم الجينوم المحكّمة تؤكد الاستمرارية الجينية المباشرة للأمازيغ في شمال إفريقيا دون إحلال سكاني."},
-    {"era": "قبل 7,600 سنة", "title": "أقدم زراعة محلية في مغارة إفري أودادان — أمجاو (Amejjaou)", "detail": "أقدم بقايا عدس مدجّن في شمال إفريقيا، وتُثبت الابتكار الزراعي المحلي في أمجاو / Amejjaou (آيت سعيد بالريف)."},
-    {"era": "الألفية الأولى قبل الميلاد", "title": "ممالك المور السيادية (وليلي / Volubilis، روسادير، تازودا، طنجة، ليكسوس)", "detail": "ممالك أمازيغية-مورية مستقلة امتد نفوذها من الريف الأوسط إلى وليلي (Volubilis)، وسكّت عملتها وشادت صروحها."},
-    {"era": "710م", "title": "إمارة نكور، قلعة أمجاو (Amejjaou) وحلف زناتة (مكناسة، تازة)", "detail": "أول دولة مستقلة في العصر الوسيط بالمغرب انطلقت من الريف، وحمتها حصون ساحلية كقلعة أمجاو (Amejjaou) إلى جانب اتحادات زناتة في مكناسة وتازة."},
-    {"era": "1921 - 1926م", "title": "جمهورية الريف الكونفدرالية (أجدير / Ajdir)", "detail": "أول تجربة جمهورية دستورية حديثة مناهضة للاستعمار في شمال إفريقيا بقيادة محمد بن عبد الكريم الخطابي."},
-    {"era": "2026 وما بعدها", "title": "الاعتراف المؤسسي الدولي والسيادة الرقمية", "detail": "حماية تراث الريف وأمجاو (Amejjaou) والمور ضمن أطر اليونسكو وإعلان الأمم المتحدة لحقوق الشعوب الأصلية وتطوير الذكاء الاصطناعي الأمازيغي."},
+    {"era": "قبل 175,000 سنة", "title": "أقدم استقرار بشري متواصل في مغارة إفري ن عمار (أفسو)", "detail": "يوثّق 175,000 سنة من الوجود البشري الأصيل المتواصل في الريف."},
+    {"era": "قبل 82,000 سنة", "title": "أقدم حليّ رمزية في العالم من الأصداف", "detail": "حبات أصداف مثقوبة ومصبوغة بالمغرة الحمراء في تافوغالت وإفري ن عمار، وتُعد من أقدم شواهد الفكر الرمزي البشري."},
+    {"era": "قبل 15,000 سنة", "title": "استمرارية جينية عميقة (الحمض النووي في تافوغالت)", "detail": "أبحاث علم الجينوم المحكّمة تؤكد الاستمرارية الجينية المباشرة للأمازيغ في شمال إفريقيا دون إحلال سكاني."},
+    {"era": "قبل 7,600 سنة", "title": "أقدم زراعة محلية في مغارة إفري أودادان — أمجاو", "detail": "أقدم بقايا عدس مدجّن في شمال إفريقيا، وتُثبت الابتكار الزراعي المحلي في أمجاو (آيت سعيد بالريف)."},
+    {"era": "الألفية الأولى قبل الميلاد", "title": "ممالك المور السيادية (وليلي، روسادير، تازودا، طنجة، ليكسوس)", "detail": "ممالك أمازيغية-مورية مستقلة امتد نفوذها من الريف الأوسط إلى وليلي، وسكّت عملتها وشادت صروحها."},
+    {"era": "710م", "title": "إمارة نكور، قلعة أمجاو وحلف زناتة (مكناسة، تازة)", "detail": "أول دولة مستقلة في العصر الوسيط بالمغرب انطلقت من الريف، وحمتها حصون ساحلية كقلعة أمجاو إلى جانب اتحادات زناتة في مكناسة وتازة."},
+    {"era": "1921 - 1926م", "title": "جمهورية الريف الكونفدرالية (أجدير)", "detail": "أول تجربة جمهورية دستورية حديثة مناهضة للاستعمار في شمال إفريقيا بقيادة محمد بن عبد الكريم الخطابي."},
+    {"era": "2026 وما بعدها", "title": "الاعتراف المؤسسي الدولي والسيادة الرقمية", "detail": "حماية تراث الريف وأمجاو والمور ضمن أطر اليونسكو وإعلان الأمم المتحدة لحقوق الشعوب الأصلية وتطوير الذكاء الاصطناعي الأمازيغي."},
 )
 
 MYTH_BUSTERS = (
@@ -1232,18 +1246,18 @@ MYTH_BUSTERS = (
 
 AR_MYTH_BUSTERS = (
     {
-        "myth": "أن مدينة وليلي (Walili) كانت مدينة رومانية النشأة",
-        "fact": "تُثبت التنقيبات الأثرية أن المور الأمازيغ الأصليين أسسوا وليلي (Volubilis) في القرن الثالث قبل الميلاد، وكانت عاصمة ملكية للملكين الموريين يوبا الثاني وبطليموس مع نقوش ليبية-بربرية سابقة للضم الروماني.",
+        "myth": "أن مدينة وليلي كانت مدينة رومانية النشأة",
+        "fact": "تُثبت التنقيبات الأثرية أن المور الأمازيغ الأصليين أسسوا وليلي في القرن الثالث قبل الميلاد، وكانت عاصمة ملكية للملكين الموريين يوبا الثاني وبطليموس مع نقوش ليبية-بربرية سابقة للضم الروماني.",
         "sources": "حفريات INSAP؛ Jodin (1987)؛ غابرييل كامبس (1980)",
     },
     {
         "myth": "أن المور وفدوا إلى الريف وشمال إفريقيا من خارجها",
-        "fact": "يؤكد المؤرخون الكلاسيكيون (سترابون، سالوست، بليني) والحمض النووي القديم في تافوغالت (Taforalt) وإفري أودادان في أمجاو (Amejjaou) أن المور هم السكان الأمازيغ الأصليون المباشرون للريف وشمال المغرب.",
+        "fact": "يؤكد المؤرخون الكلاسيكيون (سترابون، سالوست، بليني) والحمض النووي القديم في تافوغالت وإفري أودادان في أمجاو أن المور هم السكان الأمازيغ الأصليون المباشرون للريف وشمال المغرب.",
         "sources": "سترابون؛ دراسة van de Loosdrecht et al. (2018) في مجلة Science",
     },
     {
-        "myth": "أن حواضر ريفية مثل روسادير (مليلية) وطنجة (Tingis) أسسها الفينيقيون",
-        "fact": "تُظهر الحفريات الأثرية في تازودا (غوروغو / Gourougou) وروسادير وواد كرت (Oued Kert) وجود حواضر مورية مستقلة تسك عملتها واستقراراً نيوليتياً مستمراً قبل النشاط التجاري العابر.",
+        "myth": "أن حواضر ريفية مثل روسادير وطنجة أسسها الفينيقيون",
+        "fact": "تُظهر الحفريات الأثرية في تازودا (غوروغو) وروسادير وواد كرت وجود حواضر مورية مستقلة تسك عملتها واستقراراً نيوليتياً مستمراً قبل النشاط التجاري العابر.",
         "sources": "يوسف بوكبوط؛ تقارير INSAP",
     },
 )
@@ -1283,17 +1297,17 @@ ACADEMIC_CITATIONS = (
 
 AR_ACADEMIC_CITATIONS = (
     {
-        "topic": "الحمض النووي القديم في تافوغالت (Taforalt) والاستمرارية الجينية الأصلية (15,000 سنة)",
+        "topic": "الحمض النووي القديم في تافوغالت والاستمرارية الجينية الأصلية (15,000 سنة)",
         "apa": "van de Loosdrecht, M., Bouzouggar, A., Humphrey, L., Posth, C., Barton, N., Aximu-Petri, A., ... & Krause, J. (2018). Pleistocene North African genomes link Near Eastern and sub-Saharan African human populations. Science, 360(6388), 548-552.",
         "bibtex": "@article{vandeloosdrecht2018,\n  title={Pleistocene North African genomes link Near Eastern and sub-Saharan African human populations},\n  author={van de Loosdrecht, Marieke and Bouzouggar, Abdeljalil and others},\n  journal={Science},\n  volume={360},\n  pages={548--552},\n  year={2018}\n}",
     },
     {
-        "topic": "أقدم زراعة في شمال إفريقيا في إفري أودادان — أمجاو / Amejjaou (7,600 سنة)",
+        "topic": "أقدم زراعة في شمال إفريقيا في إفري أودادان — أمجاو (7,600 سنة)",
         "apa": "Morales, J., Pérez-Jordà, G., Peña-Chocarro, L., Zapata, L., Ruíz-Alonso, M., López-Sáez, J. A., & Linstädter, J. (2013). The origins of agriculture in North-West Africa: macro-botanical remains from Epipalaeolithic and Early Neolithic levels of Ifri Oudadane (Morocco). Journal of Archaeological Science, 40(6), 2659-2669.",
         "bibtex": "@article{morales2013ifri,\n  title={The origins of agriculture in North-West Africa: Ifri Oudadane},\n  author={Morales, Jacob and Linstadter, Jorg and others},\n  journal={Journal of Archaeological Science},\n  volume={40},\n  pages={2659--2669},\n  year={2013}\n}",
     },
     {
-        "topic": "مغارة إفري ن عمار (أفسو / Afsou): 175,000 سنة من الاستيطان وحليّ الأصداف (82,000 سنة)",
+        "topic": "مغارة إفري ن عمار (أفسو): 175,000 سنة من الاستيطان وحليّ الأصداف (82,000 سنة)",
         "apa": "Nami, M., & Moser, J. (2010). La Grotte d'Ifri n'Ammar: Tome 2, Le Paléolithique Moyen. Reichert Verlag / INSAP.",
         "bibtex": "@book{nami2010ifri,\n  title={La Grotte d'Ifri n'Ammar: Le Paleolithique Moyen},\n  author={Nami, Mustapha and Moser, Johannes},\n  year={2010},\n  publisher={Reichert Verlag / INSAP}\n}",
     },
@@ -1308,7 +1322,7 @@ AR_ACADEMIC_CITATIONS = (
         "bibtex": "@book{camps1980berberes,\n  title={Berberes: Aux marges de l'Histoire},\n  author={Camps, Gabriel},\n  year={1980},\n  publisher={Editions des Hesperides}\n}",
     },
     {
-        "topic": "وليلي (Walili) وليكسوس (Lixus) قبل الضم الروماني (أندري جودان، ميغيل تاراديل)",
+        "topic": "وليلي وليكسوس قبل الضم الروماني (أندري جودان، ميغيل تاراديل)",
         "apa": "Jodin, A. (1987). Volubilis regia Iubae. De Boccard. | Tarradell, M. (1959). Lixus: Historia de la ciudad. Instituto Muley El-Hasan.",
         "bibtex": "@book{jodin1987volubilis,\n  title={Volubilis regia Iubae},\n  author={Jodin, Andre},\n  year={1987},\n  publisher={De Boccard}\n}",
     },
@@ -1316,29 +1330,29 @@ AR_ACADEMIC_CITATIONS = (
 
 SPOTLIGHT_ARTICLES = {
     "Afsou": {
-        "title": "مغارة إفري ن عمار (أفسو / Afsou — الريف): 175,000 سنة من الاستقرار البشري المتواصل",
+        "title": "مغارة إفري ن عمار (أفسو — الريف): 175,000 سنة من الاستقرار البشري المتواصل",
         "body": (
-            "تُعد مغارة إفري ن عمار (Ifri n'Ammar) الواقعة بجماعة أفسو (Afsou) في إقليم الناظور (الريف الكبير) واحدة من أهم المواقع الأركيولوجية في تاريخ البشرية جمعاء. "
-            "فقد أثبتت الحفريات العلمية المشتركة بين المعهد الوطني لعلوم الآثار والتراث (INSAP) والمعهد الألماني للآثار (DAI) وجود تسلسل طبقي متواصل للاستيطان البشري الأصيل يمتد لأكثر من 175,000 سنة. "
+            "تُعد مغارة إفري ن عمار الواقعة بجماعة أفسو في إقليم الناظور (الريف الكبير) واحدة من أهم المواقع الأركيولوجية في تاريخ البشرية جمعاء. "
+            "فقد أثبتت الحفريات العلمية المشتركة بين المعهد الوطني لعلوم الآثار والتراث والمعهد الألماني للآثار وجود تسلسل طبقي متواصل للاستيطان البشري الأصيل يمتد لأكثر من 175,000 سنة. "
             "كما اكتُشفت فيها أقدم الحلي الرمزية في العالم (أصداف مثقوبة ومصبوغة بالمغرة الحمراء تعود إلى 82,000 سنة)، مما يُثبت أن الإنسان الأمازيغي بالريف كان رائداً في الفكر الرمزي واللغة والفن قبل عشرات الآلاف من السنين."
         ),
         "sources": "INSAP / German Archaeological Institute (DAI) — Nami & Moser (2010)",
     },
     "Tafoughalt": {
-        "title": "مغارة تافوغالت (Taforalt — آيت يزناسن — الريف الكبير): الدليل الجيني القاطع على الأصالة الأمازيغية",
+        "title": "مغارة تافوغالت (آيت يزناسن — الريف الكبير): الدليل الجيني القاطع على الأصالة الأمازيغية",
         "body": (
-            "في مغارة تافوغالت (Taforalt / مغارة الحمام) بجبال آيت يزناسن بالريف الكبير، نجح علماء الوراثة والآثار في استخراج أقدم حمض نووي بشري كامل في إفريقيا يعود إلى 15,000 سنة. "
-            "وقد نُشرت النتائج في أرقى المجلات العلمية العالمية (Science و Nature)، مؤكدةً وجود استمرارية جينية مباشرة وغير منقطعة بين سكان شمال إفريقيا القدامى (الإنسان الإيبيروموريزي) والأمازيغ المعاصرين، "
+            "في مغارة تافوغالت بجبال آيت يزناسن بالريف الكبير، نجح علماء الوراثة والآثار في استخراج أقدم حمض نووي بشري كامل في إفريقيا يعود إلى 15,000 سنة. "
+            "وقد نُشرت النتائج في أرقى المجلات العلمية العالمية، مؤكدةً وجود استمرارية جينية مباشرة وغير منقطعة بين سكان شمال إفريقيا القدامى والأمازيغ المعاصرين، "
             "مما ينسف بشكل علمي نهائي كل الأساطير الاستعمارية والأيديولوجية التي تدّعي أن الأمازيغ وفدوا من خارج أرضهم."
         ),
         "sources": "Science (2018) van de Loosdrecht et al.; Nature (2023) Simões et al.",
     },
     "Amejjaou": {
-        "title": "أمجاو / Amejjaou (آيت سعيد — الريف): أقدم زراعة محلية في شمال إفريقيا وقلعة السيادة البحرية",
+        "title": "أمجاو (آيت سعيد — الريف): أقدم زراعة محلية في شمال إفريقيا وقلعة السيادة البحرية",
         "body": (
-            "تجمع منطقة أمجاو / Amejjaou الساحلية بقبيلة آيت سعيد بالريف بين عراقة ما قبل التاريخ وبطولات الدفاع عن السيادة البحرية. "
-            "ففي مغارة إفري أودادان (Ifri Oudadane) في أمجاو / Amejjaou، اكتشف الباحثون أقدم حبوب العدس المدجّنة في شمال إفريقيا (7,600 سنة قبل الحاضر)، وهو ما يُثبت أن الأمازيغ في الريف طوّروا الزراعة محلياً دون انتظار أي وافد خارجي. "
-            "وإلى جانبها شامخة تقف قلعة أمجاو التاريخية (Taɣremt n Amejjaou) المطلّة على بحر البوران، التي شكّلت حصناً منيعاً لحماية سواحل الريف وموانئ إمارة نكور وحوض كرت."
+            "تجمع منطقة أمجاو الساحلية بقبيلة آيت سعيد بالريف بين عراقة ما قبل التاريخ وبطولات الدفاع عن السيادة البحرية. "
+            "ففي مغارة إفري أودادان في أمجاو، اكتشف الباحثون أقدم حبوب العدس المدجّنة في شمال إفريقيا (7,600 سنة قبل الحاضر)، وهو ما يُثبت أن الأمازيغ في الريف طوّروا الزراعة محلياً دون انتظار أي وافد خارجي. "
+            "وإلى جانبها شامخة تقف قلعة أمجاو التاريخية المطلّة على بحر البوران، التي شكّلت حصناً منيعاً لحماية سواحل الريف وموانئ إمارة نكور وحوض كرت."
         ),
         "sources": "Linstädter et al. (2012); Morales et al. (2013); Al-Bakri (1068)",
     },
@@ -1376,7 +1390,7 @@ def build_maps_link(lat, lon):
 def sanitize_text(val, max_len=3000):
     if not isinstance(val, str):
         return ""
-    cleaned = decode_and_clean_text(val, max_len)
+    cleaned = decode_and_clean_text(val, max_len, active_lang_code=lang_code)
     return html.escape(cleaned)
 
 
@@ -1407,7 +1421,7 @@ def render_styled_card(title_txt="", body_txt="", badge_txt="", footer_html="", 
         for lbl, val in meta_lines:
             if val and str(val).strip():
                 lbl_s = wrap_latin_spans(sanitize_text(str(lbl), 80))
-                val_s = wrap_latin_spans(html.escape(decode_and_clean_text(str(val), 800)))
+                val_s = wrap_latin_spans(html.escape(decode_and_clean_text(str(val), 800, active_lang_code=lang_code)))
                 parts.append(f"<p><strong>{lbl_s}:</strong> {val_s}</p>")
     if body_txt:
         b_clean = wrap_latin_spans(sanitize_text(body_txt, 3500)).replace("\n", "<br>")
@@ -1419,7 +1433,7 @@ def render_styled_card(title_txt="", body_txt="", badge_txt="", footer_html="", 
 
 
 def render_title_toggle(title_txt, state_key, badge_txt=""):
-    clean_title = decode_and_clean_text(title_txt, 260)
+    clean_title = decode_and_clean_text(title_txt, 260, active_lang_code=lang_code)
     label = f"{badge_txt} — {clean_title}" if badge_txt else clean_title
     st.markdown('<div class="title-trigger-btn">', unsafe_allow_html=True)
     clicked = st.button(label, key=f"toggle_btn_{state_key}", use_container_width=True)
@@ -1711,7 +1725,7 @@ def load_full_kb(api_key="", key_sig="no_key"):
 
 def text_to_audio(text_content, tts_lang):
     try:
-        clean = "".join(ch for ch in decode_and_clean_text(text_content, 1500) if ord(ch) < 0x2D30 or ord(ch) > 0x2D7F)
+        clean = "".join(ch for ch in decode_and_clean_text(text_content, 1500, active_lang_code=lang_code) if ord(ch) < 0x2D30 or ord(ch) > 0x2D7F)
         clean = re.sub(r"[*_#`]+", " ", clean)[:1200]
         if not clean.strip():
             return None
@@ -1739,7 +1753,7 @@ def render_ondemand_audio(text_content, tts_lang, audio_key, btn_label):
 
 @st.cache_data(ttl=86400, show_spinner=False)
 def translate_ui_block(text_block, target_lang_code, target_lang_name, _api_key, _key_sig="no_key", _ver=LANG_PIPELINE_VERSION):
-    src_clean = decode_and_clean_text(text_block, 3500)
+    src_clean = decode_and_clean_text(text_block, 3500, active_lang_code=target_lang_code)
     if not _api_key or not src_clean:
         return src_clean
     extra_rule = (
@@ -1755,12 +1769,12 @@ def translate_ui_block(text_block, target_lang_code, target_lang_name, _api_key,
         f"Translate the following text accurately into {target_lang_name}. Return ONLY the translated text with no extra commentary.{extra_rule}\n\n{src_clean}",
         _api_key,
     )
-    return decode_and_clean_text(res_txt or src_clean, 3500)
+    return decode_and_clean_text(res_txt or src_clean, 3500, active_lang_code=target_lang_code)
 
 
 @st.cache_data(ttl=86400, show_spinner=False)
 def localize_publish_pack(pack_text, target_lang_code, target_lang_name, _api_key, _key_sig="no_key", _ver=LANG_PIPELINE_VERSION):
-    cleaned = decode_and_clean_text(pack_text, 4000)
+    cleaned = decode_and_clean_text(pack_text, 4000, active_lang_code=target_lang_code)
     if not cleaned or not _api_key:
         return cleaned
     rule = (
@@ -1773,7 +1787,7 @@ def localize_publish_pack(pack_text, target_lang_code, target_lang_name, _api_ke
         )
     )
     out = ask_gemini(f"{rule}\n\n{cleaned}", _api_key)
-    return decode_and_clean_text(out or cleaned, 4000)
+    return decode_and_clean_text(out or cleaned, 4000, active_lang_code=target_lang_code)
 
 
 @st.cache_data(ttl=86400, show_spinner=False)
@@ -1781,9 +1795,9 @@ def render_spotlight_localized(focus_key, target_lang_code, target_lang_name, so
     art = SPOTLIGHT_ARTICLES.get(focus_key)
     if not art:
         return "", "", ""
-    t_base = decode_and_clean_text(art["title"], 260)
-    b_base = decode_and_clean_text(art["body"], 3000)
-    s_base = decode_and_clean_text(art["sources"], 350)
+    t_base = decode_and_clean_text(art["title"], 260, active_lang_code=target_lang_code)
+    b_base = decode_and_clean_text(art["body"], 3000, active_lang_code=target_lang_code)
+    s_base = decode_and_clean_text(art["sources"], 350, active_lang_code=target_lang_code)
     base_payload = f"Title: {t_base}\nBody: {b_base}\nSources: {s_base}"
     if target_lang_code == "ar":
         return t_base, b_base, f"{sources_label}: {s_base}"
@@ -1800,9 +1814,9 @@ def render_spotlight_localized(focus_key, target_lang_code, target_lang_name, so
         )
         data = parse_json_loose(ask_gemini(prompt, _api_key))
         if data:
-            t_out = decode_and_clean_text(str(data.get("title") or t_base), 260)
-            b_out = decode_and_clean_text(str(data.get("body") or b_base), 3000)
-            src_out = decode_and_clean_text(str(data.get("sources") or s_base), 350)
+            t_out = decode_and_clean_text(str(data.get("title") or t_base), 260, active_lang_code=target_lang_code)
+            b_out = decode_and_clean_text(str(data.get("body") or b_base), 3000, active_lang_code=target_lang_code)
+            src_out = decode_and_clean_text(str(data.get("sources") or s_base), 350, active_lang_code=target_lang_code)
             return t_out, b_out, f"{sources_label}: {src_out}"
 
     return t_base, b_base, f"{sources_label}: {s_base}"
@@ -1821,20 +1835,20 @@ def localize_site_entry(
     _key_sig="no_key",
     _ver=LANG_PIPELINE_VERSION,
 ):
-    t_in = decode_and_clean_text(title_str, 240)
-    f_in = decode_and_clean_text(fact_str, 1200)
-    s_in = decode_and_clean_text(sources_str, 350)
+    t_in = decode_and_clean_text(title_str, 240, active_lang_code=target_lang_code)
+    f_in = decode_and_clean_text(fact_str, 1200, active_lang_code=target_lang_code)
+    s_in = decode_and_clean_text(sources_str, 350, active_lang_code=target_lang_code)
     tif_raw = str(tifinagh_str or "").strip()
-    tif_in = tif_raw if is_valid_tifinagh(tif_raw) else ""
-    tar_in = clean_tarifit_value(tarifit_str)
+    tif_in = tif_raw if (is_valid_tifinagh(tif_raw) and target_lang_code != "ar") else ""
+    tar_in = "" if target_lang_code == "ar" else clean_tarifit_value(tarifit_str)
 
     t_out, f_out, s_out = t_in, f_in, s_in
 
     if target_lang_code == "ar" and title_str in AR_SITE_TRANSLATIONS:
         ar_item = AR_SITE_TRANSLATIONS[title_str]
-        t_out = decode_and_clean_text(ar_item.get("title") or t_in, 240)
-        f_out = decode_and_clean_text(ar_item.get("fact") or f_in, 1200)
-        s_out = decode_and_clean_text(ar_item.get("sources") or s_in, 350)
+        t_out = decode_and_clean_text(ar_item.get("title") or t_in, 240, active_lang_code="ar")
+        f_out = decode_and_clean_text(ar_item.get("fact") or f_in, 1200, active_lang_code="ar")
+        s_out = decode_and_clean_text(ar_item.get("sources") or s_in, 350, active_lang_code="ar")
     elif _api_key:
         script_note = (
             "اكتب بالكامل وباللغة العربية الفصحى فقط دون خلط أي لغة أخرى."
@@ -1852,9 +1866,9 @@ def localize_site_entry(
         )
         data = parse_json_loose(ask_gemini(prompt, _api_key))
         if data:
-            t_out = decode_and_clean_text(str(data.get("title") or t_in), 240)
-            f_out = decode_and_clean_text(str(data.get("fact") or f_in), 1200)
-            s_out = decode_and_clean_text(str(data.get("sources") or s_in), 350)
+            t_out = decode_and_clean_text(str(data.get("title") or t_in), 240, active_lang_code=target_lang_code)
+            f_out = decode_and_clean_text(str(data.get("fact") or f_in), 1200, active_lang_code=target_lang_code)
+            s_out = decode_and_clean_text(str(data.get("sources") or s_in), 350, active_lang_code=target_lang_code)
 
     return t_out, f_out, s_out, tif_in, tar_in
 
@@ -1881,13 +1895,14 @@ def generate_daily_briefing(date_str, target_lang_code, target_lang_name, _api_k
         "3. Cultural or linguistic note with context.\n"
         "4. Toponymic or historical note."
     )
-    return ask_gemini(prompt, _api_key)
+    raw = ask_gemini(prompt, _api_key)
+    return decode_and_clean_text(raw, 6000, active_lang_code=target_lang_code) if raw else None
 
 
 def build_site_citation(title_val, fact_val, sources_val):
-    t_c = decode_and_clean_text(title_val, 240)
-    f_c = decode_and_clean_text(fact_val, 1000)
-    s_c = decode_and_clean_text(sources_val, 350)
+    t_c = decode_and_clean_text(title_val, 240, active_lang_code=lang_code)
+    f_c = decode_and_clean_text(fact_val, 1000, active_lang_code=lang_code)
+    s_c = decode_and_clean_text(sources_val, 350, active_lang_code=lang_code)
     yr = datetime.now().year
     apa_txt = f"{t_c}. ({yr}). {f_c} [{s_c}]."
     slug = re.sub(r"[^a-zA-Z0-9]+", "_", t_c).strip("_").lower() or "archive_site"
@@ -1910,7 +1925,7 @@ def build_export_payload(rows, fmt):
         writer = csv.DictWriter(buf, fieldnames=["title", "tifinagh", "category", "fact", "tarifit", "sources", "lat", "lon", "date_added"])
         writer.writeheader()
         for r in rows:
-            writer.writerow({k: decode_and_clean_text(str(r.get(k, "")), 1200) if isinstance(r.get(k, ""), str) else r.get(k, "") for k in writer.fieldnames})
+            writer.writerow({k: decode_and_clean_text(str(r.get(k, "")), 1200, active_lang_code=lang_code) if isinstance(r.get(k, ""), str) else r.get(k, "") for k in writer.fieldnames})
         return buf.getvalue(), "text/csv", "archive_results.csv"
     lines = []
     for r in rows:
@@ -1921,9 +1936,9 @@ def build_export_payload(rows, fmt):
             extra_bits.append(f"Tarifit: {clean_tarifit_value(str(r.get('tarifit', '')))}")
         meta_str = f" ({' | '.join(extra_bits)})" if extra_bits else ""
         lines.append(
-            f"- {decode_and_clean_text(str(r.get('title', '')), 240)}{meta_str} ({r.get('lat', '')}, {r.get('lon', '')})\n"
-            f"  {decode_and_clean_text(str(r.get('fact', '')), 1200)}\n"
-            f"  [{decode_and_clean_text(str(r.get('sources', '')), 350)}]"
+            f"- {decode_and_clean_text(str(r.get('title', '')), 240, active_lang_code=lang_code)}{meta_str} ({r.get('lat', '')}, {r.get('lon', '')})\n"
+            f"  {decode_and_clean_text(str(r.get('fact', '')), 1200, active_lang_code=lang_code)}\n"
+            f"  [{decode_and_clean_text(str(r.get('sources', '')), 350, active_lang_code=lang_code)}]"
         )
     return "\n\n".join(lines), "text/plain", "archive_results.txt"
 
@@ -2061,8 +2076,8 @@ def run_knowledge_cycle(topic_str, count_val, auto_commit_flag, target_lang_code
 
 
 def build_identity_card_image(title_text, subtitle_text):
-    title_text = decode_and_clean_text(title_text, 240)
-    subtitle_text = decode_and_clean_text(subtitle_text, 320)
+    title_text = decode_and_clean_text(title_text, 240, active_lang_code=lang_code)
+    subtitle_text = decode_and_clean_text(subtitle_text, 320, active_lang_code=lang_code)
     w, h = 1200, 630
     img = Image.new("RGB", (w, h), (15, 23, 42))
     draw = ImageDraw.Draw(img)
@@ -2163,8 +2178,8 @@ site_url = f"https://{site_host}"
 def render_share_key(item_title, subtitle_override="", key_suffix=""):
     lang_curr = st.session_state.get("selected_lang", "ar")
     t_curr = UI.get(lang_curr, UI["ar"])
-    clean_title = decode_and_clean_text(item_title, 240)
-    sub_curr = decode_and_clean_text(subtitle_override, 320) or t_curr["sub"]
+    clean_title = decode_and_clean_text(item_title, 240, active_lang_code=lang_curr)
+    sub_curr = decode_and_clean_text(subtitle_override, 320, active_lang_code=lang_curr) or t_curr["sub"]
     open_key = f"share_open_{stable_key_id((clean_title, lang_curr, key_suffix))}"
     is_open = bool(st.session_state.get(open_key, False))
 
@@ -2668,14 +2683,14 @@ if section == T["nav"][0]:
 
     if len(filtered_kb) >= 2:
         with st.expander(T["compare_title"]):
-            titles_list = [decode_and_clean_text(s.get("title", ""), 240) for s in filtered_kb]
+            titles_list = [decode_and_clean_text(s.get("title", ""), 240, active_lang_code=lang_code) for s in filtered_kb]
             cc1, cc2 = st.columns(2)
             with cc1:
                 s_a = st.selectbox(T["compare_title"] + " A", titles_list, index=0, key="cmp_a", label_visibility="collapsed")
             with cc2:
                 s_b = st.selectbox(T["compare_title"] + " B", titles_list, index=min(1, len(titles_list) - 1), key="cmp_b", label_visibility="collapsed")
-            obj_a = next((x for x in filtered_kb if decode_and_clean_text(x.get("title", ""), 240) == s_a), filtered_kb[0])
-            obj_b = next((x for x in filtered_kb if decode_and_clean_text(x.get("title", ""), 240) == s_b), filtered_kb[-1])
+            obj_a = next((x for x in filtered_kb if decode_and_clean_text(x.get("title", ""), 240, active_lang_code=lang_code) == s_a), filtered_kb[0])
+            obj_b = next((x for x in filtered_kb if decode_and_clean_text(x.get("title", ""), 240, active_lang_code=lang_code) == s_b), filtered_kb[-1])
             ta, fa, sa, tifa, tara = localize_site_entry(
                 obj_a.get("title", ""), obj_a.get("fact", ""), obj_a.get("sources", ""),
                 lang_code, T["name"], api_key,
@@ -2720,7 +2735,7 @@ elif section == T["nav"][1]:
             st.session_state.messages = list()
         for idx_m, msg in enumerate(st.session_state.messages):
             with st.chat_message(msg["role"]):
-                msg_clean = decode_and_clean_text(msg["content"], 4000)
+                msg_clean = decode_and_clean_text(msg["content"], 4000, active_lang_code=lang_code)
                 st.markdown(
                     f'<div dir="{content_dir}" style="text-align:{text_align_ref};">{wrap_latin_spans(sanitize_text(msg_clean, 4000)).replace(chr(10), "<br>")}</div>',
                     unsafe_allow_html=True,
@@ -2728,7 +2743,7 @@ elif section == T["nav"][1]:
                 if msg["role"] == "assistant":
                     render_ondemand_audio(msg_clean, T["tts"], f"chat_{lang_code}_{idx_m}", T["audio_btn"])
         if prompt := st.chat_input(T["chat_ph"], max_chars=1500):
-            safe_q = decode_and_clean_text(prompt.strip(), 1500)
+            safe_q = decode_and_clean_text(prompt.strip(), 1500, active_lang_code=lang_code)
             st.session_state.messages.append({"role": "user", "content": safe_q})
             with st.chat_message("user"):
                 st.markdown(
@@ -2756,7 +2771,7 @@ elif section == T["nav"][1]:
                 )
                 ans = ask_gemini(f"{sys_prompt}\n\nQuestion: {safe_q}", api_key)
                 if ans:
-                    ans = decode_and_clean_text(ans, 4500)
+                    ans = decode_and_clean_text(ans, 4500, active_lang_code=lang_code)
                     st.markdown(
                         f'<div dir="{content_dir}" style="text-align:{text_align_ref};">{wrap_latin_spans(sanitize_text(ans, 4500)).replace(chr(10), "<br>")}</div>',
                         unsafe_allow_html=True,
@@ -2788,7 +2803,7 @@ elif section == T["nav"][2]:
                 )
                 res_txt = ask_gemini(audit_prompt, api_key)
                 if res_txt:
-                    res_txt = decode_and_clean_text(res_txt, 4500)
+                    res_txt = decode_and_clean_text(res_txt, 4500, active_lang_code=lang_code)
                     render_styled_card(title_txt=T["nav"][2], body_txt=res_txt)
                     render_share_key(T["nav"][2], subtitle_override=res_txt[:240], key_suffix="audit")
                     st.download_button(T["download_lbl"], data=res_txt, file_name=f"fact_check_{lang_code}.txt")
@@ -2845,7 +2860,7 @@ elif section == T["nav"][4]:
                 )
                 res_txt = ask_gemini(v_prompt, api_key)
                 if res_txt:
-                    res_txt = decode_and_clean_text(res_txt, 5000)
+                    res_txt = decode_and_clean_text(res_txt, 5000, active_lang_code=lang_code)
                     st.session_state["last_doc_script"] = res_txt
                     st.session_state["last_doc_title"] = vid_clean
                     st.session_state["last_doc_dur"] = vid_duration
@@ -2854,7 +2869,7 @@ elif section == T["nav"][4]:
 
         if st.session_state.get("last_doc_script"):
             d_txt = localize_publish_pack(st.session_state["last_doc_script"], lang_code, T["name"], api_key, _key_sig=api_sig)
-            d_tit = decode_and_clean_text(st.session_state.get("last_doc_title", T["nav"][4]), 240)
+            d_tit = decode_and_clean_text(st.session_state.get("last_doc_title", T["nav"][4]), 240, active_lang_code=lang_code)
             d_dur = st.session_state.get("last_doc_dur", "")
             render_styled_card(title_txt=d_tit, body_txt=d_txt)
             render_share_key(d_tit, subtitle_override=d_dur, key_suffix="video")
@@ -2865,9 +2880,9 @@ elif section == T["nav"][5]:
     st.subheader(f"{T['nav'][5]} ({T['name']})")
     source_myths = AR_MYTH_BUSTERS if lang_code == "ar" else MYTH_BUSTERS
     for idx, m in enumerate(source_myths):
-        m_title = decode_and_clean_text(m["myth"], 260)
-        m_fact = decode_and_clean_text(m["fact"], 1500)
-        m_src = decode_and_clean_text(m["sources"], 350)
+        m_title = decode_and_clean_text(m["myth"], 260, active_lang_code=lang_code)
+        m_fact = decode_and_clean_text(m["fact"], 1500, active_lang_code=lang_code)
+        m_src = decode_and_clean_text(m["sources"], 350, active_lang_code=lang_code)
         if lang_code not in ("ar", "en") and api_key:
             m_title = translate_ui_block(m_title, lang_code, T["name"], api_key, _key_sig=api_sig)
             m_fact = translate_ui_block(m_fact, lang_code, T["name"], api_key, _key_sig=api_sig)
@@ -2888,10 +2903,10 @@ elif section == T["nav"][5]:
 elif section == T["nav"][6]:
     st.subheader(f"{T['nav'][6]} ({T['name']})")
     if FULL_KB:
-        site_titles = [decode_and_clean_text(s.get("title", ""), 240) for s in FULL_KB]
+        site_titles = [decode_and_clean_text(s.get("title", ""), 240, active_lang_code=lang_code) for s in FULL_KB]
         chosen_site_title = st.selectbox(T["search_ph"], site_titles, key="dyn_cite_sel")
         if st.button(T["cite_site_btn"], key="btn_dyn_cite"):
-            sel_obj = next((x for x in FULL_KB if decode_and_clean_text(x.get("title", ""), 240) == chosen_site_title), FULL_KB[0])
+            sel_obj = next((x for x in FULL_KB if decode_and_clean_text(x.get("title", ""), 240, active_lang_code=lang_code) == chosen_site_title), FULL_KB[0])
             lt, lf, ls, _, _ = localize_site_entry(
                 sel_obj.get("title", ""), sel_obj.get("fact", ""), sel_obj.get("sources", ""),
                 lang_code, T["name"], api_key,
@@ -2903,7 +2918,7 @@ elif section == T["nav"][6]:
 
     source_cites = AR_ACADEMIC_CITATIONS if lang_code == "ar" else ACADEMIC_CITATIONS
     for idx, c in enumerate(source_cites):
-        topic_txt = decode_and_clean_text(c["topic"], 260)
+        topic_txt = decode_and_clean_text(c["topic"], 260, active_lang_code=lang_code)
         apa_txt = decode_and_clean_text(c["apa"], 1000)
         if lang_code not in ("ar", "en") and api_key:
             topic_txt = translate_ui_block(topic_txt, lang_code, T["name"], api_key, _key_sig=api_sig)
@@ -2942,8 +2957,8 @@ elif section == T["nav"][7]:
                     and len(parsed["options"]) >= 2
                 ):
                     for k in ("question", "answer", "explanation"):
-                        parsed[k] = decode_and_clean_text(str(parsed[k]), 1200)
-                    parsed["options"] = [decode_and_clean_text(str(o), 300) for o in parsed["options"]]
+                        parsed[k] = decode_and_clean_text(str(parsed[k]), 1200, active_lang_code=lang_code)
+                    parsed["options"] = [decode_and_clean_text(str(o), 300, active_lang_code=lang_code) for o in parsed["options"]]
                     st.session_state.quiz_data = parsed
         if "quiz_data" in st.session_state:
             qd = st.session_state.quiz_data
@@ -2961,9 +2976,9 @@ elif section == T["nav"][8]:
     st.subheader(f"{T['nav'][8]} ({T['name']})")
     source_timeline = AR_COSMIC_TIMELINE if lang_code == "ar" else COSMIC_TIMELINE
     for idx, item in enumerate(source_timeline):
-        era_t = decode_and_clean_text(item["era"], 120)
-        tit_t = decode_and_clean_text(item["title"], 240)
-        det_t = decode_and_clean_text(item["detail"], 1500)
+        era_t = decode_and_clean_text(item["era"], 120, active_lang_code=lang_code)
+        tit_t = decode_and_clean_text(item["title"], 240, active_lang_code=lang_code)
+        det_t = decode_and_clean_text(item["detail"], 1500, active_lang_code=lang_code)
         if lang_code not in ("ar", "en") and api_key:
             era_t = translate_ui_block(era_t, lang_code, T["name"], api_key, _key_sig=api_sig)
             tit_t = translate_ui_block(tit_t, lang_code, T["name"], api_key, _key_sig=api_sig)
@@ -2998,8 +3013,9 @@ elif section == T["nav"][9]:
                 api_key,
             )
             if res_txt:
-                render_styled_card(title_txt=T["tr_btn"], body_txt=res_txt)
-                render_share_key(txt_clean[:120], subtitle_override=res_txt[:240], key_suffix="tr_res")
+                res_txt_loc = decode_and_clean_text(res_txt, 4000, active_lang_code=lang_code)
+                render_styled_card(title_txt=T["tr_btn"], body_txt=res_txt_loc)
+                render_share_key(txt_clean[:120], subtitle_override=res_txt_loc[:240], key_suffix="tr_res")
     else:
         st.warning(T["api_missing"])
 
