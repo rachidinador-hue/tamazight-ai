@@ -941,7 +941,7 @@ UI = {
             "Wissenschaftliche Stellungnahme für Fachzeitschriften und Museen",
         ),
         "dossier_langs": ("Deutsch", "Englisch", "Französisch", "Spanisch"),
-        "durations": ("60 Sekunden", "5 minutes"),
+        "durations": ("60 Sekunden", "5 Minuten"),
         "top_btn": "⬆️ Nach oben",
     },
 }
@@ -1009,13 +1009,9 @@ def normalize_markdown_blocks(text_val):
     if not isinstance(text_val, str) or not text_val:
         return ""
     s = text_val
-    # فصل الفاصل الأفقي --- إلى سطر مستقل
     s = re.sub(r"\s*---+\s*", "\n\n---\n\n", s)
-    # فصل عناوين Markdown (# .. ####) إذا التصقت بنص سابق
     s = re.sub(r"(?<!^)(?<!\n)\s*(#{1,4}\s+)", r"\n\n\1", s)
-    # فصل النقاط أو البنود المرقّمة إذا التصقت بنهاية جملة
     s = re.sub(r"([.:؛!؟»])\s+([-*•]\s+|\d{1,2}\.\s+)", r"\1\n\2", s)
-    # توحيد الفراغات المتعددة داخل السطر مع الحفاظ على فواصل الأسطر
     s = re.sub(r"[ \t]{2,}", " ", s)
     s = re.sub(r"\n{3,}", "\n\n", s)
     return s.strip()
@@ -1328,7 +1324,6 @@ components.html(
     (function() {{
       const dirVal = "{content_dir}";
       const alignVal = "{text_align_ref}";
-      const flexVal = "{flex_align_ref}";
       function applyDir() {{
         try {{
           const doc = window.parent && window.parent.document ? window.parent.document : document;
@@ -2390,24 +2385,6 @@ def generate_daily_briefing(date_str, target_lang_code, target_lang_name, _api_k
     return decode_and_clean_text(raw, 12000, active_lang_code=target_lang_code) if raw else None
 
 
-def build_site_citation(title_val, fact_val, sources_val):
-    t_c = decode_and_clean_text(title_val, 260, active_lang_code=lang_code)
-    f_c = decode_and_clean_text(fact_val, 1200, active_lang_code=lang_code)
-    s_c = decode_and_clean_text(sources_val, 400, active_lang_code=lang_code)
-    yr = datetime.now().year
-    apa_txt = f"{t_c}. ({yr}). {f_c} [{s_c}]."
-    slug = re.sub(r"[^a-zA-Z0-9]+", "_", t_c).strip("_").lower() or "archive_site"
-    bib_txt = (
-        f"@misc{{{slug}_{yr},\n"
-        f"  title={{{t_c}}},\n"
-        f"  note={{{f_c}}},\n"
-        f"  howpublished={{{s_c}}},\n"
-        f"  year={{{yr}}}\n"
-        f"}}"
-    )
-    return apa_txt, bib_txt
-
-
 def build_export_payload(rows, fmt):
     clean_rows = [scrub_nested_strings(r, active_lang_code=lang_code) for r in rows]
     if fmt == "JSON":
@@ -3218,7 +3195,11 @@ with st.container():
         if not api_key:
             st.warning(T["api_missing"])
         else:
-            auto_topic = st.text_input(T["adm_topic_lbl"], value="Greater Rif, Amejjaou, Oued Kert, Mauri Kingdoms & Zenata Heritage", max_chars=200)
+            auto_topic = st.text_input(
+                T["adm_topic_lbl"],
+                value="Greater Rif, Amejjaou, Oued Kert, Mauri Kingdoms & Zenata Heritage",
+                max_chars=200,
+            )
             col_a1, col_a2, col_a3 = st.columns((1, 1.5, 1.5))
             with col_a1:
                 gen_count = st.selectbox(T["adm_count_lbl"], (1, 2, 3), index=1)
@@ -3227,12 +3208,95 @@ with st.container():
             with col_a3:
                 run_gen = st.button(T["adm_run_lbl"], use_container_width=True)
 
+            col_cy1, col_cy2 = st.columns((1, 2))
+            with col_cy1:
+                cycle_mins = st.number_input(
+                    T["adm_mins_lbl"],
+                    min_value=5,
+                    max_value=720,
+                    value=int(st.session_state.auto_cycle_minutes),
+                    step=5,
+                )
+            with col_cy2:
+                cycle_enabled = st.checkbox(
+                    T["adm_cycle_lbl"],
+                    value=bool(st.session_state.auto_cycle_active),
+                )
+            st.session_state.auto_cycle_minutes = int(cycle_mins)
+            st.session_state.auto_cycle_active = bool(cycle_enabled)
+
             if run_gen:
                 with st.spinner(T["loading_lbl"]):
                     saved_n, sync_mode, generated_raw = run_knowledge_cycle(
-                        auto_topic, gen_count, auto_commit, lang_code, T["name"], f"{site_url}/?lang={lang_code}", FULL_KB, api_key
+                        auto_topic,
+                        gen_count,
+                        auto_commit,
+                        lang_code,
+                        T["name"],
+                        f"{site_url}/?lang={lang_code}",
+                        FULL_KB,
+                        api_key,
                     )
-                st.info(T["no_new_items"]) if not generated_raw else st.success(f"{T['added_prefix']}: +{saved_n} ({sync_mode})")
+                if not generated_raw:
+                    st.info(T["no_new_items"])
+                else:
+                    st.success(f"{T['added_prefix']}: +{saved_n} ({sync_mode})")
+                    FULL_KB = load_full_kb(api_key=api_key, key_sig=api_sig)
+
+            pending_items = load_json_list(PENDING_FILE, get_secret)
+            if pending_items:
+                st.markdown(f"### {T['adm_topic_lbl']} — {len(pending_items)}")
+                for p_idx, p_item in enumerate(pending_items):
+                    if not isinstance(p_item, dict):
+                        continue
+                    is_upd = p_item.get("action") == "update" and p_item.get("update_target_title")
+                    tag_lbl = (
+                        f"{T['upd_tag_prefix']}: {p_item.get('update_target_title')}"
+                        if is_upd
+                        else T["new_tag"]
+                    )
+                    render_styled_card(
+                        title_txt=p_item.get("title", ""),
+                        body_txt=p_item.get("fact", ""),
+                        badge_txt=tag_lbl,
+                        footer_html=f"{sanitize_text(T['sources_lbl'], 80)}: {sanitize_text(p_item.get('sources', ''), 300)}",
+                        border_color="#d97706" if is_upd else "#0284c7",
+                    )
+                    pc1, pc2 = st.columns(2)
+                    with pc1:
+                        if st.button(T["approve_btn"], key=f"approve_p_{p_idx}_{stable_key_id((p_item.get('title', ''), p_idx))}", use_container_width=True):
+                            _, a_mode = apply_approved_entry_to_archive(p_item, get_secret)
+                            pack_txt = generate_publish_pack(p_item, T["name"], f"{site_url}/?lang={lang_code}", ask_gemini, api_key)
+                            loc_pack = localize_publish_pack(pack_txt, lang_code, T["name"], api_key, _key_sig=api_sig)
+                            append_publish_log(p_item.get("title", ""), f"approved_{a_mode}", loc_pack, get_secret)
+                            st.session_state["last_publish_pack"] = loc_pack
+                            remaining = [x for i, x in enumerate(pending_items) if i != p_idx]
+                            save_json_list(PENDING_FILE, remaining, "Remove approved pending item", get_secret)
+                            st.rerun()
+                    with pc2:
+                        if st.button(T["discard_btn"], key=f"discard_p_{p_idx}_{stable_key_id((p_item.get('title', ''), p_idx))}", use_container_width=True):
+                            remaining = [x for i, x in enumerate(pending_items) if i != p_idx]
+                            save_json_list(PENDING_FILE, remaining, "Discard pending item", get_secret)
+                            st.rerun()
+
+            if st.session_state.get("last_publish_pack"):
+                pack_disp = decode_and_clean_text(st.session_state["last_publish_pack"], 32000, active_lang_code=lang_code)
+                render_styled_card(title_txt=T["nav"][10], body_txt=pack_disp, border_color="#0f766e")
+
+            logs_list = load_publish_log_safe(PUBLISH_LOG_FILE)
+            st.markdown(f"### {T['nav'][10]} — Log")
+            if not logs_list:
+                st.info(T["no_logs"])
+            else:
+                for l_idx, log_entry in enumerate(reversed(logs_list[-10:])):
+                    if not isinstance(log_entry, dict):
+                        continue
+                    l_title = decode_and_clean_text(log_entry.get("title", ""), 260, active_lang_code=lang_code)
+                    l_ts = str(log_entry.get("timestamp", ""))
+                    l_ch = str(log_entry.get("channel", ""))
+                    l_pack = decode_and_clean_text(log_entry.get("pack", ""), 16000, active_lang_code=lang_code)
+                    if render_title_toggle(f"{l_ts} — {l_title}", f"pub_log_open_{lang_code}_{l_idx}_{stable_key_id((l_title, l_ts))}", badge_txt=l_ch):
+                        render_styled_card(title_txt=l_title, body_txt=l_pack, footer_html=sanitize_text(f"{l_ts} | {l_ch}", 160))
 
 st.markdown('<div class="site-footer-box">', unsafe_allow_html=True)
 f1, f2, f3 = st.columns((1.5, 2.2, 0.8))
