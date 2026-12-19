@@ -1139,8 +1139,12 @@ def ui_get(lang_c, key, default_val=""):
     return default_val
 
 
-def skey(section, name, lang_c=None):
-    active_l = lang_c if lang_c is not None else st.session_state.get("selected_lang", "fr")
+def skey(section, name, lang_c=None, lang_code=None):
+    active_l = (
+        lang_code
+        if lang_code is not None
+        else (lang_c if lang_c is not None else st.session_state.get("selected_lang", "fr"))
+    )
     safe_sec = re.sub(r"[^A-Za-z0-9_]+", "_", str(section or "sec"))
     safe_nm = re.sub(r"[^A-Za-z0-9_]+", "_", str(name or "fld"))
     return f"rif_{safe_sec}_{active_l}_{safe_nm}"
@@ -3838,146 +3842,219 @@ def apply_approved_entry_to_archive(item, secret_fn):
                 break
         if not updated:
             archive_list.append(clean_item)
-        return save_json_list(ARCHIVE_FILE, archive_list, f"Update entry: {clean_item.get('title', '')}", secret_fn)
-
-    clean_key = _normalize_title_key(clean_item.get("title", ""))
-    for idx, existing in enumerate(archive_list):
-        if isinstance(existing, dict) and _normalize_title_key(existing.get("title", "")) == clean_key:
-            merged = dict(existing)
-            for field_k, field_v in clean_item.items():
-                if field_v not in (None, ""):
-                    merged[field_k] = field_v
-            merged["lang"] = item_lang
-            archive_list[idx] = scrub_nested_strings(merged, active_lang_code=item_lang)
-            return save_json_list(ARCHIVE_FILE, archive_list, f"Merge entry: {clean_item.get('title', '')}", secret_fn)
+        saved_n, mode = save_json_list(ARCHIVE_FILE, archive_list, f"Update archive entry: {clean_item.get('title', '')}", secret_fn)
+        return saved_n, mode, "updated"
 
     archive_list.append(clean_item)
-    return save_json_list(ARCHIVE_FILE, archive_list, f"Add entry: {clean_item.get('title', '')}", secret_fn)
+    saved_n, mode = save_json_list(ARCHIVE_FILE, archive_list, f"Approve archive entry: {clean_item.get('title', '')}", secret_fn)
+    return saved_n, mode, "created"
 
 
-def run_autonomous_cycle(topic_txt, count_val, auto_pub_flag, api_key, kb_list, lang_name, lang_code_val="fr"):
-    if not api_key:
-        return [], "missing_key", "local_only"
-    cleaned_topic = decode_and_clean_text(topic_txt, 250, active_lang_code=lang_code_val)
-    raw_items = generate_new_knowledge(
-        f"{cleaned_topic} [Strict output language: {lang_name} ({lang_code_val}) — write title, fact, tarifit, and sources strictly in {lang_name}]",
-        count_val,
-        ask_gemini,
-        api_key,
-        kb_list,
-    )
-    if not isinstance(raw_items, list) or not raw_items:
-        return [], "empty", "local_only"
-
-    normalized_items = []
-    for raw_i in raw_items:
-        if not isinstance(raw_i, dict):
-            continue
-        norm_i = normalize_entry(raw_i)
-        norm_i = scrub_nested_strings(norm_i, active_lang_code=lang_code_val)
-        norm_i["lang"] = lang_code_val
-        norm_i["title"] = ensure_display_title(norm_i.get("title"), site_dict=norm_i, active_lang_code=lang_code_val)
-        if not norm_i.get("id"):
-            norm_i["id"] = stable_key_id((norm_i.get("title", ""), lang_code_val, len(normalized_items)))
-        matched_existing = find_matching_kb_entry(norm_i.get("title", ""), kb_list)
-        if matched_existing:
-            norm_i["action"] = "update"
-            norm_i["update_target_title"] = matched_existing
-        else:
-            norm_i["action"] = "create"
-        norm_i["date_added"] = datetime.now().strftime("%Y-%m-%d")
-        normalized_items.append(norm_i)
-
-    if not normalized_items:
-        return [], "empty", "local_only"
-
-    persist_mode = "local_only"
-    if auto_pub_flag:
-        for item in normalized_items:
-            _, persist_mode = apply_approved_entry_to_archive(item, get_secret)
-            pack = generate_publish_pack(item, lang_name, "", ask_gemini, api_key, lang_code_val=lang_code_val)
-            append_publish_log(item.get("title", ""), "Auto-Publish", pack, get_secret, lang_code_val=lang_code_val)
-    else:
-        pending_q = load_json_list(PENDING_FILE, get_secret)
-        if not isinstance(pending_q, list):
-            pending_q = []
-        existing_uids = {_pending_item_uid(p, idx) for idx, p in enumerate(pending_q)}
-        for idx, item in enumerate(normalized_items):
-            uid = _pending_item_uid(item, idx)
-            if uid not in existing_uids:
-                pending_q.append(item)
-                existing_uids.add(uid)
-        _, persist_mode = save_json_list(PENDING_FILE, pending_q, "Queue generated knowledge", get_secret)
-
-    return normalized_items, "ok", persist_mode
+def build_share_text(title_str, fact_str, url_str):
+    t_clean = decode_and_clean_text(title_str, 240, active_lang_code=lang_code)
+    f_clean = decode_and_clean_text(fact_str, 500, active_lang_code=lang_code)
+    return f"{t_clean} — {f_clean} ({url_str})"
 
 
-GEMINI_KEY = get_secret("GEMINI_API_KEY")
-KEY_SIG = key_signature(GEMINI_KEY)
+def render_compact_share(share_id, title_str, fact_str, share_url_val):
+    toggle_key = f"share_open_{share_id}"
+    st.markdown('<div class="compact-share-btn">', unsafe_allow_html=True)
+    if st.button(f"📤 {ui_get(lang_code, 'share_toggle_btn')}", key=skey("share_btn", share_id)):
+        st.session_state[toggle_key] = not bool(st.session_state.get(toggle_key, False))
+        st.rerun()
+    st.markdown("</div>", unsafe_allow_html=True)
+    if st.session_state.get(toggle_key, False):
+        st.text_input("Share URL", value=build_share_text(title_str, fact_str, share_url_val), key=skey("share_txt", share_id), label_visibility="collapsed")
 
-nav_list = ui_get(lang_code, "nav", UI["fr"]["nav"])
-if not isinstance(nav_list, (list, tuple)) or len(nav_list) < 12:
-    nav_list = UI["fr"]["nav"]
 
-if "active_section" not in st.session_state:
-    st.session_state.active_section = nav_list[0]
-elif st.session_state.active_section not in nav_list:
-    st.session_state.active_section = nav_list[0]
+def _extract_img_size(img_obj):
+    if not img_obj:
+        return None
+    w = getattr(img_obj, "width", None) or (img_obj.get("width") if isinstance(img_obj, dict) else None)
+    h = getattr(img_obj, "height", None) or (img_obj.get("height") if isinstance(img_obj, dict) else None)
+    if isinstance(w, (int, float)) and isinstance(h, (int, float)) and w > 0 and h > 0:
+        return (int(w), int(h))
+    return None
 
-# --- TOP BAR ---
+
+def _draw_fit_text(draw, text_str, box_xyxy, font_path, max_size=28, min_size=14, fill=(255, 255, 255)):
+    x0, y0, x1, y1 = box_xyxy
+    box_w = max(40, x1 - x0)
+    box_h = max(30, y1 - y0)
+    txt = str(text_str or "").strip()
+    if not txt:
+        return
+
+    for sz in range(max_size, min_size - 1, -2):
+        try:
+            fnt = ImageFont.truetype(font_path, sz) if font_path else ImageFont.load_default()
+        except Exception as exc:
+            logger.debug("Chargement police '%s' ignoré : %s", font_path, exc)
+            fnt = ImageFont.load_default()
+        words = txt.split()
+        lines = []
+        cur = ""
+        for w in words:
+            test = f"{cur} {w}".strip()
+            bbox = draw.textbbox((0, 0), test, font=fnt)
+            if (bbox[2] - bbox[0]) <= box_w:
+                cur = test
+            else:
+                if cur:
+                    lines.append(cur)
+                cur = w
+        if cur:
+            lines.append(cur)
+        line_h = int(sz * 1.32)
+        total_h = len(lines) * line_h
+        if total_h <= box_h or sz == min_size:
+            y_cur = y0
+            for ln in lines[:6]:
+                if y_cur + line_h > y1:
+                    break
+                draw.text((x0, y_cur), ln, font=fnt, fill=fill)
+                y_cur += line_h
+            return
+
+
+def generate_poster_image(title_txt, subtitle_txt, style_name, img_lang_code="fr", bg_image=None):
+    w, h = 1080, 1080
+    palette_map = {
+        "Royal Mauri Gold & Obsidian": ((15, 23, 42), (30, 58, 138), (217, 119, 6)),
+        "Rifian Atlas Emerald & Sandstone": ((15, 41, 34), (15, 118, 110), (245, 158, 11)),
+        "UNESCO Heritage Ivory & Indigo": ((23, 37, 84), (30, 64, 175), (251, 191, 36)),
+    }
+    c_top, c_bot, c_acc = palette_map.get(style_name, ((15, 23, 42), (30, 58, 138), (217, 119, 6)))
+
+    img = Image.new("RGB", (w, h), c_top)
+    draw = ImageDraw.Draw(img)
+    for y in range(h):
+        t = y / float(h)
+        r = int(c_top[0] * (1 - t) + c_bot[0] * t)
+        g = int(c_top[1] * (1 - t) + c_bot[1] * t)
+        b = int(c_top[2] * (1 - t) + c_bot[2] * t)
+        draw.line([(0, y), (w, y)], fill=(r, g, b))
+
+    if bg_image is not None:
+        try:
+            bg_rgb = bg_image.convert("RGB")
+            bg_resized = bg_rgb.resize((w, int(h * 0.48)))
+            overlay = Image.new("RGBA", bg_resized.size, (15, 23, 42, 120))
+            bg_composited = Image.alpha_composite(bg_resized.convert("RGBA"), overlay).convert("RGB")
+            img.paste(bg_composited, (0, int(h * 0.42)))
+        except Exception as exc:
+            logger.warning("Composition image d'arrière-plan échouée : %s", exc)
+
+    draw.rectangle([48, 48, w - 48, h - 48], outline=c_acc, width=4)
+    draw.rectangle([72, 72, w - 72, 92], fill=c_acc)
+
+    font_path = None
+    for cand_f in (
+        FONTS_DIR / "NotoNaskhArabic-Regular.ttf",
+        FONTS_DIR / "NotoSansTifinagh-Regular.ttf",
+        Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
+        Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
+    ):
+        if cand_f.exists():
+            font_path = str(cand_f)
+            break
+
+    clean_t = decode_and_clean_text(title_txt, 220, active_lang_code=img_lang_code)
+    clean_s = decode_and_clean_text(subtitle_txt, 500, active_lang_code=img_lang_code)
+    if img_lang_code == "ar":
+        clean_t = _shape_rtl_line(clean_t)
+        clean_s = _shape_rtl_line(clean_s)
+
+    _draw_fit_text(draw, clean_t, (96, 130, w - 96, 380), font_path, max_size=40, min_size=22, fill=(255, 255, 255))
+    _draw_fit_text(draw, clean_s, (96, 420, w - 96, h - 130), font_path, max_size=25, min_size=15, fill=(241, 245, 249))
+
+    out_buf = io.BytesIO()
+    img.save(out_buf, format="PNG")
+    return out_buf.getvalue()
+
+
+gemini_key = get_secret("GEMINI_API_KEY")
+gemini_sig = key_signature(gemini_key)
+share_url = "https://tamazight-rif.streamlit.app"
+
+if "last_refresh_ts" not in st.session_state:
+    st.session_state.last_refresh_ts = datetime.now().strftime("%Y-%m-%d %H:%M")
+
 top_c1, top_c2, top_c3 = st.columns([2.2, 1.3, 1.3])
 with top_c1:
     st.markdown(
-        f'<div class="cal-bar-box" dir="{content_dir}" style="text-align:{text_align_ref};">{wrap_latin_spans(html.escape(get_amazigh_calendar(T)))}</div>',
+        f'<div class="cal-bar-box" dir="{content_dir}">📅 {html.escape(get_amazigh_calendar(T))}</div>',
         unsafe_allow_html=True,
     )
 with top_c2:
-    lang_keys = list(UI.keys())
-    selected_idx = lang_keys.index(lang_code) if lang_code in lang_keys else 0
+    lang_codes = list(UI.keys())
+    cur_idx = lang_codes.index(lang_code) if lang_code in lang_codes else 2
     chosen_lang = st.selectbox(
         ui_get(lang_code, "lang_lbl"),
-        options=lang_keys,
-        index=selected_idx,
+        options=lang_codes,
+        index=cur_idx,
         format_func=lambda c: ui_get(c, "name", c),
         key=skey("topbar", "lang_select", lang_code="global"),
         label_visibility="collapsed",
     )
     if chosen_lang != lang_code:
-        prev_nav = list(ui_get(lang_code, "nav", UI["fr"]["nav"]))
-        new_nav = list(ui_get(chosen_lang, "nav", UI["fr"]["nav"]))
-        cur_sec = st.session_state.get("active_section", prev_nav[0])
-        sec_idx = prev_nav.index(cur_sec) if cur_sec in prev_nav else 0
         st.session_state.selected_lang = chosen_lang
         set_query_lang(chosen_lang)
-        st.session_state.active_section = new_nav[min(sec_idx, len(new_nav) - 1)]
         purge_session_artifacts(chosen_lang)
         st.rerun()
 with top_c3:
-    st.link_button(ui_get(lang_code, "support_btn"), "https://buymeacoffee.com", use_container_width=True)
+    if st.button(f"🔄 {ui_get(lang_code, 'refresh_lbl')}", key=skey("topbar", "refresh_btn"), use_container_width=True):
+        invalidate_data_caches()
+        purge_session_artifacts(lang_code)
+        st.session_state.last_refresh_ts = datetime.now().strftime("%Y-%m-%d %H:%M")
+        st.rerun()
 
-# --- HERO ---
 st.markdown(
-    f'<div class="hero-box" dir="{content_dir}" style="text-align:center;">'
-    f'<div class="hero-title">{wrap_latin_spans(html.escape(ui_get(lang_code, "hero")))}</div>'
-    f'<div class="hero-sub">{wrap_latin_spans(html.escape(ui_get(lang_code, "sub")))}</div>'
-    f'</div>',
+    f'<div class="hero-box" dir="{content_dir}"><div class="hero-title">{wrap_latin_spans(html.escape(decode_and_clean_text(ui_get(lang_code, "hero"), 260, active_lang_code=lang_code)))}</div><div class="hero-sub">{wrap_latin_spans(html.escape(decode_and_clean_text(ui_get(lang_code, "sub"), 450, active_lang_code=lang_code)))}</div></div>',
     unsafe_allow_html=True,
 )
 
-# --- SPOTLIGHT ---
-if "spotlight_focus" not in st.session_state:
-    st.session_state.spotlight_focus = None
+FULL_KB = load_full_kb(api_key=gemini_key, key_sig=gemini_sig, target_lang_code=lang_code)
+if not FULL_KB:
+    FULL_KB = [
+        {
+            "lang": lang_code,
+            "category": "fortress",
+            "title": "Amejjaou Historical Fortress",
+            "tifinagh": "ⵜⴰⵖⵔⵎⵜ ⵏ ⴰⵎⵊⵊⴰⵡ",
+            "img_query": "Ait Said coast Nador",
+            "fact": "Coastal Rifian stronghold in Amejjaou (Ait Said).",
+            "tarifit": "ⵜⴰⵖⵔⵎⵜ ⵏ ⴰⵎⴻⵊⵊⴰⵓ",
+            "sources": "Al-Bakri (1068)",
+            "lat": 35.0650,
+            "lon": -3.4950,
+            "loc_precision": "local_area",
+            "date_added": "2026-01-01",
+        }
+    ]
 
-if st.session_state.spotlight_focus:
+m1, m2, m3, m4 = st.columns(4)
+with m1:
+    if st.button(f"🏛️ {ui_get(lang_code, 's1_t')} — {ui_get(lang_code, 's1_d')}", key=skey("kpi", "afsou"), use_container_width=True):
+        st.session_state.spotlight_focus = "Afsou"
+        st.rerun()
+with m2:
+    if st.button(f"🧬 {ui_get(lang_code, 's2_t')} — {ui_get(lang_code, 's2_d')}", key=skey("kpi", "taf"), use_container_width=True):
+        st.session_state.spotlight_focus = "Tafoughalt"
+        st.rerun()
+with m3:
+    if st.button(f"🌾 {ui_get(lang_code, 's3_t')} — {ui_get(lang_code, 's3_d')}", key=skey("kpi", "amej"), use_container_width=True):
+        st.session_state.spotlight_focus = "Amejjaou"
+        st.rerun()
+with m4:
+    st.button(f"📍 {len(FULL_KB)} {ui_get(lang_code, 's4_t')} — {ui_get(lang_code, 's4_d')}", key=skey("kpi", "sites"), use_container_width=True)
+
+focus_key = st.session_state.get("spotlight_focus")
+if focus_key:
     sp_title, sp_body, sp_src = render_spotlight_localized(
-        st.session_state.spotlight_focus,
-        lang_code,
-        ui_get(lang_code, "name", "Français"),
-        ui_get(lang_code, "sources_lbl"),
-        GEMINI_KEY,
-        _key_sig=KEY_SIG,
+        focus_key, lang_code, ui_get(lang_code, "name"), ui_get(lang_code, "sources_lbl"), gemini_key, _key_sig=gemini_sig
     )
-    if sp_title:
+    if sp_title and sp_body:
         render_styled_card(
             title_txt=sp_title,
             body_txt=sp_body,
@@ -3985,799 +4062,628 @@ if st.session_state.spotlight_focus:
             footer_html=sp_src,
             border_color="#d97706",
         )
-        ac1, ac2 = st.columns([2, 1])
-        with ac1:
-            render_ondemand_audio(f"{sp_title}. {sp_body}", ui_get(lang_code, "tts", "fr"), f"spot_{st.session_state.spotlight_focus}", ui_get(lang_code, "audio_btn"))
-        with ac2:
-            if st.button(ui_get(lang_code, "clear_spot"), key=skey("spot", "clear")):
+        sc1, sc2, sc3 = st.columns([2, 1.3, 1.2])
+        with sc1:
+            render_ondemand_audio(f"{sp_title}. {sp_body}", ui_get(lang_code, "tts", "fr"), f"spot_{focus_key}", f"🔊 {ui_get(lang_code, 'audio_btn')}")
+        with sc2:
+            render_compact_share(f"spot_{focus_key}", sp_title, sp_body, share_url)
+        with sc3:
+            if st.button(f"✕ {ui_get(lang_code, 'clear_spot')}", key=skey("spot", "clear"), use_container_width=True):
                 st.session_state.spotlight_focus = None
                 st.rerun()
+        render_document_download(sp_title, f"{sp_body}\n\n{sp_src}", doc_lang_code=lang_code, base_filename=f"dossier_{focus_key.lower()}", key_prefix=f"dl_spot_{focus_key}")
 
-# --- STICKY SECTION JUMP BAR ---
-sticky_container = st.container()
-with sticky_container:
+nav_items = list(ui_get(lang_code, "nav", UI["fr"]["nav"]))
+if len(nav_items) < 12:
+    nav_items = list(UI["fr"]["nav"])
+
+if "active_section_idx" not in st.session_state:
+    st.session_state.active_section_idx = 0
+st.session_state.active_section_idx = max(0, min(len(nav_items) - 1, int(st.session_state.active_section_idx)))
+
+quick_jump_box = st.container()
+with quick_jump_box:
     st.markdown('<span class="sticky-nav-marker"></span>', unsafe_allow_html=True)
-    cur_sec_val = st.session_state.active_section if st.session_state.active_section in nav_list else nav_list[0]
-    chosen_sec = st.selectbox(
+    jump_idx = st.selectbox(
         ui_get(lang_code, "quick_jump_lbl"),
-        options=list(nav_list),
-        index=list(nav_list).index(cur_sec_val),
-        key=skey("sticky", "sec_jump", lang_code="global"),
+        options=list(range(len(nav_items))),
+        index=st.session_state.active_section_idx,
+        format_func=lambda idx_v: nav_items[idx_v],
+        key=skey("nav", "quick_jump_select"),
         label_visibility="collapsed",
     )
-    if chosen_sec != st.session_state.active_section:
-        st.session_state.active_section = chosen_sec
+    if jump_idx != st.session_state.active_section_idx:
+        st.session_state.active_section_idx = int(jump_idx)
         st.rerun()
 
-# --- STATS ROW ---
-all_kb = load_full_kb(api_key=GEMINI_KEY, key_sig=KEY_SIG, target_lang_code=lang_code)
-st1, st2, st3, st4 = st.columns(4)
-with st1:
-    st.markdown(f'<div class="reading-card" dir="{content_dir}" style="text-align:center;"><h4>{wrap_latin_spans(html.escape(ui_get(lang_code, "s1_t")))}</h4><p>{wrap_latin_spans(html.escape(ui_get(lang_code, "s1_d")))}</p></div>', unsafe_allow_html=True)
-    if st.button(ui_get(lang_code, "s1_d"), key=skey("stat", "afsou"), use_container_width=True):
-        st.session_state.spotlight_focus = "Afsou"
-        st.rerun()
-with st2:
-    st.markdown(f'<div class="reading-card" dir="{content_dir}" style="text-align:center;"><h4>{wrap_latin_spans(html.escape(ui_get(lang_code, "s2_t")))}</h4><p>{wrap_latin_spans(html.escape(ui_get(lang_code, "s2_d")))}</p></div>', unsafe_allow_html=True)
-    if st.button(ui_get(lang_code, "s2_d"), key=skey("stat", "taf"), use_container_width=True):
-        st.session_state.spotlight_focus = "Tafoughalt"
-        st.rerun()
-with st3:
-    st.markdown(f'<div class="reading-card" dir="{content_dir}" style="text-align:center;"><h4>{wrap_latin_spans(html.escape(ui_get(lang_code, "s3_t")))}</h4><p>{wrap_latin_spans(html.escape(ui_get(lang_code, "s3_d")))}</p></div>', unsafe_allow_html=True)
-    if st.button(ui_get(lang_code, "s3_d"), key=skey("stat", "amej"), use_container_width=True):
-        st.session_state.spotlight_focus = "Amejjaou"
-        st.rerun()
-with st4:
-    st.markdown(f'<div class="reading-card" dir="{content_dir}" style="text-align:center;"><h4>{len(all_kb)}+</h4><p>{wrap_latin_spans(html.escape(ui_get(lang_code, "s4_t")))} — {wrap_latin_spans(html.escape(ui_get(lang_code, "s4_d")))}</p></div>', unsafe_allow_html=True)
-    if st.button(ui_get(lang_code, "s4_d"), key=skey("stat", "map"), use_container_width=True):
-        st.session_state.active_section = nav_list[0]
-        st.rerun()
+section_idx = st.session_state.active_section_idx
 
-active_sec = st.session_state.active_section
-st.markdown(f"## {wrap_latin_spans(html.escape(active_sec))}")
-
-# =====================================================================
-# 0. SATELLITE MAP & PHOTO ARCHIVE
-# =====================================================================
-if active_sec == nav_list[0]:
-    fc1, fc2 = st.columns([2, 1.3])
-    with fc1:
-        q = st.text_input(ui_get(lang_code, "search_ph"), "", key=skey("map", "search"), label_visibility="collapsed")
-    with fc2:
-        cats_dict = ui_get(lang_code, "cats", UI["fr"]["cats"])
-        cat_keys = ["ALL"] + list(CATEGORY_ORDER)
-        chosen_cat = st.selectbox(
+if section_idx == 0:
+    st.subheader(nav_items[0])
+    q_col, c_col, l_col = st.columns([2, 1.5, 1.5])
+    with q_col:
+        q = st.text_input("Search", value="", placeholder=ui_get(lang_code, "search_ph"), key=skey("sec0", "q"), label_visibility="collapsed")
+    with c_col:
+        cat_choice = st.selectbox(
             ui_get(lang_code, "cat_filter"),
-            options=cat_keys,
-            format_func=lambda k: ui_get(lang_code, "cat_all") if k == "ALL" else cats_dict.get(k, k),
-            key=skey("map", "cat"),
+            options=["all"] + list(CATEGORY_ORDER),
+            format_func=lambda k: ui_get(lang_code, "cat_all") if k == "all" else ui_get(lang_code, "cats", {}).get(k, k),
+            key=skey("sec0", "cat"),
+            label_visibility="collapsed",
+        )
+    with l_col:
+        layer_choice = st.radio(
+            ui_get(lang_code, "map_layer"),
+            options=["sat", "str"],
+            format_func=lambda k: ui_get(lang_code, "map_sat") if k == "sat" else ui_get(lang_code, "map_str"),
+            horizontal=True,
+            key=skey("sec0", "layer"),
+            label_visibility="collapsed",
         )
 
-    only_new = st.checkbox(ui_get(lang_code, "only_new_lbl"), value=False, key=skey("map", "only_new"))
+    only_new = st.checkbox(ui_get(lang_code, "only_new_lbl"), value=False, key=skey("sec0", "only_new"))
 
-    q_clean = q.strip().lower()
-    rows = []
-    for s in all_kb:
-        if not isinstance(s, dict):
+    filtered = []
+    for raw_item in FULL_KB:
+        cat_k = str(raw_item.get("category", "zenata")).lower()
+        if cat_k not in CATEGORY_ORDER:
+            cat_k = "zenata"
+        if cat_choice != "all" and cat_k != cat_choice:
             continue
-        if chosen_cat != "ALL" and s.get("category") != chosen_cat:
+        if only_new and str(raw_item.get("date_added", "2026-01-01")) <= "2026-01-01":
             continue
-        if only_new and str(s.get("date_added", "")) <= "2026-01-01":
-            continue
-        hay = f"{s.get('title', '')} {s.get('fact', '')} {s.get('sources', '')} {s.get('tarifit', '')}".lower()
-        if q_clean and q_clean not in hay:
-            continue
-        rows.append(s)
 
-    if not rows:
-        rows = list(all_kb[:6])
-
-    if len(rows) >= 2:
-        st.markdown(f"### {wrap_latin_spans(html.escape(ui_get(lang_code, 'compare_title')))}")
-        cmp_titles = [
-            ensure_display_title(r.get("title"), site_dict=r, active_lang_code=lang_code, fallback_idx=i + 1)
-            for i, r in enumerate(rows)
-        ]
-        cc1, cc2 = st.columns(2)
-        with cc1:
-            idx_a = st.selectbox("A", options=list(range(len(cmp_titles))), format_func=lambda i: cmp_titles[i], key=skey("map", "cmp_a"), label_visibility="collapsed")
-        with cc2:
-            def_b = 1 if len(cmp_titles) > 1 else 0
-            idx_b = st.selectbox("B", options=list(range(len(cmp_titles))), index=def_b, format_func=lambda i: cmp_titles[i], key=skey("map", "cmp_b"), label_visibility="collapsed")
-        sa, sb = rows[idx_a], rows[idx_b]
-        t_a, f_a, src_a, _, _ = localize_site_entry(
-            sa.get("title", ""), sa.get("fact", ""), sa.get("sources", ""),
-            lang_code, ui_get(lang_code, "name", "Français"), GEMINI_KEY,
-            sa.get("tifinagh", ""), sa.get("tarifit", ""), _key_sig=KEY_SIG, allow_ai=bool(GEMINI_KEY),
+        t_loc, f_loc, s_loc, tif_loc, tar_loc = localize_site_entry(
+            raw_item.get("title", ""),
+            raw_item.get("fact", ""),
+            raw_item.get("sources", ""),
+            lang_code,
+            ui_get(lang_code, "name"),
+            gemini_key,
+            tifinagh_str=raw_item.get("tifinagh", ""),
+            tarifit_str=raw_item.get("tarifit", ""),
+            _key_sig=gemini_sig,
+            allow_ai=bool(q.strip()),
         )
-        t_b, f_b, src_b, _, _ = localize_site_entry(
-            sb.get("title", ""), sb.get("fact", ""), sb.get("sources", ""),
-            lang_code, ui_get(lang_code, "name", "Français"), GEMINI_KEY,
-            sb.get("tifinagh", ""), sb.get("tarifit", ""), _key_sig=KEY_SIG, allow_ai=bool(GEMINI_KEY),
-        )
-        ca, cb = st.columns(2)
-        with ca:
-            render_styled_card(t_a, f_a, badge_txt="A", footer_html=f"{ui_get(lang_code, 'sources_lbl')}: {src_a}", border_color="#0284c7")
-        with cb:
-            render_styled_card(t_b, f_b, badge_txt="B", footer_html=f"{ui_get(lang_code, 'sources_lbl')}: {src_b}", border_color="#0f766e")
+        t_loc = ensure_display_title(t_loc, site_dict=raw_item, active_lang_code=lang_code)
+        haystack = f"{t_loc} {f_loc} {s_loc} {tif_loc} {tar_loc} {raw_item.get('title', '')}".lower()
+        if q.strip() and q.strip().lower() not in haystack:
+            continue
 
-    map_style = st.radio(
-        ui_get(lang_code, "map_layer"),
-        [ui_get(lang_code, "map_sat"), ui_get(lang_code, "map_str")],
-        horizontal=True,
-        key=skey("map", "layer"),
-    )
+        row_obj = dict(raw_item)
+        row_obj["category"] = cat_k
+        row_obj["title"] = t_loc
+        row_obj["fact"] = f_loc
+        row_obj["sources"] = s_loc
+        row_obj["tifinagh"] = tif_loc
+        row_obj["tarifit"] = tar_loc
+        filtered.append(row_obj)
+
+    if len(filtered) >= 2:
+        with st.expander(ui_get(lang_code, "compare_title"), expanded=False):
+            cmp_titles = [
+                ensure_display_title(x.get("title"), site_dict=x, active_lang_code=lang_code, fallback_idx=i_c + 1)
+                for i_c, x in enumerate(filtered)
+            ]
+            cc1, cc2 = st.columns(2)
+            with cc1:
+                idx_a = st.selectbox("A", options=list(range(len(cmp_titles))), index=0, format_func=lambda i: cmp_titles[i], key=skey("sec0", "cmp_a"), label_visibility="collapsed")
+            with cc2:
+                idx_b = st.selectbox("B", options=list(range(len(cmp_titles))), index=min(1, len(cmp_titles) - 1), format_func=lambda i: cmp_titles[i], key=skey("sec0", "cmp_b"), label_visibility="collapsed")
+            if idx_a != idx_b:
+                sa, sb = filtered[idx_a], filtered[idx_b]
+                c_left, c_right = st.columns(2)
+                with c_left:
+                    render_styled_card(
+                        title_txt=sa["title"],
+                        body_txt=sa["fact"],
+                        badge_txt=ui_get(lang_code, "cats", {}).get(sa["category"], sa["category"]),
+                        footer_html=f"{ui_get(lang_code, 'sources_lbl')}: {sa.get('sources', '')}",
+                    )
+                with c_right:
+                    render_styled_card(
+                        title_txt=sb["title"],
+                        body_txt=sb["fact"],
+                        badge_txt=ui_get(lang_code, "cats", {}).get(sb["category"], sb["category"]),
+                        footer_html=f"{ui_get(lang_code, 'sources_lbl')}: {sb.get('sources', '')}",
+                    )
+
+    if filtered:
+        exp_fmt = st.selectbox(
+            ui_get(lang_code, "export_lbl"),
+            options=["TXT", "CSV", "JSON"],
+            key=skey("sec0", "exp_fmt"),
+            label_visibility="collapsed",
+        )
+        exp_data, exp_mime, exp_fname = build_export_payload(filtered, exp_fmt, doc_lang_code=lang_code)
+        st.download_button(
+            f"{ui_get(lang_code, 'export_lbl')} ({exp_fmt})",
+            data=exp_data,
+            file_name=exp_fname,
+            mime=exp_mime,
+            key=skey("sec0", "exp_dl"),
+            use_container_width=True,
+        )
 
     mappable_rows = []
-    for r in rows:
-        lat_v, lon_v = sanitize_coords(r.get("lat"), r.get("lon"))
-        if lat_v is not None and lon_v is not None:
+    for idx_m, r in enumerate(filtered):
+        m_lat, m_lon = extract_verified_coords(r)
+        if m_lat is not None and m_lon is not None:
             r_copy = dict(r)
-            r_copy["lat"] = lat_v
-            r_copy["lon"] = lon_v
+            r_copy["lat"] = m_lat
+            r_copy["lon"] = m_lon
+            r_copy["title"] = ensure_display_title(r.get("title"), site_dict=r, active_lang_code=lang_code, fallback_idx=idx_m + 1)
             mappable_rows.append(r_copy)
 
     if mappable_rows:
-        avg_lat = sum(r["lat"] for r in mappable_rows) / len(mappable_rows)
-        avg_lon = sum(r["lon"] for r in mappable_rows) / len(mappable_rows)
-        init_lat, init_lon = avg_lat, avg_lon
+        mean_lat = sum(x["lat"] for x in mappable_rows) / len(mappable_rows)
+        mean_lon = sum(x["lon"] for x in mappable_rows) / len(mappable_rows)
     else:
-        init_lat, init_lon = NEUTRAL_FALLBACK_LAT, NEUTRAL_FALLBACK_LON
+        mean_lat, mean_lon = NEUTRAL_FALLBACK_LAT, NEUTRAL_FALLBACK_LON
 
-    zoom_val = 7 if len(mappable_rows) > 3 else 9
-    m = folium.Map(location=[init_lat, init_lon], zoom_start=zoom_val, control_scale=True)
-    if map_style == ui_get(lang_code, "map_sat"):
-        folium.TileLayer(
-            tiles="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-            attr="Esri World Imagery",
-            name="Satellite",
-            overlay=False,
-            control=False,
-        ).add_to(m)
-    else:
-        folium.TileLayer(
-            tiles="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-            attr="OpenStreetMap",
-            name="Streets",
-            overlay=False,
-            control=False,
-        ).add_to(m)
+    tiles_url = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" if layer_choice == "sat" else "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+    tiles_attr = "Esri World Imagery" if layer_choice == "sat" else "OpenStreetMap"
 
-    cats_dict = ui_get(lang_code, "cats", UI["fr"]["cats"])
-    for idx_m, r in enumerate(mappable_rows):
-        lat_v, lon_v = r["lat"], r["lon"]
-        t_m = ensure_display_title(r.get("title"), site_dict=r, active_lang_code=lang_code, fallback_idx=idx_m + 1)
-        cat_label = cats_dict.get(r.get("category", "zenata"), r.get("category", ""))
-        popup_html = f"<b>{html.escape(t_m)}</b><br><i>{html.escape(cat_label)}</i><br>{lat_v:.4f}, {lon_v:.4f}"
-        folium.CircleMarker(
-            location=[lat_v, lon_v],
-            radius=7,
-            color="#0f172a",
-            weight=2,
-            fill=True,
-            fill_color="#d97706" if r.get("category") == "fortress" else "#0284c7",
-            fill_opacity=0.9,
-            tooltip=t_m,
-            popup=folium.Popup(popup_html, max_width=260),
-        ).add_to(m)
+    fmap = folium.Map(location=[mean_lat, mean_lon], zoom_start=6, control_scale=True)
+    folium.TileLayer(tiles=tiles_url, attr=tiles_attr, name=tiles_attr, overlay=False).add_to(fmap)
 
-    # #13: st_folium avec returned_objects=["last_object_clicked", "center", "zoom"]
-    st_folium(
-        m,
-        width=None,
-        height=390,
-        returned_objects=["last_object_clicked", "center", "zoom"],
-        key=skey("map", "folium_canvas"),
-    )
+    cat_colors = {"fortress": "red", "capital": "blue", "cave": "green", "zenata": "orange"}
+    for idx_mk, item in enumerate(mappable_rows):
+        c_key = item.get("category", "zenata")
+        m_title = ensure_display_title(item.get("title"), site_dict=item, active_lang_code=lang_code, fallback_idx=idx_mk + 1)
+        popup_html = f"<b>{html.escape(m_title)}</b><br>{html.escape(decode_and_clean_text(item.get('fact', ''), 240, active_lang_code=lang_code))}"
+        folium.Marker(
+            location=[item["lat"], item["lon"]],
+            popup=folium.Popup(popup_html, max_width=320),
+            tooltip=m_title,
+            icon=folium.Icon(color=cat_colors.get(c_key, "darkblue"), icon="info-sign"),
+        ).add_to(fmap)
+
+    st_folium(fmap, height=430, use_container_width=True, key=f"rif_map_{lang_code}_{layer_choice}_{len(mappable_rows)}")
 
     page_size = 6
-    total_pages = max(1, math.ceil(len(rows) / page_size))
-    p_key = skey("map", "page_num")
-    if p_key not in st.session_state:
-        st.session_state[p_key] = 0
-    st.session_state[p_key] = max(0, min(total_pages - 1, int(st.session_state[p_key])))
+    tot_pages = max(1, (len(filtered) + page_size - 1) // page_size)
+    page_key = skey("sec0", "page_num")
+    if page_key not in st.session_state:
+        st.session_state[page_key] = 0
+    st.session_state[page_key] = max(0, min(tot_pages - 1, int(st.session_state[page_key])))
 
-    pg1, pg2, pg3 = st.columns([1, 2, 1])
-    with pg1:
-        if st.button(ui_get(lang_code, "prev_page"), key=skey("map", "prev_btn"), disabled=(st.session_state[p_key] <= 0)):
-            st.session_state[p_key] -= 1
+    p_col1, p_col2, p_col3 = st.columns([1, 2, 1])
+    with p_col1:
+        if st.button(ui_get(lang_code, "prev_page"), key=skey("sec0", "prev_btn"), disabled=(st.session_state[page_key] <= 0), use_container_width=True):
+            st.session_state[page_key] = max(0, st.session_state[page_key] - 1)
             st.rerun()
-    with pg2:
-        st.markdown(
-            f"<p style='text-align:center;font-weight:700;'>{ui_get(lang_code, 'site_of').format(cur=st.session_state[p_key] + 1, tot=total_pages)} ({len(rows)})</p>",
-            unsafe_allow_html=True,
-        )
-    with pg3:
-        if st.button(ui_get(lang_code, "next_page"), key=skey("map", "next_btn"), disabled=(st.session_state[p_key] >= total_pages - 1)):
-            st.session_state[p_key] += 1
+    with p_col2:
+        st.markdown(f"<div style='text-align:center;font-weight:700;padding-top:6px;'>{ui_get(lang_code, 'site_of').format(cur=st.session_state[page_key] + 1, tot=tot_pages)} ({len(filtered)})</div>", unsafe_allow_html=True)
+    with p_col3:
+        if st.button(ui_get(lang_code, "next_page"), key=skey("sec0", "next_btn"), disabled=(st.session_state[page_key] >= tot_pages - 1), use_container_width=True):
+            st.session_state[page_key] = min(tot_pages - 1, st.session_state[page_key] + 1)
             st.rerun()
 
-    start_i = st.session_state[p_key] * page_size
-    page_rows = rows[start_i:start_i + page_size]
+    start_i = st.session_state[page_key] * page_size
+    page_items = filtered[start_i:start_i + page_size]
 
     used_img_urls = set()
-    prec_map = ui_get(lang_code, "prec_map", UI["fr"]["prec_map"])
-    unv_lbl = ui_get(lang_code, "unverified_coords_lbl")
+    for c_group in CATEGORY_ORDER:
+        grp_items = [x for x in page_items if x.get("category") == c_group]
+        if not grp_items:
+            continue
+        grp_label = ui_get(lang_code, "cats", {}).get(c_group, c_group)
+        st.markdown(f'<div class="cat-section-header" dir="{content_dir}"><span>{html.escape(grp_label)}</span><span>{len(grp_items)}</span></div>', unsafe_allow_html=True)
+        for local_i, r in enumerate(grp_items):
+            global_i = start_i + local_i
+            raw_t = str(r.get("title") or "")
+            raw_f = str(r.get("fact") or "")
+            raw_s = str(r.get("sources") or "")
+            t_disp = ensure_display_title(raw_t, site_dict=r, active_lang_code=lang_code, fallback_idx=global_i + 1)
+            f_disp = decode_and_clean_text(raw_f, 1500, active_lang_code=lang_code)
+            s_disp = decode_and_clean_text(raw_s, 400, active_lang_code=lang_code)
+            if _needs_target_language(f_disp, lang_code):
+                f_disp = _native_fallback_text(f_disp, lang_code)
+            if _needs_target_language(s_disp, lang_code):
+                s_disp = _native_fallback_text(s_disp, lang_code)
 
-    for idx_r, r in enumerate(page_rows):
-        global_idx = start_i + idx_r
-        # #5: allow_ai=True uniquement sur les 6 fiches de la page courante
-        t_loc, f_loc, src_loc, tif_loc, tar_loc = localize_site_entry(
-            r.get("title", ""), r.get("fact", ""), r.get("sources", ""),
-            lang_code, ui_get(lang_code, "name", "Français"), GEMINI_KEY,
-            r.get("tifinagh", ""), r.get("tarifit", ""), _key_sig=KEY_SIG, allow_ai=bool(GEMINI_KEY),
-        )
-        t_final = ensure_display_title(t_loc, site_dict=r, active_lang_code=lang_code, fallback_idx=global_idx + 1)
-        cat_lbl = cats_dict.get(r.get("category", "zenata"), r.get("category", ""))
-        lat_v, lon_v = sanitize_coords(r.get("lat"), r.get("lon"))
-        maps_url = build_maps_link(lat_v, lon_v)
+            toggle_k = f"site_open_{c_group}_{global_i}_{stable_key_id((raw_t, r.get('lat', ''), r.get('lon', ''), lang_code))}"
+            is_open = render_title_toggle(t_disp, toggle_k, badge_txt=grp_label)
+            if is_open:
+                v_lat, v_lon = extract_verified_coords(r)
+                prec_k = normalize_precision(r.get("loc_precision"))
+                prec_txt = ui_get(lang_code, "prec_map", {}).get(prec_k, prec_k)
+                coords_txt = f"{v_lat:.4f}, {v_lon:.4f} ({prec_txt})" if (v_lat is not None and v_lon is not None) else ui_get(lang_code, "unverified_coords_lbl")
 
-        prec_key = normalize_precision(r.get("loc_precision"))
-        prec_txt = prec_map.get(prec_key, prec_key)
-        coord_display = f"{lat_v:.4f}, {lon_v:.4f} — {prec_txt}" if (lat_v is not None and lon_v is not None) else unv_lbl
-
-        meta_list = [
-            (ui_get(lang_code, "loc_prec_lbl"), coord_display),
-            (ui_get(lang_code, "sources_lbl"), src_loc),
-        ]
-        if tif_loc:
-            meta_list.append((ui_get(lang_code, "tif_lbl"), tif_loc))
-        if tar_loc:
-            meta_list.append((ui_get(lang_code, "tarifit_lbl"), tar_loc))
-
-        render_styled_card(
-            title_txt=t_final,
-            body_txt=f_loc,
-            badge_txt=cat_lbl,
-            meta_lines=meta_list,
-            border_color="#d97706" if r.get("category") == "fortress" else "#0284c7",
-        )
-
-        img_url = pick_unique_site_image(r.get("img_query", ""), r.get("title", t_final), used_img_urls)
-        if img_url:
-            st.image(img_url, caption=t_final, use_container_width=True)
-
-        ac_a, ac_b, ac_c = st.columns([1.4, 1.4, 1.2])
-        with ac_a:
-            render_ondemand_audio(f"{t_final}. {f_loc}", ui_get(lang_code, "tts", "fr"), f"site_aud_{global_idx}", ui_get(lang_code, "audio_btn"))
-        with ac_b:
-            if maps_url:
-                st.link_button("🗺️ Maps", maps_url, use_container_width=True)
-        with ac_c:
-            sh_key = skey("map", f"share_open_{global_idx}")
-            if st.button(ui_get(lang_code, "share_toggle_btn"), key=skey("map", f"share_btn_{global_idx}"), use_container_width=True):
-                st.session_state[sh_key] = not bool(st.session_state.get(sh_key, False))
-                st.rerun()
-        if st.session_state.get(sh_key):
-            share_txt = f"{t_final} — {f_loc}" + (f" ({maps_url})" if maps_url else "")
-            st.code(share_txt, language=None)
-
-    st.markdown("---")
-    st.markdown(f"### {wrap_latin_spans(html.escape(ui_get(lang_code, 'export_lbl')))}")
-    exp_fmt = st.selectbox("Format", ["JSON", "CSV", "TXT"], key=skey("map", "exp_fmt"), label_visibility="collapsed")
-    exp_data, exp_mime, exp_fname = build_export_payload(rows, exp_fmt, doc_lang_code=lang_code)
-    st.download_button(
-        f"{ui_get(lang_code, 'export_lbl')} ({exp_fmt})",
-        data=exp_data,
-        file_name=exp_fname,
-        mime=exp_mime,
-        key=skey("map", "exp_dl"),
-        use_container_width=True,
-    )
-
-# =====================================================================
-# 1. ACADEMIC DEFENDER (AUDIO & TEXT)
-# =====================================================================
-elif active_sec == nav_list[1]:
-    msg_key = f"messages_{lang_code}"
-    if msg_key not in st.session_state:
-        st.session_state[msg_key] = []
-
-    for m_idx, m in enumerate(st.session_state[msg_key]):
-        role = m.get("role", "assistant")
-        content_txt = decode_and_clean_text(m.get("content", ""), 12000, active_lang_code=lang_code)
-        with st.chat_message(role):
-            st.markdown(markdown_to_safe_html(content_txt, lang_code), unsafe_allow_html=True)
-            if role == "assistant":
-                render_ondemand_audio(content_txt, ui_get(lang_code, "tts", "fr"), f"chat_{m_idx}", ui_get(lang_code, "audio_btn"))
-                render_document_download(
-                    title_text=active_sec,
-                    body_text=content_txt,
-                    doc_lang_code=lang_code,
-                    base_filename="academic_defender",
-                    key_prefix=f"chat_dl_{m_idx}",
+                meta = [
+                    (ui_get(lang_code, "loc_prec_lbl"), coords_txt),
+                    (ui_get(lang_code, "tarifit_lbl"), "" if lang_code == "ar" else r.get("tarifit", "")),
+                    (ui_get(lang_code, "sources_lbl"), s_disp),
+                ]
+                render_styled_card(
+                    title_txt=t_disp,
+                    body_txt=f_disp,
+                    badge_txt=grp_label,
+                    meta_lines=meta,
                 )
 
-    prompt_val = st.chat_input(ui_get(lang_code, "chat_ph"), key=skey("chat", "input"))
-    if prompt_val:
-        clean_q = decode_and_clean_text(prompt_val, 2000, active_lang_code=lang_code)
-        st.session_state[msg_key].append({"role": "user", "content": clean_q})
+                img_u = pick_unique_site_image(r.get("img_query", ""), r.get("title", ""), used_img_urls)
+                if img_u:
+                    try:
+                        st.image(img_u, caption=t_disp, use_container_width=True)
+                    except Exception as exc:
+                        logger.debug("Affichage image '%s' ignoré : %s", img_u, exc)
+
+                m_link = build_maps_link(v_lat, v_lon)
+                a_c1, a_c2, a_c3 = st.columns([2, 1.3, 1.3])
+                with a_c1:
+                    render_ondemand_audio(f"{t_disp}. {f_disp}", ui_get(lang_code, "tts", "fr"), f"site_{global_i}_{stable_key_id((raw_t, lang_code))}", f"🔊 {ui_get(lang_code, 'audio_btn')}")
+                with a_c2:
+                    render_compact_share(f"site_{global_i}_{stable_key_id((raw_t, lang_code))}", t_disp, f_disp, share_url)
+                with a_c3:
+                    if m_link:
+                        st.link_button("🗺️ Map", url=m_link, use_container_width=True)
+
+elif section_idx == 1:
+    st.subheader(nav_items[1])
+    msg_state_key = f"messages_{lang_code}"
+    if msg_state_key not in st.session_state:
+        st.session_state[msg_state_key] = []
+    for m in st.session_state[msg_state_key]:
+        with st.chat_message(m["role"]):
+            st.markdown(markdown_to_safe_html(m["content"], lang_code), unsafe_allow_html=True)
+
+    prompt_q = st.chat_input(ui_get(lang_code, "chat_ph"))
+    if prompt_q:
+        clean_q = decode_and_clean_text(prompt_q, 2000, active_lang_code=lang_code)
+        st.session_state[msg_state_key].append({"role": "user", "content": clean_q})
         with st.chat_message("user"):
             st.markdown(markdown_to_safe_html(clean_q, lang_code), unsafe_allow_html=True)
 
-        if not GEMINI_KEY:
-            reply_txt = ui_get(lang_code, "api_missing")
-        else:
-            kb_ctx = "\n".join(
-                f"- {r.get('title', '')}: {r.get('fact', '')} [{r.get('sources', '')}]"
-                for r in all_kb[:16]
+        with st.spinner(ui_get(lang_code, "loading_lbl")):
+            kb_summary = "\n".join(
+                f"- {ensure_display_title(x.get('title'), site_dict=x, active_lang_code=lang_code)}: {decode_and_clean_text(x.get('fact', ''), 240, active_lang_code=lang_code)} [{decode_and_clean_text(x.get('sources', ''), 120, active_lang_code=lang_code)}]"
+                for x in FULL_KB[:16]
             )
-            sys_prompt = (
-                f"You are the Academic Defender of Greater Rif (from east of Oran via south of Fez and Meknes to the Atlantic), "
-                f"Amejjaou, the Mauri kingdoms, and Amazigh heritage. Answer rigorously in {ui_get(lang_code, 'name', 'Français')} ({lang_code}) "
-                f"using archaeological, genetic, and historical sources.\n\nArchive context:\n{kb_ctx}\n\nQuestion: {clean_q}"
-            )
+            ans = ask_gemini(
+                f"You are an academic defender of Rifian, Amejjaou, Mauri, and Amazigh history.\n"
+                f"Answer strictly and exclusively in {ui_get(lang_code, 'name')} ({lang_code}).\n"
+                f"Reference archive:\n{kb_summary}\n\nQuestion:\n{clean_q}",
+                gemini_key,
+            ) or ui_get(lang_code, "api_missing" if not gemini_key else "req_error")
+            ans_clean = decode_and_clean_text(ans, 12000, active_lang_code=lang_code)
+
+        st.session_state[msg_state_key].append({"role": "assistant", "content": ans_clean})
+        with st.chat_message("assistant"):
+            st.markdown(markdown_to_safe_html(ans_clean, lang_code), unsafe_allow_html=True)
+            render_ondemand_audio(ans_clean, ui_get(lang_code, "tts", "fr"), f"chat_{len(st.session_state[msg_state_key])}", f"🔊 {ui_get(lang_code, 'audio_btn')}")
+
+elif section_idx == 2:
+    st.subheader(nav_items[2])
+    claim_txt = st.text_area(ui_get(lang_code, "audit_label"), key=skey("sec2", "claim_txt"))
+    if st.button(ui_get(lang_code, "audit_btn"), key=skey("sec2", "audit_btn"), use_container_width=True):
+        if claim_txt.strip():
             with st.spinner(ui_get(lang_code, "loading_lbl")):
-                ans, err_s = ask_gemini(sys_prompt, GEMINI_KEY, return_error=True)
-            reply_txt = decode_and_clean_text(ans, 12000, active_lang_code=lang_code) if ans else f"{ui_get(lang_code, 'req_error')} ({err_s})"
+                res_aud = ask_gemini(
+                    f"Audit and dismantle historical or archaeological distortions in this claim regarding Rif, Amejjaou, Mauri, or Amazigh heritage. "
+                    f"Write strictly and exclusively in {ui_get(lang_code, 'name')} ({lang_code}) using clear headings and bullet points.\n\nClaim:\n{claim_txt.strip()}",
+                    gemini_key,
+                ) or ui_get(lang_code, "api_missing" if not gemini_key else "req_error")
+            st.session_state[f"last_audit_txt_{lang_code}"] = decode_and_clean_text(res_aud, 16000, active_lang_code=lang_code)
+    aud_store = st.session_state.get(f"last_audit_txt_{lang_code}", "")
+    if aud_store:
+        render_styled_card(title_txt=nav_items[2], body_txt=aud_store, border_color="#0f766e")
+        render_ondemand_audio(aud_store, ui_get(lang_code, "tts", "fr"), "audit_res", f"🔊 {ui_get(lang_code, 'audio_btn')}")
+        render_document_download(nav_items[2], aud_store, doc_lang_code=lang_code, base_filename="audit_report", key_prefix="dl_audit")
 
-        st.session_state[msg_key].append({"role": "assistant", "content": reply_txt})
-        st.rerun()
+elif section_idx == 3:
+    st.subheader(nav_items[3])
+    d_types = list(ui_get(lang_code, "dossier_types", UI["fr"]["dossier_types"]))
+    d_langs = list(ui_get(lang_code, "dossier_langs", UI["fr"]["dossier_langs"]))
+    site_choices = [ensure_display_title(x.get("title"), site_dict=x, active_lang_code=lang_code, fallback_idx=i + 1) for i, x in enumerate(FULL_KB)]
 
-# =====================================================================
-# 2. MISINFORMATION & DISTORTION RADAR
-# =====================================================================
-elif active_sec == nav_list[2]:
-    aud_txt = st.text_area(ui_get(lang_code, "audit_label"), "", height=130, key=skey("audit", "input"))
-    last_aud_key = f"last_audit_txt_{lang_code}"
-    if st.button(ui_get(lang_code, "audit_btn"), key=skey("audit", "btn")):
-        if not GEMINI_KEY:
-            st.warning(ui_get(lang_code, "api_missing"))
-        elif aud_txt.strip():
-            with st.spinner(ui_get(lang_code, "loading_lbl")):
-                res = ask_gemini(
-                    f"Audit and scientifically refute historical/archaeological distortions in the following claim regarding "
-                    f"Amazigh history, the Mauri, or Greater Rif (east of Oran via south of Fez and Meknes to the Atlantic). "
-                    f"Write strictly in {ui_get(lang_code, 'name', 'Français')} ({lang_code}):\n\n{aud_txt.strip()}",
-                    GEMINI_KEY,
-                )
-            st.session_state[last_aud_key] = decode_and_clean_text(res or ui_get(lang_code, "req_error"), 12000, active_lang_code=lang_code)
-    if st.session_state.get(last_aud_key):
-        render_styled_card(title_txt=active_sec, body_txt=st.session_state[last_aud_key], border_color="#dc2626")
-        render_ondemand_audio(st.session_state[last_aud_key], ui_get(lang_code, "tts", "fr"), "audit_out", ui_get(lang_code, "audio_btn"))
-        render_document_download(active_sec, st.session_state[last_aud_key], doc_lang_code=lang_code, base_filename="audit_report", key_prefix="audit_dl")
+    d_col1, d_col2, d_col3 = st.columns(3)
+    with d_col1:
+        sel_dtype = st.selectbox("Type", options=d_types, key=skey("sec3", "dtype"), label_visibility="collapsed")
+    with d_col2:
+        sel_site_idx = st.selectbox("Site", options=list(range(len(site_choices))), format_func=lambda i: site_choices[i], key=skey("sec3", "site"), label_visibility="collapsed")
+    with d_col3:
+        sel_dlang = st.selectbox("Lang", options=d_langs, key=skey("sec3", "dlang"), label_visibility="collapsed")
 
-# =====================================================================
-# 3. UNESCO & UN DOSSIER GENERATOR
-# =====================================================================
-elif active_sec == nav_list[3]:
-    d_types = ui_get(lang_code, "dossier_types", UI["fr"]["dossier_types"])
-    d_langs = ui_get(lang_code, "dossier_langs", UI["fr"]["dossier_langs"])
-    site_titles = [
-        ensure_display_title(r.get("title"), site_dict=r, active_lang_code=lang_code, fallback_idx=i + 1)
-        for i, r in enumerate(all_kb)
-    ]
+    if st.button(f"📄 {nav_items[3]}", key=skey("sec3", "gen_btn"), use_container_width=True):
+        target_s = FULL_KB[sel_site_idx]
+        with st.spinner(ui_get(lang_code, "loading_lbl")):
+            body_out = ask_gemini(
+                f"Draft a formal institutional dossier of type '{sel_dtype}' in language '{sel_dlang}' for the heritage site:\n"
+                f"Title: {ensure_display_title(target_s.get('title'), site_dict=target_s, active_lang_code=lang_code)}\n"
+                f"Fact: {target_s.get('fact', '')}\n"
+                f"Sources: {target_s.get('sources', '')}\n"
+                f"Use structured headings and clear paragraphs strictly in {sel_dlang}.",
+                gemini_key,
+            ) or ui_get(lang_code, "api_missing" if not gemini_key else "req_error")
+        st.session_state[f"last_dossier_title_{lang_code}"] = f"{sel_dtype} — {site_choices[sel_site_idx]}"
+        st.session_state[f"last_dossier_body_{lang_code}"] = decode_and_clean_text(body_out, 28000, active_lang_code=lang_code)
 
-    dt_sel = st.selectbox("Type", list(d_types), key=skey("dos", "type"), label_visibility="collapsed")
-    ds_sel = st.selectbox("Site", site_titles, key=skey("dos", "site"), label_visibility="collapsed")
-    dl_sel = st.selectbox("Language", list(d_langs), key=skey("dos", "lang"), label_visibility="collapsed")
+    d_title_s = st.session_state.get(f"last_dossier_title_{lang_code}", "")
+    d_body_s = st.session_state.get(f"last_dossier_body_{lang_code}", "")
+    if d_body_s:
+        render_styled_card(title_txt=d_title_s, body_txt=d_body_s, border_color="#1d4ed8")
+        render_document_download(d_title_s, d_body_s, doc_lang_code=lang_code, base_filename="unesco_un_dossier", key_prefix="dl_dossier")
 
-    last_dt_key = f"last_dossier_title_{lang_code}"
-    last_db_key = f"last_dossier_body_{lang_code}"
+elif section_idx == 4:
+    st.subheader(nav_items[4])
+    doc_sites = [ensure_display_title(x.get("title"), site_dict=x, active_lang_code=lang_code, fallback_idx=i + 1) for i, x in enumerate(FULL_KB)]
+    doc_durs = list(ui_get(lang_code, "durations", UI["fr"]["durations"]))
+    dc1, dc2 = st.columns(2)
+    with dc1:
+        doc_s_idx = st.selectbox("Site", options=list(range(len(doc_sites))), format_func=lambda i: doc_sites[i], key=skey("sec4", "site"), label_visibility="collapsed")
+    with dc2:
+        doc_dur = st.selectbox("Duration", options=doc_durs, key=skey("sec4", "dur"), label_visibility="collapsed")
 
-    if st.button(active_sec, key=skey("dos", "gen_btn")):
-        if not GEMINI_KEY:
-            st.warning(ui_get(lang_code, "api_missing"))
-        else:
-            with st.spinner(ui_get(lang_code, "loading_lbl")):
-                raw_d = ask_gemini(
-                    f"Draft an authoritative institutional dossier for: '{dt_sel}' concerning '{ds_sel}' "
-                    f"(Greater Rif, Amejjaou, Mauri kingdoms, Amazigh heritage). "
-                    f"Write strictly in {dl_sel} (interface language: {ui_get(lang_code, 'name', 'Français')}). "
-                    f"Include executive summary, archaeological/historical evidence, and institutional recommendations.",
-                    GEMINI_KEY,
-                )
-            st.session_state[last_dt_key] = f"{dt_sel} — {ds_sel}"
-            st.session_state[last_db_key] = decode_and_clean_text(raw_d or ui_get(lang_code, "req_error"), 24000, active_lang_code=lang_code)
+    if st.button(f"🎬 {nav_items[4]}", key=skey("sec4", "gen_btn"), use_container_width=True):
+        s_obj = FULL_KB[doc_s_idx]
+        with st.spinner(ui_get(lang_code, "loading_lbl")):
+            scr = ask_gemini(
+                f"Write a documentary script ({doc_dur}) strictly and exclusively in {ui_get(lang_code, 'name')} ({lang_code}) about:\n"
+                f"{ensure_display_title(s_obj.get('title'), site_dict=s_obj, active_lang_code=lang_code)} — {s_obj.get('fact', '')} [{s_obj.get('sources', '')}].\n"
+                f"Include narrator lines and visual scene notes clearly separated.",
+                gemini_key,
+            ) or ui_get(lang_code, "api_missing" if not gemini_key else "req_error")
+        st.session_state[f"last_doc_title_{lang_code}"] = f"{doc_sites[doc_s_idx]} ({doc_dur})"
+        st.session_state[f"last_doc_script_{lang_code}"] = decode_and_clean_text(scr, 24000, active_lang_code=lang_code)
 
-    if st.session_state.get(last_db_key):
-        render_styled_card(
-            title_txt=st.session_state.get(last_dt_key, active_sec),
-            body_txt=st.session_state[last_db_key],
-            border_color="#1d4ed8",
-        )
-        render_ondemand_audio(st.session_state[last_db_key], ui_get(lang_code, "tts", "fr"), "dos_out", ui_get(lang_code, "audio_btn"))
-        render_document_download(
-            title_text=st.session_state.get(last_dt_key, active_sec),
-            body_text=st.session_state[last_db_key],
-            doc_lang_code=lang_code,
-            base_filename="unesco_un_dossier",
-            key_prefix="dos_dl",
-        )
+    doc_t_s = st.session_state.get(f"last_doc_title_{lang_code}", "")
+    doc_b_s = st.session_state.get(f"last_doc_script_{lang_code}", "")
+    if doc_b_s:
+        render_styled_card(title_txt=doc_t_s, body_txt=doc_b_s, border_color="#0f766e")
+        render_ondemand_audio(doc_b_s, ui_get(lang_code, "tts", "fr"), "doc_script", f"🔊 {ui_get(lang_code, 'audio_btn')}")
+        render_document_download(doc_t_s, doc_b_s, doc_lang_code=lang_code, base_filename="documentary_script", key_prefix="dl_doc_script")
 
-# =====================================================================
-# 4. DOCUMENTARY DIRECTOR
-# =====================================================================
-elif active_sec == nav_list[4]:
-    durs = ui_get(lang_code, "durations", UI["fr"]["durations"])
-    site_titles = [
-        ensure_display_title(r.get("title"), site_dict=r, active_lang_code=lang_code, fallback_idx=i + 1)
-        for i, r in enumerate(all_kb)
-    ]
-    doc_site = st.selectbox("Site", site_titles, key=skey("doc", "site"), label_visibility="collapsed")
-    doc_dur = st.selectbox("Duration", list(durs), key=skey("doc", "dur"), label_visibility="collapsed")
-
-    last_doct_key = f"last_doc_title_{lang_code}"
-    last_docs_key = f"last_doc_script_{lang_code}"
-
-    if st.button(active_sec, key=skey("doc", "gen_btn")):
-        if not GEMINI_KEY:
-            st.warning(ui_get(lang_code, "api_missing"))
-        else:
-            with st.spinner(ui_get(lang_code, "loading_lbl")):
-                raw_s = ask_gemini(
-                    f"Write a documentary script ({doc_dur}) about '{doc_site}' within Greater Rif, Amejjaou, "
-                    f"Mauri history, and Amazigh continuity. Write strictly in {ui_get(lang_code, 'name', 'Français')} ({lang_code}) "
-                    f"with scene cues, narration, and archival visuals.",
-                    GEMINI_KEY,
-                )
-            st.session_state[last_doct_key] = f"{doc_site} ({doc_dur})"
-            st.session_state[last_docs_key] = decode_and_clean_text(raw_s or ui_get(lang_code, "req_error"), 20000, active_lang_code=lang_code)
-
-    if st.session_state.get(last_docs_key):
-        render_styled_card(
-            title_txt=st.session_state.get(last_doct_key, active_sec),
-            body_txt=st.session_state[last_docs_key],
-            border_color="#0f766e",
-        )
-        render_ondemand_audio(st.session_state[last_docs_key], ui_get(lang_code, "tts", "fr"), "doc_out", ui_get(lang_code, "audio_btn"))
-        render_document_download(
-            title_text=st.session_state.get(last_doct_key, active_sec),
-            body_text=st.session_state[last_docs_key],
-            doc_lang_code=lang_code,
-            base_filename="documentary_script",
-            key_prefix="doc_dl",
-        )
-
-# =====================================================================
-# 5. MEMORY SHIELD (DEBUNKING MYTHS)
-# =====================================================================
-elif active_sec == nav_list[5]:
-    # #14: Support explicite de ar, fr, et traduction mise en cache pour en, es, nl, de, zgh
-    if lang_code == "ar":
-        myths_src = AR_MYTH_BUSTERS
-    elif lang_code == "fr":
-        myths_src = FR_MYTH_BUSTERS
-    else:
-        myths_src = MYTH_BUSTERS
-
-    for idx_mb, mb in enumerate(myths_src):
+elif section_idx == 5:
+    st.subheader(nav_items[5])
+    myths_src = AR_MYTH_BUSTERS if lang_code == "ar" else (FR_MYTH_BUSTERS if lang_code == "fr" else MYTH_BUSTERS)
+    for m_idx, mb in enumerate(myths_src):
         m_txt = decode_and_clean_text(mb["myth"], 400, active_lang_code=lang_code)
-        f_txt = decode_and_clean_text(mb["fact"], 2000, active_lang_code=lang_code)
+        f_txt = decode_and_clean_text(mb["fact"], 1400, active_lang_code=lang_code)
         s_txt = decode_and_clean_text(mb["sources"], 400, active_lang_code=lang_code)
-        if lang_code not in ("ar", "fr", "en"):
-            m_txt = translate_ui_block(m_txt, lang_code, ui_get(lang_code, "name", "Français"), GEMINI_KEY, _key_sig=KEY_SIG)
-            f_txt = translate_ui_block(f_txt, lang_code, ui_get(lang_code, "name", "Français"), GEMINI_KEY, _key_sig=KEY_SIG)
-            s_txt = translate_ui_block(s_txt, lang_code, ui_get(lang_code, "name", "Français"), GEMINI_KEY, _key_sig=KEY_SIG)
-
         render_styled_card(
             title_txt=m_txt,
             body_txt=f_txt,
             badge_txt=ui_get(lang_code, "myth_lbl"),
-            meta_lines=[(ui_get(lang_code, "fact_lbl"), f_txt), (ui_get(lang_code, "sources_lbl"), s_txt)],
+            footer_html=f"{ui_get(lang_code, 'sources_lbl')}: {s_txt}",
             border_color="#dc2626",
         )
-        render_ondemand_audio(f"{m_txt}. {f_txt}", ui_get(lang_code, "tts", "fr"), f"myth_{idx_mb}", ui_get(lang_code, "audio_btn"))
+        render_ondemand_audio(f"{m_txt}. {f_txt}", ui_get(lang_code, "tts", "fr"), f"myth_{m_idx}", f"🔊 {ui_get(lang_code, 'audio_btn')}")
 
-# =====================================================================
-# 6. ACADEMIC CITATIONS
-# =====================================================================
-elif active_sec == nav_list[6]:
-    if lang_code == "ar":
-        cits_src = AR_ACADEMIC_CITATIONS
-    elif lang_code == "fr":
-        cits_src = FR_ACADEMIC_CITATIONS
-    else:
-        cits_src = ACADEMIC_CITATIONS
-
-    for idx_c, c_item in enumerate(cits_src):
-        t_c = decode_and_clean_text(c_item["topic"], 300, active_lang_code=lang_code)
-        if lang_code not in ("ar", "fr", "en"):
-            t_c = translate_ui_block(t_c, lang_code, ui_get(lang_code, "name", "Français"), GEMINI_KEY, _key_sig=KEY_SIG)
+elif section_idx == 6:
+    st.subheader(nav_items[6])
+    cits_src = AR_ACADEMIC_CITATIONS if lang_code == "ar" else (FR_ACADEMIC_CITATIONS if lang_code == "fr" else ACADEMIC_CITATIONS)
+    for c_idx, cit in enumerate(cits_src):
+        c_top = decode_and_clean_text(cit["topic"], 300, active_lang_code=lang_code)
+        c_apa = decode_and_clean_text(cit["apa"], 900, active_lang_code=lang_code)
+        c_bib = decode_and_clean_text(cit["bibtex"], 1400, active_lang_code=lang_code)
         render_styled_card(
-            title_txt=t_c,
-            body_txt=f"**APA:** {c_item['apa']}",
-            badge_txt="APA / BibTeX",
+            title_txt=c_top,
+            body_txt=f"**APA:** {c_apa}\n\n```bibtex\n{c_bib}\n```",
             border_color="#1e3a8a",
         )
-        st.code(c_item["bibtex"], language="bibtex")
+        render_document_download(c_top, f"{c_apa}\n\n{c_bib}", doc_lang_code=lang_code, base_filename=f"citation_{c_idx + 1}", key_prefix=f"dl_cit_{c_idx}")
 
-    st.markdown("---")
-    site_titles = [
-        ensure_display_title(r.get("title"), site_dict=r, active_lang_code=lang_code, fallback_idx=i + 1)
-        for i, r in enumerate(all_kb)
-    ]
-    sel_cite_site = st.selectbox("Site", site_titles, key=skey("cite", "site_sel"), label_visibility="collapsed")
-    if st.button(ui_get(lang_code, "cite_site_btn"), key=skey("cite", "gen_btn")):
-        if not GEMINI_KEY:
-            st.warning(ui_get(lang_code, "api_missing"))
-        else:
-            with st.spinner(ui_get(lang_code, "loading_lbl")):
-                c_out = ask_gemini(
-                    f"Generate an academic APA and BibTeX citation entry for the heritage site '{sel_cite_site}' "
-                    f"in {ui_get(lang_code, 'name', 'Français')} ({lang_code}).",
-                    GEMINI_KEY,
-                )
-            if c_out:
-                render_styled_card(title_txt=sel_cite_site, body_txt=c_out, border_color="#0284c7")
+    site_cit_opts = [ensure_display_title(x.get("title"), site_dict=x, active_lang_code=lang_code, fallback_idx=i + 1) for i, x in enumerate(FULL_KB)]
+    sel_cit_idx = st.selectbox(ui_get(lang_code, "cite_site_btn"), options=list(range(len(site_cit_opts))), format_func=lambda i: site_cit_opts[i], key=skey("sec6", "site_sel"), label_visibility="collapsed")
+    if st.button(ui_get(lang_code, "cite_site_btn"), key=skey("sec6", "site_btn"), use_container_width=True):
+        s_row = FULL_KB[sel_cit_idx]
+        with st.spinner(ui_get(lang_code, "loading_lbl")):
+            cit_gen = ask_gemini(
+                f"Generate a formal academic citation and archive reference strictly in {ui_get(lang_code, 'name')} ({lang_code}) for:\n"
+                f"Title: {ensure_display_title(s_row.get('title'), site_dict=s_row, active_lang_code=lang_code)}\n"
+                f"Sources: {s_row.get('sources', '')}\n"
+                f"Fact: {s_row.get('fact', '')}",
+                gemini_key,
+            ) or f"{ensure_display_title(s_row.get('title'), site_dict=s_row, active_lang_code=lang_code)} ({s_row.get('sources', '')})"
+        render_styled_card(title_txt=site_cit_opts[sel_cit_idx], body_txt=cit_gen, border_color="#0284c7")
 
-# =====================================================================
-# 7. INTERACTIVE HERITAGE QUIZ
-# =====================================================================
-elif active_sec == nav_list[7]:
+elif section_idx == 7:
+    st.subheader(nav_items[7])
     q_store_key = f"quiz_item_{lang_code}"
-    q_res_key = f"quiz_result_{lang_code}"
-
-    if st.button(ui_get(lang_code, "quiz_gen_btn"), key=skey("quiz", "gen_btn")):
-        if not GEMINI_KEY:
-            st.warning(ui_get(lang_code, "api_missing"))
-        else:
-            with st.spinner(ui_get(lang_code, "loading_lbl")):
-                raw_q = ask_gemini(
-                    f"Create one multiple-choice heritage question (4 options: A, B, C, D) about Greater Rif, "
-                    f"Amejjaou, Mauri kingdoms, or Amazigh archaeology in {ui_get(lang_code, 'name', 'Français')} ({lang_code}). "
-                    f"Return ONLY valid JSON: {{\"question\": \"...\", \"options\": [\"...\", \"...\", \"...\", \"...\"], \"answer\": \"...\", \"explanation\": \"...\"}}.",
-                    GEMINI_KEY,
-                )
-            parsed_q = parse_json_loose(raw_q)
-            if parsed_q and parsed_q.get("question") and isinstance(parsed_q.get("options"), list) and len(parsed_q["options"]) >= 2:
-                st.session_state[q_store_key] = scrub_nested_strings(parsed_q, active_lang_code=lang_code)
-                st.session_state[q_res_key] = None
+    if st.button(ui_get(lang_code, "quiz_gen_btn"), key=skey("sec7", "gen_btn"), use_container_width=True):
+        with st.spinner(ui_get(lang_code, "loading_lbl")):
+            q_raw = ask_gemini(
+                f"Create one multiple-choice heritage question strictly and exclusively in {ui_get(lang_code, 'name')} ({lang_code}) "
+                f"about Rif, Amejjaou, Mauri, or Amazigh prehistory/history. "
+                f"Return ONLY valid JSON: {{\"question\": \"...\", \"options\": [\"...\", \"...\", \"...\", \"...\"], \"answer\": \"exact option text\", \"explanation\": \"...\"}}.",
+                gemini_key,
+            )
+            q_parsed = parse_json_loose(q_raw)
+            if q_parsed and isinstance(q_parsed.get("options"), list) and len(q_parsed["options"]) >= 2:
+                st.session_state[q_store_key] = q_parsed
             else:
-                st.warning(ui_get(lang_code, "req_error"))
+                st.warning(ui_get(lang_code, "api_missing" if not gemini_key else "req_error"))
 
-    cur_q = st.session_state.get(q_store_key)
-    if isinstance(cur_q, dict) and cur_q.get("question"):
-        q_text = decode_and_clean_text(cur_q["question"], 600, active_lang_code=lang_code)
-        opts_clean = [decode_and_clean_text(str(o), 300, active_lang_code=lang_code) for o in cur_q["options"]]
-        render_styled_card(title_txt=q_text, badge_txt=active_sec, border_color="#0284c7")
-        chosen_opt = st.radio(ui_get(lang_code, "quiz_opt_lbl"), opts_clean, key=skey("quiz", "choice"))
-        if st.button(ui_get(lang_code, "quiz_verify_btn"), key=skey("quiz", "verify_btn")):
-            # #14: active_lang_code=lang_code dans _norm_answer
-            is_ok = _norm_answer(chosen_opt, lang_code) == _norm_answer(cur_q.get("answer", ""), lang_code)
-            st.session_state[q_res_key] = is_ok
+    q_obj = st.session_state.get(q_store_key)
+    if isinstance(q_obj, dict) and q_obj.get("question"):
+        q_txt = decode_and_clean_text(q_obj["question"], 600, active_lang_code=lang_code)
+        opts_list = [decode_and_clean_text(str(o), 300, active_lang_code=lang_code) for o in q_obj.get("options", []) if str(o).strip()]
+        chosen_opt = st.radio(ui_get(lang_code, "quiz_opt_lbl"), options=opts_list, key=skey("sec7", "opt_sel"))
+        if st.button(ui_get(lang_code, "quiz_verify_btn"), key=skey("sec7", "ver_btn"), use_container_width=True):
+            is_ok = _norm_answer(chosen_opt, lang_code) == _norm_answer(q_obj.get("answer", ""), lang_code)
+            exp_txt = decode_and_clean_text(str(q_obj.get("explanation") or q_obj.get("answer") or ""), 1200, active_lang_code=lang_code)
+            render_styled_card(
+                title_txt="✅" if is_ok else "ℹ️",
+                body_txt=exp_txt,
+                border_color="#15803d" if is_ok else "#d97706",
+            )
 
-        if st.session_state.get(q_res_key) is True:
-            st.success("✅")
-        elif st.session_state.get(q_res_key) is False:
-            st.error("❌")
+elif section_idx == 8:
+    st.subheader(nav_items[8])
+    tl_src = AR_COSMIC_TIMELINE if lang_code == "ar" else (FR_COSMIC_TIMELINE if lang_code == "fr" else COSMIC_TIMELINE)
+    for t_idx, ev in enumerate(tl_src):
+        era_s = decode_and_clean_text(ev["era"], 120, active_lang_code=lang_code)
+        tit_s = decode_and_clean_text(ev["title"], 260, active_lang_code=lang_code)
+        det_s = decode_and_clean_text(ev["detail"], 1400, active_lang_code=lang_code)
+        render_styled_card(title_txt=tit_s, body_txt=det_s, badge_txt=era_s, border_color="#0f766e")
 
-        # #14: Nettoyage/décodage de answer et explanation via decode_and_clean_text
-        if st.session_state.get(q_res_key) is not None:
-            ans_clean = decode_and_clean_text(str(cur_q.get("answer", "")), 400, active_lang_code=lang_code)
-            exp_clean = decode_and_clean_text(str(cur_q.get("explanation", "")), 1500, active_lang_code=lang_code)
-            render_styled_card(title_txt=ans_clean, body_txt=exp_clean, border_color="#0f766e")
-
-# =====================================================================
-# 8. CIVILIZATIONAL TIMELINE
-# =====================================================================
-elif active_sec == nav_list[8]:
-    if lang_code == "ar":
-        tl_src = AR_COSMIC_TIMELINE
-    elif lang_code == "fr":
-        tl_src = FR_COSMIC_TIMELINE
-    else:
-        tl_src = COSMIC_TIMELINE
-
-    for idx_t, ev in enumerate(tl_src):
-        era_t = decode_and_clean_text(ev["era"], 120, active_lang_code=lang_code)
-        tit_t = decode_and_clean_text(ev["title"], 300, active_lang_code=lang_code)
-        det_t = decode_and_clean_text(ev["detail"], 1500, active_lang_code=lang_code)
-        if lang_code not in ("ar", "fr", "en"):
-            era_t = translate_ui_block(era_t, lang_code, ui_get(lang_code, "name", "Français"), GEMINI_KEY, _key_sig=KEY_SIG)
-            tit_t = translate_ui_block(tit_t, lang_code, ui_get(lang_code, "name", "Français"), GEMINI_KEY, _key_sig=KEY_SIG)
-            det_t = translate_ui_block(det_t, lang_code, ui_get(lang_code, "name", "Français"), GEMINI_KEY, _key_sig=KEY_SIG)
-
-        render_styled_card(title_txt=tit_t, body_txt=det_t, badge_txt=era_t, border_color="#0f766e")
-        render_ondemand_audio(f"{era_t}. {tit_t}. {det_t}", ui_get(lang_code, "tts", "fr"), f"tl_{idx_t}", ui_get(lang_code, "audio_btn"))
-
-# =====================================================================
-# 9. DAILY OBSERVATORY & TRANSLATOR
-# =====================================================================
-elif active_sec == nav_list[9]:
-    ref_nonce_key = skey("obs", "refresh_nonce")
-    if ref_nonce_key not in st.session_state:
-        st.session_state[ref_nonce_key] = 0
-    if st.button(ui_get(lang_code, "refresh_lbl"), key=skey("obs", "refresh_btn")):
-        st.session_state[ref_nonce_key] += 1
-        st.rerun()
-
+elif section_idx == 9:
+    st.subheader(nav_items[9])
     today_str = datetime.now().strftime("%Y-%m-%d")
     brief_txt = generate_daily_briefing(
-        today_str,
-        lang_code,
-        ui_get(lang_code, "name", "Français"),
-        GEMINI_KEY,
-        _key_sig=KEY_SIG,
-        _refresh_nonce=st.session_state[ref_nonce_key],
+        today_str, lang_code, ui_get(lang_code, "name"), gemini_key, _key_sig=gemini_sig, _refresh_nonce=st.session_state.last_refresh_ts
     )
     if brief_txt:
-        render_styled_card(title_txt=f"{active_sec} — {today_str}", body_txt=brief_txt, border_color="#0284c7")
-        render_ondemand_audio(brief_txt, ui_get(lang_code, "tts", "fr"), "obs_brief", ui_get(lang_code, "audio_btn"))
+        render_styled_card(title_txt=f"{today_str} ({st.session_state.last_refresh_ts})", body_txt=brief_txt, border_color="#1d4ed8")
+        render_ondemand_audio(brief_txt, ui_get(lang_code, "tts", "fr"), "daily_brief", f"🔊 {ui_get(lang_code, 'audio_btn')}")
     else:
-        st.info(ui_get(lang_code, "api_missing") if not GEMINI_KEY else ui_get(lang_code, "req_error"))
+        st.info(ui_get(lang_code, "api_missing" if not gemini_key else "req_error"))
 
     st.markdown("---")
-    tr_in = st.text_area(ui_get(lang_code, "tr_ph"), "", height=95, key=skey("obs", "tr_in"))
-    tr_out_key = f"tr_out_{lang_code}"
-    if st.button(ui_get(lang_code, "tr_btn"), key=skey("obs", "tr_btn")):
-        if tr_in.strip():
-            tr_res = translate_ui_block(
-                tr_in.strip(),
-                lang_code,
-                ui_get(lang_code, "name", "Français"),
-                GEMINI_KEY,
-                _key_sig=KEY_SIG,
-            )
-            st.session_state[tr_out_key] = tr_res
-    if st.session_state.get(tr_out_key):
-        tif_v = latin_to_tifinagh(st.session_state[tr_out_key])
-        lat_v = tifinagh_to_latin(tif_v)
-        render_styled_card(
-            title_txt=st.session_state[tr_out_key],
-            meta_lines=[(ui_get(lang_code, "tif_lbl"), tif_v), (ui_get(lang_code, "lat_lbl"), lat_v)],
-            border_color="#d97706",
-        )
-
-# =====================================================================
-# 10. AUTONOMOUS MANAGEMENT & PUBLISHING
-# =====================================================================
-elif active_sec == nav_list[10]:
-    adm_topic = st.text_input(ui_get(lang_code, "adm_topic_lbl"), "Amejjaou, Rif & Mauri Heritage", key=skey("adm", "topic"))
-    ac1, ac2 = st.columns(2)
-    with ac1:
-        adm_count = st.number_input(ui_get(lang_code, "adm_count_lbl"), min_value=1, max_value=5, value=2, key=skey("adm", "count"))
-    with ac2:
-        adm_mins = st.number_input(ui_get(lang_code, "adm_mins_lbl"), min_value=5, max_value=120, value=30, key=skey("adm", "mins"))
-
-    adm_auto = st.checkbox(ui_get(lang_code, "adm_auto_lbl"), value=False, key=skey("adm", "auto"))
-    adm_cycle = st.checkbox(ui_get(lang_code, "adm_cycle_lbl"), value=False, key=skey("adm", "cycle"))
-
-    if st.button(ui_get(lang_code, "adm_run_lbl"), key=skey("adm", "run_btn")):
-        if not GEMINI_KEY:
-            st.warning(ui_get(lang_code, "api_missing"))
-        else:
-            with st.spinner(ui_get(lang_code, "loading_lbl")):
-                gen_items, status_code, p_mode = run_autonomous_cycle(
-                    adm_topic,
-                    int(adm_count),
-                    adm_auto,
-                    GEMINI_KEY,
-                    all_kb,
-                    ui_get(lang_code, "name", "Français"),
-                    lang_code_val=lang_code,
-                )
-            if status_code == "ok":
-                st.success(f"{ui_get(lang_code, 'added_prefix')}: {len(gen_items)} ({p_mode})")
-                st.rerun()
-            else:
-                st.warning(ui_get(lang_code, "no_new_items"))
-
-    if adm_cycle:
-        last_cyc_key = skey("adm", "last_cycle_ts")
-        now_ts = time.time()
-        if (now_ts - float(st.session_state.get(last_cyc_key, 0.0))) >= (int(adm_mins) * 60) and GEMINI_KEY:
-            st.session_state[last_cyc_key] = now_ts
-            run_autonomous_cycle(
-                adm_topic,
-                1,
-                adm_auto,
-                GEMINI_KEY,
-                all_kb,
-                ui_get(lang_code, "name", "Français"),
-                lang_code_val=lang_code,
-            )
-            st.rerun()
-
-    pending_items = load_json_list(PENDING_FILE, get_secret)
-    if pending_items:
-        st.markdown("---")
-        for p_idx, p_item in enumerate(list(pending_items)):
-            if not isinstance(p_item, dict):
-                continue
-            p_title = ensure_display_title(p_item.get("title"), site_dict=p_item, active_lang_code=lang_code, fallback_idx=p_idx + 1)
-            tag_lbl = f"{ui_get(lang_code, 'upd_tag_prefix')}: {p_item.get('update_target_title')}" if p_item.get("action") == "update" else ui_get(lang_code, "new_tag")
-            render_styled_card(title_txt=p_title, body_txt=p_item.get("fact", ""), badge_txt=tag_lbl, border_color="#d97706")
-            bc1, bc2 = st.columns(2)
-            with bc1:
-                if st.button(ui_get(lang_code, "approve_btn"), key=skey("adm", f"app_{p_idx}")):
-                    apply_approved_entry_to_archive(p_item, get_secret)
-                    pack_txt = generate_publish_pack(p_item, ui_get(lang_code, "name", "Français"), "", ask_gemini, GEMINI_KEY, lang_code_val=lang_code)
-                    append_publish_log(p_title, "Approved", pack_txt, get_secret, lang_code_val=lang_code)
-                    remaining = [x for i, x in enumerate(pending_items) if i != p_idx]
-                    save_json_list(PENDING_FILE, remaining, "Approve pending item", get_secret)
-                    st.rerun()
-            with bc2:
-                if st.button(ui_get(lang_code, "discard_btn"), key=skey("adm", f"dis_{p_idx}")):
-                    remaining = [x for i, x in enumerate(pending_items) if i != p_idx]
-                    save_json_list(PENDING_FILE, remaining, "Discard pending item", get_secret)
-                    st.rerun()
-
-    logs = load_publish_log_safe(PUBLISH_LOG_FILE)
-    if logs:
-        st.markdown("---")
-        for l_idx, lg in enumerate(reversed(logs[-8:])):
-            lg_title = decode_and_clean_text(lg.get("title", ""), 300, active_lang_code=lang_code)
-            lg_pack = localize_publish_pack(
-                lg.get("pack", ""),
-                lang_code,
-                ui_get(lang_code, "name", "Français"),
-                GEMINI_KEY,
-                _key_sig=KEY_SIG,
-            )
-            render_styled_card(
-                title_txt=lg_title or f"Log #{l_idx + 1}",
-                body_txt=lg_pack,
-                badge_txt=str(lg.get("timestamp", "")),
-                border_color="#475569",
-            )
-    else:
-        st.caption(ui_get(lang_code, "no_logs"))
-
-# =====================================================================
-# 11. CONTINUOUS RIF SATELLITE SURVEY
-# =====================================================================
-elif active_sec == nav_list[11]:
-    sec_sel_idx = st.selectbox(
-        "Sector",
-        options=list(range(len(RIF_SURVEY_SECTORS))),
-        format_func=lambda i: get_sector_label(RIF_SURVEY_SECTORS[i], lang_code),
-        key=skey("sat", "sec_sel"),
+    tr_input = st.text_area(ui_get(lang_code, "tr_ph"), key=skey("sec9", "tr_in"))
+    tr_target_lang = st.selectbox(
+        ui_get(lang_code, "lang_lbl"),
+        options=list(UI.keys()),
+        format_func=lambda c: ui_get(c, "name", c),
+        key=skey("sec9", "tr_target"),
         label_visibility="collapsed",
     )
-    sc1, sc2 = st.columns(2)
-    with sc1:
-        n_cands_val = st.number_input(ui_get(lang_code, "adm_count_lbl"), min_value=1, max_value=4, value=2, key=skey("sat", "cnt"))
-    with sc2:
-        auto_pub_sat = st.checkbox(ui_get(lang_code, "adm_auto_lbl"), value=True, key=skey("sat", "auto_pub"))
-
-    if st.button(active_sec, key=skey("sat", "run_btn")):
-        with st.spinner(ui_get(lang_code, "loading_lbl")):
-            created, s_mode = run_rif_satellite_scan(
-                sector_index=int(sec_sel_idx),
-                candidates_per_scan=int(n_cands_val),
-                gemini_key=GEMINI_KEY,
-                out_lang_code=lang_code,
-                promote_to_pending=not auto_pub_sat,
-                auto_publish_to_map=auto_pub_sat,
-                kb_list=all_kb,
+    if st.button(ui_get(lang_code, "tr_btn"), key=skey("sec9", "tr_btn"), use_container_width=True):
+        if tr_input.strip():
+            with st.spinner(ui_get(lang_code, "loading_lbl")):
+                tr_out = translate_ui_block(tr_input.strip(), tr_target_lang, ui_get(tr_target_lang, "name"), gemini_key, _key_sig=gemini_sig)
+            tif_out = latin_to_tifinagh(tr_input.strip())
+            lat_out = tifinagh_to_latin(tr_input.strip()) if is_valid_tifinagh(tr_input.strip()) else tr_input.strip()
+            render_styled_card(
+                title_txt=ui_get(tr_target_lang, "name"),
+                body_txt=tr_out,
+                meta_lines=[
+                    (ui_get(lang_code, "tif_lbl"), tif_out),
+                    (ui_get(lang_code, "lat_lbl"), lat_out),
+                ],
+                border_color="#0284c7",
             )
-        if created:
-            st.success(f"{ui_get(lang_code, 'added_prefix')}: {len(created)} ({s_mode})")
+
+elif section_idx == 10:
+    st.subheader(nav_items[10])
+    _, persist_msg = check_persistence_status(get_secret)
+    st.caption(persist_msg)
+
+    adm_topic = st.text_input(ui_get(lang_code, "adm_topic_lbl"), value="Amejjaou, Rif & Mauri Heritage", key=skey("sec10", "topic"))
+    ac1, ac2 = st.columns(2)
+    with ac1:
+        adm_count = st.number_input(ui_get(lang_code, "adm_count_lbl"), min_value=1, max_value=5, value=2, key=skey("sec10", "count"))
+    with ac2:
+        adm_mins = st.number_input(ui_get(lang_code, "adm_mins_lbl"), min_value=5, max_value=120, value=30, key=skey("sec10", "mins"))
+
+    adm_auto = st.checkbox(ui_get(lang_code, "adm_auto_lbl"), value=False, key=skey("sec10", "auto"))
+    adm_cycle = st.checkbox(ui_get(lang_code, "adm_cycle_lbl"), value=False, key=skey("sec10", "cycle"))
+
+    if st.button(ui_get(lang_code, "adm_run_lbl"), key=skey("sec10", "run_btn"), use_container_width=True):
+        with st.spinner(ui_get(lang_code, "loading_lbl")):
+            gen_items = generate_new_knowledge(adm_topic, int(adm_count), ask_gemini, gemini_key, FULL_KB)
+        if not gen_items:
+            st.info(ui_get(lang_code, "no_new_items"))
+        else:
+            for g_it in gen_items:
+                g_it["lang"] = lang_code
+                g_it["date_added"] = datetime.now().strftime("%Y-%m-%d")
+                g_it["id"] = _pending_item_uid(g_it)
+            if adm_auto:
+                commit_archive_entries(gen_items, get_secret)
+                for g_it in gen_items:
+                    pk = generate_publish_pack(g_it, ui_get(lang_code, "name"), share_url, ask_gemini, gemini_key, lang_code_val=lang_code)
+                    append_publish_log(g_it.get("title", ""), "Portal", pk, get_secret, lang_code_val=lang_code)
+                st.success(f"{ui_get(lang_code, 'added_prefix')}: {len(gen_items)}")
+                st.rerun()
+            else:
+                pend_q = load_json_list(PENDING_FILE, get_secret)
+                for g_it in gen_items:
+                    g_it["action"] = "create"
+                    pend_q.append(g_it)
+                save_json_list(PENDING_FILE, pend_q, "Queue generated items", get_secret)
+                st.success(f"{ui_get(lang_code, 'added_prefix')}: {len(gen_items)}")
+                st.rerun()
+
+    pend_items = load_json_list(PENDING_FILE, get_secret)
+    if pend_items:
+        for p_idx, p_item in enumerate(list(pend_items)):
+            p_uid = _pending_item_uid(p_item, p_idx)
+            p_title = ensure_display_title(p_item.get("title"), site_dict=p_item, active_lang_code=lang_code, fallback_idx=p_idx + 1)
+            p_fact = decode_and_clean_text(p_item.get("fact", ""), 1400, active_lang_code=lang_code)
+            render_styled_card(title_txt=p_title, body_txt=p_fact, badge_txt=ui_get(lang_code, "new_tag"), border_color="#d97706")
+            pc1, pc2 = st.columns(2)
+            with pc1:
+                if st.button(ui_get(lang_code, "approve_btn"), key=skey("sec10", f"app_{p_uid}_{p_idx}"), use_container_width=True):
+                    apply_approved_entry_to_archive(p_item, get_secret)
+                    pk = generate_publish_pack(p_item, ui_get(lang_code, "name"), share_url, ask_gemini, gemini_key, lang_code_val=lang_code)
+                    append_publish_log(p_title, "Portal", pk, get_secret, lang_code_val=lang_code)
+                    new_q = [x for idx_x, x in enumerate(pend_items) if _pending_item_uid(x, idx_x) != p_uid]
+                    save_json_list(PENDING_FILE, new_q, "Remove approved item", get_secret)
+                    st.rerun()
+            with pc2:
+                if st.button(ui_get(lang_code, "discard_btn"), key=skey("sec10", f"dis_{p_uid}_{p_idx}"), use_container_width=True):
+                    new_q = [x for idx_x, x in enumerate(pend_items) if _pending_item_uid(x, idx_x) != p_uid]
+                    save_json_list(PENDING_FILE, new_q, "Discard pending item", get_secret)
+                    st.rerun()
+
+    logs_list = load_publish_log_safe()
+    if logs_list:
+        for l_idx, lg in enumerate(reversed(logs_list[-8:])):
+            l_title = decode_and_clean_text(lg.get("title", ""), 300, active_lang_code=lang_code)
+            l_pack = localize_publish_pack(lg.get("pack", ""), lang_code, ui_get(lang_code, "name"), gemini_key, _key_sig=gemini_sig)
+            render_styled_card(title_txt=l_title, body_txt=l_pack, badge_txt=str(lg.get("timestamp", "")), border_color="#0f766e")
+    else:
+        st.info(ui_get(lang_code, "no_logs"))
+
+else:
+    st.subheader(nav_items[11])
+    sec_labels = [get_sector_label(s, lang_code) for s in RIF_SURVEY_SECTORS]
+    sc_col1, sc_col2 = st.columns([2.2, 1.0])
+    with sc_col1:
+        chosen_sec_idx = st.selectbox(
+            "Sector",
+            options=list(range(len(RIF_SURVEY_SECTORS))),
+            format_func=lambda idx_s: sec_labels[idx_s],
+            key=skey("sec11", "sec_sel"),
+            label_visibility="collapsed",
+        )
+    with sc_col2:
+        cand_n = st.number_input("Candidates", min_value=1, max_value=4, value=2, key=skey("sec11", "cand_n"), label_visibility="collapsed")
+
+    if st.button(f"🛰️ {nav_items[11]}", key=skey("sec11", "run_scan"), use_container_width=True):
+        with st.spinner(ui_get(lang_code, "loading_lbl")):
+            created_cands, scan_mode = run_rif_satellite_scan(
+                sector_index=int(chosen_sec_idx),
+                candidates_per_scan=int(cand_n),
+                gemini_key=gemini_key,
+                out_lang_code=lang_code,
+                promote_to_pending=False,
+                auto_publish_to_map=True,
+                kb_list=FULL_KB,
+            )
+        if created_cands:
+            st.success(f"{ui_get(lang_code, 'added_prefix')}: {len(created_cands)} ({scan_mode})")
             st.rerun()
         else:
-            st.info(s_mode)
+            st.info(ui_get(lang_code, "no_new_items"))
 
-    sat_history = load_json_list(SAT_SURVEY_FILE, get_secret)
-    if sat_history:
-        st.markdown("---")
-        for idx_s, item_s in enumerate(reversed(sat_history[-8:])):
-            t_s = ensure_display_title(item_s.get("title"), site_dict=item_s, active_lang_code=lang_code, fallback_idx=idx_s + 1)
-            f_s = decode_and_clean_text(item_s.get("fact", ""), 1400, active_lang_code=lang_code)
-            meta_s = [
-                (ui_get(lang_code, "loc_prec_lbl"), f"{item_s.get('lat', '')}, {item_s.get('lon', '')}"),
-                (ui_get(lang_code, "sources_lbl"), item_s.get("sources", "")),
+    saved_scans = load_json_list(SAT_SURVEY_FILE, get_secret)
+    if saved_scans:
+        for s_idx, sc_item in enumerate(reversed(saved_scans[-10:])):
+            sc_t = ensure_display_title(sc_item.get("title"), site_dict=sc_item, active_lang_code=lang_code, fallback_idx=s_idx + 1)
+            sc_f = decode_and_clean_text(sc_item.get("fact", ""), 1400, active_lang_code=lang_code)
+            sc_meta = [
+                ("DEM / SAR", f"Elev: {sc_item.get('elevation_m', 'N/A')} m | Relief: {sc_item.get('relief_m', 'N/A')} m | Slope: {sc_item.get('slope_deg', 'N/A')}°"),
+                (ui_get(lang_code, "sources_lbl"), sc_item.get("sources", "")),
             ]
-            render_styled_card(
-                title_txt=t_s,
-                body_txt=f_s,
-                badge_txt=str(item_s.get("scanned_at") or item_s.get("date_added") or ""),
-                meta_lines=meta_s,
-                border_color="#0f766e",
-            )
+            render_styled_card(title_txt=sc_t, body_txt=sc_f, badge_txt=str(sc_item.get("scanned_at", "")), meta_lines=sc_meta, border_color="#0284c7")
 
-# --- FOOTER & NEWSLETTER ---
 st.markdown('<div class="site-footer-box">', unsafe_allow_html=True)
 nl_c1, nl_c2 = st.columns([2.5, 1])
 with nl_c1:
-    nl_email = st.text_input(ui_get(lang_code, "nl_ph"), "", key=skey("footer", "nl_email"), label_visibility="collapsed")
+    nl_email = st.text_input("Newsletter", value="", placeholder=ui_get(lang_code, "nl_ph"), key=skey("footer", "nl_email"), label_visibility="collapsed")
 with nl_c2:
     if st.button(ui_get(lang_code, "nl_btn"), key=skey("footer", "nl_btn"), use_container_width=True):
-        ok_sub, code_sub, _ = save_newsletter_subscriber(nl_email, lang_code)
-        if not ok_sub:
+        ok_sub, status_sub, _ = save_newsletter_subscriber(nl_email, lang_code)
+        if status_sub == "invalid":
             st.warning(ui_get(lang_code, "invalid_email"))
-        elif code_sub == "exists":
+        elif status_sub == "exists":
             st.info(ui_get(lang_code, "exists_email"))
-        else:
+        elif ok_sub:
             st.success(ui_get(lang_code, "sub_ok"))
+        else:
+            st.warning(ui_get(lang_code, "req_error"))
 st.markdown("</div>", unsafe_allow_html=True)
