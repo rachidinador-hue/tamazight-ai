@@ -99,7 +99,7 @@ st.set_page_config(
     layout="wide",
 )
 
-LANG_PIPELINE_VERSION = "v23_strict_script_direction_and_pure_page_lang"
+LANG_PIPELINE_VERSION = "v24_force_dom_rtl_ltr_headings"
 NEUTRAL_FALLBACK_LAT = 35.1681
 NEUTRAL_FALLBACK_LON = -2.9335
 
@@ -1015,6 +1015,7 @@ is_rtl = lang_code == "ar"
 content_dir = "rtl" if is_rtl else "ltr"
 text_align_ref = "right" if is_rtl else "left"
 border_side_ref = "right" if is_rtl else "left"
+flex_align_ref = "flex-start" if is_rtl else "flex-end"
 
 font_host = "fonts.googleapis" + ".com"
 font_url = f"https://{font_host}/css2?family=Cairo:wght@400;600;700;900&family=Inter:wght@400;600;700&display=swap"
@@ -1023,7 +1024,7 @@ css_lines = (
     '<div id="top-anchor"></div><style>',
     f"@import url('{font_url}');",
     f"html, body, [class*='css'], .main, .main .block-container, [data-testid='stAppViewContainer'] {{ direction: {content_dir} !important; text-align: {text_align_ref} !important; font-family: 'Cairo', 'Inter', sans-serif; scroll-behavior: smooth; }}",
-    f".main [data-testid='stMarkdownContainer'], .main [data-testid='stMarkdownContainer'] p, .main [data-testid='stMarkdownContainer'] li, .main [data-testid='stMarkdownContainer'] h1, .main [data-testid='stMarkdownContainer'] h2, .main [data-testid='stMarkdownContainer'] h3, .main [data-testid='stMarkdownContainer'] h4, .main [data-testid='stChatMessage'] {{ direction: {content_dir} !important; text-align: {text_align_ref} !important; }}",
+    f".main [data-testid='stMarkdownContainer'], .main [data-testid='stMarkdownContainer'] p, .main [data-testid='stMarkdownContainer'] li, .main [data-testid='stMarkdownContainer'] h1, .main [data-testid='stMarkdownContainer'] h2, .main [data-testid='stMarkdownContainer'] h3, .main [data-testid='stMarkdownContainer'] h4, .main [data-testid='stChatMessage'], .main h1, .main h2, .main h3, .main h4 {{ direction: {content_dir} !important; text-align: {text_align_ref} !important; }}",
     ".stApp, [data-testid='stAppViewContainer'], [data-testid='stHeader'] { background-color: #f8fafc !important; color: #0f172a !important; }",
     ".main .block-container { max-width: 960px !important; width: 100% !important; margin-left: auto !important; margin-right: auto !important; padding-top: 0.45rem !important; padding-bottom: 1.5rem !important; }",
     "p, span, label, h1, h2, h3, h4, li, div { color: #0f172a; }",
@@ -1031,16 +1032,16 @@ css_lines = (
     "h4 { margin-top: 0.1rem !important; margin-bottom: 0.22rem !important; }",
     "hr { margin-top: 0.28rem !important; margin-bottom: 0.32rem !important; border-color: #e2e8f0 !important; }",
     f"input, textarea, select, [data-baseweb='input'], [data-baseweb='textarea'], [data-baseweb='select'], [data-baseweb='select'] > div, [data-baseweb='select'] span {{ direction: {content_dir} !important; text-align: {text_align_ref} !important; background-color: #ffffff !important; color: #0f172a !important; border: 1px solid #94a3b8 !important; border-radius: 8px !important; box-sizing: border-box !important; }}",
-    f"[data-baseweb='select'] > div {{ justify-content: {'flex-start' if is_rtl else 'flex-end'} !important; }}",
+    f"[data-baseweb='select'] > div {{ justify-content: {flex_align_ref} !important; }}",
     "input, [data-baseweb='input'], [data-baseweb='select'] > div { min-height: 38px !important; }",
     "[data-baseweb='textarea'], textarea { min-height: 70px !important; }",
     "input::placeholder, textarea::placeholder { color: #64748b !important; opacity: 1 !important; font-size: 0.85rem !important; }",
     "[data-testid='InputInstructions'], [data-testid='stForm'] [data-testid='stCaptionContainer'], [data-testid='stForm'] small { display: none !important; }",
-    f"div[data-baseweb='popover'], div[data-baseweb='popover'] > div, ul[role='listbox'], li[role='option'], li[role='option'] * {{ direction: {content_dir} !important; text-align: {text_align_ref} !important; background-color: #ffffff !important; color: #0f172a !important; justify-content: {'flex-start' if is_rtl else 'flex-end'} !important; }}",
+    f"div[data-baseweb='popover'], div[data-baseweb='popover'] > div, ul[role='listbox'], li[role='option'], li[role='option'] * {{ direction: {content_dir} !important; text-align: {text_align_ref} !important; background-color: #ffffff !important; color: #0f172a !important; justify-content: {flex_align_ref} !important; }}",
     "li[role='option']:hover, li[role='option']:hover * { background-color: #e0f2fe !important; color: #0369a1 !important; }",
     "[data-testid='stVerticalBlock']:has(.sticky-nav-marker) { position: sticky !important; top: 2rem !important; z-index: 999 !important; background-color: rgba(248, 250, 252, 0.98) !important; backdrop-filter: blur(6px) !important; padding: 3px 4px !important; border-bottom: 2px solid #d97706 !important; }",
-    f".stButton > button, .stDownloadButton > button {{ background-color: #1d4ed8 !important; color: #ffffff !important; border: none !important; border-radius: 8px !important; font-weight: 700 !important; min-height: 36px !important; padding: 4px 10px !important; width: 100% !important; direction: {content_dir} !important; display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; line-height: 1.25 !important; }}",
-    f".title-trigger-btn .stButton > button {{ background-color: #ffffff !important; color: #0f172a !important; border: 1px solid #94a3b8 !important; border-{border_side_ref}: 4px solid #0284c7 !important; justify-content: flex-start !important; text-align: {text_align_ref} !important; padding: 8px 12px !important; min-height: 42px !important; }}",
+    f".stButton > button, .stDownloadButton > button {{ background-color: #1d4ed8 !important; color: #ffffff !important; border: none !important; border-radius: 8px !important; font-weight: 700 !important; min-height: 38px !important; padding: 5px 10px !important; width: 100% !important; direction: {content_dir} !important; display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; line-height: 1.3 !important; }}",
+    f".title-trigger-btn .stButton > button {{ background-color: #ffffff !important; color: #0f172a !important; border: 1px solid #94a3b8 !important; border-{border_side_ref}: 4px solid #0284c7 !important; justify-content: {flex_align_ref} !important; text-align: {text_align_ref} !important; padding: 8px 12px !important; min-height: 42px !important; }}",
     f".title-trigger-btn .stButton > button * {{ color: #0f172a !important; text-align: {text_align_ref} !important; }}",
     ".stLinkButton > a { background-color: #ffffff !important; color: #0f172a !important; border: 1px solid #94a3b8 !important; border-radius: 8px !important; font-weight: 700 !important; min-height: 36px !important; padding: 4px 10px !important; width: 100% !important; display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; line-height: 1.2 !important; }",
     ".stLinkButton > a * { color: #0f172a !important; }",
@@ -1056,10 +1057,53 @@ css_lines = (
     ".ltr-inline { direction: ltr !important; unicode-bidi: isolate !important; display: inline; text-align: left !important; }",
     ".rtl-inline { direction: rtl !important; unicode-bidi: isolate !important; display: inline; text-align: right !important; }",
     ".back-to-top { position: fixed; top: auto !important; bottom: 52px !important; right: 12px !important; left: auto !important; background: rgba(217, 119, 6, 0.94); color: #ffffff !important; padding: 4px 9px; border-radius: 50px; font-weight: 800; font-size: 0.76rem; text-decoration: none; z-index: 1000; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2); }",
-    "@media (max-width: 768px) { .main .block-container { padding-bottom: 4.5rem !important; padding-left: 0.5rem !important; padding-right: 0.5rem !important; } .hero-box { padding: 0.72rem 0.65rem; border-radius: 10px; } .hero-title { font-size: 1.12rem; } .hero-sub { font-size: 0.8rem; } .reading-card { padding: 0.56rem 0.7rem; margin-bottom: 0.24rem; font-size: 0.91rem; line-height: 1.42; } .stButton > button, .stDownloadButton > button, .stLinkButton > a { min-height: 34px !important; font-size: 0.81rem !important; } .back-to-top { bottom: 64px !important; right: 8px !important; padding: 4px 7px !important; font-size: 0.7rem !important; } }",
+    "@media (max-width: 768px) { .main .block-container { padding-bottom: 4.5rem !important; padding-left: 0.5rem !important; padding-right: 0.5rem !important; } .hero-box { padding: 0.72rem 0.65rem; border-radius: 10px; } .hero-title { font-size: 1.12rem; } .hero-sub { font-size: 0.8rem; } .reading-card { padding: 0.56rem 0.7rem; margin-bottom: 0.24rem; font-size: 0.91rem; line-height: 1.42; } .stButton > button, .stDownloadButton > button, .stLinkButton > a { min-height: 36px !important; font-size: 0.8rem !important; } .back-to-top { bottom: 64px !important; right: 8px !important; padding: 4px 7px !important; font-size: 0.7rem !important; } }",
     f'</style><a href="#top-anchor" class="back-to-top">{html.escape(T["top_btn"])}</a>',
 )
 st.markdown("\n".join(css_lines), unsafe_allow_html=True)
+
+components.html(
+    f"""
+    <script>
+    (function() {{
+      const dirVal = "{content_dir}";
+      const alignVal = "{text_align_ref}";
+      const flexVal = "{flex_align_ref}";
+      function applyDir() {{
+        try {{
+          const doc = window.parent && window.parent.document ? window.parent.document : document;
+          doc.documentElement.setAttribute("dir", dirVal);
+          if (doc.body) {{
+            doc.body.setAttribute("dir", dirVal);
+            doc.body.style.direction = dirVal;
+            doc.body.style.textAlign = alignVal;
+          }}
+          const selectors = [
+            "div[data-baseweb='popover']",
+            "div[data-baseweb='popover'] > div",
+            "ul[role='listbox']",
+            "li[role='option']",
+            "li[role='option'] *",
+            ".main h1, .main h2, .main h3, .main h4",
+            ".main [data-testid='stMarkdownContainer']"
+          ];
+          doc.querySelectorAll(selectors.join(",")).forEach((el) => {{
+            el.setAttribute("dir", dirVal);
+            el.style.direction = dirVal;
+            el.style.textAlign = alignVal;
+          }});
+          doc.querySelectorAll("li[role='option'], [data-baseweb='select'] > div").forEach((el) => {{
+            el.style.justifyContent = flexVal;
+          }});
+        }} catch (e) {{}}
+      }}
+      applyDir();
+      setInterval(applyDir, 350);
+    }})();
+    </script>
+    """,
+    height=0,
+)
 
 TIFINAGH_TO_LATIN = {
     "ⴰ": "a", "ⴱ": "b", "ⴳ": "g", "ⴳⵯ": "gʷ", "ⴷ": "d", "ⴹ": "ḍ",
