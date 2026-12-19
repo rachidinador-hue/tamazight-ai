@@ -79,11 +79,71 @@ st.set_page_config(
     layout="wide",
 )
 
-LANG_PIPELINE_VERSION = "v33_clean_prose_no_entities"
+LANG_PIPELINE_VERSION = "v34_zgh_strict_tifinagh"
 NEUTRAL_FALLBACK_LAT = 35.1681
 NEUTRAL_FALLBACK_LON = -2.9335
 
 CATEGORY_ORDER = ("fortress", "capital", "cave", "zenata")
+
+TIFINAGH_TO_LATIN = {
+    "ⴰ": "a", "ⴱ": "b", "ⴳ": "g", "ⴳⵯ": "gʷ", "ⴷ": "d", "ⴹ": "ḍ",
+    "ⴻ": "e", "ⴼ": "f", "ⴽ": "k", "ⴽⵯ": "kʷ", "ⵀ": "h", "ⵃ": "ḥ",
+    "ⵄ": "ɛ", "ⵅ": "x", "ⵇ": "q", "ⵉ": "i", "ⵊ": "j", "ⵍ": "l",
+    "ⵎ": "m", "ⵏ": "n", "ⵓ": "u", "ⵔ": "r", "ⵕ": "ṛ", "ⵖ": "ɣ",
+    "ⵙ": "s", "ⵚ": "ṣ", "ⵛ": "c", "ⵜ": "t", "ⵟ": "ṭ", "ⵡ": "w",
+    "ⵢ": "y", "ⵣ": "z", "ⵥ": "ẓ",
+}
+
+LATIN_TO_TIFINAGH_MULTI = {
+    "gʷ": "ⴳⵯ", "kʷ": "ⴽⵯ",
+    "ch": "ⵛ", "sh": "ⵛ", "gh": "ⵖ", "kh": "ⵅ",
+    "th": "ⵜ", "dh": "ⴷ", "dz": "ⵣ", "ts": "ⵜⵙ",
+}
+
+LATIN_TO_TIFINAGH_SINGLE = {
+    "a": "ⴰ", "b": "ⴱ", "c": "ⵛ", "ç": "ⵙ", "d": "ⴷ", "ḍ": "ⴹ",
+    "e": "ⴻ", "ɛ": "ⵄ", "f": "ⴼ", "g": "ⴳ", "ɣ": "ⵖ",
+    "h": "ⵀ", "ḥ": "ⵃ", "i": "ⵉ", "j": "ⵊ", "k": "ⴽ", "l": "ⵍ",
+    "m": "ⵎ", "n": "ⵏ", "o": "ⵓ", "p": "ⴱ", "q": "ⵇ", "r": "ⵔ",
+    "ṛ": "ⵕ", "s": "ⵙ", "ṣ": "ⵚ", "t": "ⵜ", "ṭ": "ⵟ", "u": "ⵓ",
+    "v": "ⴼ", "w": "ⵡ", "x": "ⵅ", "y": "ⵢ", "z": "ⵣ", "ẓ": "ⵥ",
+}
+
+
+def latin_to_tifinagh(text):
+    if not isinstance(text, str) or not text:
+        return ""
+    s = text.lower()
+    for lat_seq, tif_glyph in sorted(LATIN_TO_TIFINAGH_MULTI.items(), key=lambda x: -len(x[0])):
+        s = re.sub(re.escape(lat_seq), tif_glyph, s)
+    out_chars = []
+    for ch in s:
+        if ch in LATIN_TO_TIFINAGH_SINGLE:
+            out_chars.append(LATIN_TO_TIFINAGH_SINGLE[ch])
+        else:
+            out_chars.append(ch)
+    return "".join(out_chars)
+
+
+def tifinagh_to_latin(text):
+    if not isinstance(text, str) or not text:
+        return ""
+    s = text
+    for t, l in sorted(TIFINAGH_TO_LATIN.items(), key=lambda x: -len(x[0])):
+        s = s.replace(t, l)
+    return s
+
+
+def transliterate_latin_runs_to_tifinagh(text_val):
+    if not isinstance(text_val, str) or not text_val:
+        return ""
+    # Convert sequences of Latin/Berber-Latin letters into Tifinagh while preserving digits, punctuation, and symbols
+    return re.sub(
+        r"[A-Za-zÀ-ÿɛɣḥṛṣṭḍẓʷ]+",
+        lambda m: latin_to_tifinagh(m.group(0)),
+        text_val,
+    )
+
 
 UI = {
     "ar": {
@@ -200,117 +260,117 @@ UI = {
         "top_btn": "⬆️ الأعلى",
     },
     "zgh": {
-        "name": "Tamazight (Tarifit)",
+        "name": "ⵜⴰⵎⴰⵣⵉⵖⵜ (ⵜⴰⵔⵉⴼⵉⵜ)",
         "tts": "fr",
         "dir": "ltr",
-        "cal_prefix": "Assegwas Amaziɣ",
+        "cal_prefix": "ⴰⵙⴻⴳⴳⵡⴰⵙ ⴰⵎⴰⵣⵉⵖ",
         "months": {
-            1: "Yennayer", 2: "Furar", 3: "Meɣres", 4: "Ibrir",
-            5: "Mayyu", 6: "Yunyu", 7: "Yulyuz", 8: "Ɣuct",
-            9: "Cutanbir", 10: "Ktuber", 11: "Nuwanbir", 12: "Dujanbir",
+            1: "ⵢⴻⵏⵏⴰⵢⴻⵔ", 2: "ⴼⵓⵔⴰⵔ", 3: "ⵎⴻⵖⵔⴻⵙ", 4: "ⵉⴱⵔⵉⵔ",
+            5: "ⵎⴰⵢⵢⵓ", 6: "ⵢⵓⵏⵢⵓ", 7: "ⵢⵓⵍⵢⵓⵣ", 8: "ⵖⵓⵛⵜ",
+            9: "ⵛⵓⵜⴰⵏⴱⵉⵔ", 10: "ⴽⵜⵓⴱⴻⵔ", 11: "ⵏⵓⵡⴰⵏⴱⵉⵔ", 12: "ⴷⵓⵊⴰⵏⴱⵉⵔ",
         },
-        "menu_lbl": "Umuɣ Agejdan",
-        "lang_lbl": "Tutlayt",
-        "quick_jump_lbl": "Anekcum arurad ɣer uḥric",
-        "spotlight_badge": "Akaram Ufrin",
-        "clear_spot": "Sken Akk",
-        "refresh_lbl": "Sḍeq agbur n wass",
-        "hero": "Tawwurt Tameqqrant n Tmagit Tamaziɣt, Imuriyen d Umezruy n Arrif Ameqqran",
-        "sub": "Anagraw ussnan d udiblumasi i uḥraz n tɣerma n Arrif, Amejjaou d Imuriyen zdat tuddsiwin timaḍlanin",
-        "support_btn": "Adhal n Uɣrab",
-        "nl_ph": "Email nnek i tebrat n yisalan",
-        "nl_btn": "Jerred",
-        "s1_t": "175,000 Iseggusa",
-        "s1_d": "Ifri n Ɛemmar (Afsu)",
-        "s2_t": "15,000 Iseggusa",
-        "s2_d": "Tafuɣalt (DNA Amaziɣ)",
-        "s3_t": "7,600 Iseggusa",
-        "s3_d": "Ifri Udadane d Amejjaou",
-        "s4_t": "Imukan Yettwattren",
-        "s4_d": "Takarḍa d Uɣrab",
+        "menu_lbl": "ⵓⵎⵓⵖ ⴰⴳⴻⵊⴷⴰⵏ",
+        "lang_lbl": "ⵜⵓⵜⵍⴰⵢⵜ",
+        "quick_jump_lbl": "ⴰⵏⴻⴽⵛⵓⵎ ⴰⵔⵓⵔⴰⴷ ⵖⴻⵔ ⵓⵃⵔⵉⵛ",
+        "spotlight_badge": "ⴰⴽⴰⵔⴰⵎ ⵓⴼⵔⵉⵏ",
+        "clear_spot": "ⵙⴽⴻⵏ ⴰⴽⴽ",
+        "refresh_lbl": "ⵙⴹⴻⵇ ⴰⴳⴱⵓⵔ ⵏ ⵡⴰⵙⵙ",
+        "hero": "ⵜⴰⵡⵡⵓⵔⵜ ⵜⴰⵎⴻⵇⵇⵔⴰⵏⵜ ⵏ ⵜⵎⴰⴳⵉⵜ ⵜⴰⵎⴰⵣⵉⵖⵜ, ⵉⵎⵓⵔⵉⵢⴻⵏ ⴷ ⵓⵎⴻⵣⵔⵓⵢ ⵏ ⴰⵔⵔⵉⴼ ⴰⵎⴻⵇⵇⵔⴰⵏ",
+        "sub": "ⴰⵏⴰⴳⵔⴰⵡ ⵓⵙⵙⵏⴰⵏ ⴷ ⵓⴷⵉⴱⵍⵓⵎⴰⵙⵉ ⵉ ⵓⵃⵔⴰⵣ ⵏ ⵜⵖⴻⵔⵎⴰ ⵏ ⴰⵔⵔⵉⴼ, ⴰⵎⴻⵊⵊⴰⵓ ⴷ ⵉⵎⵓⵔⵉⵢⴻⵏ ⵣⴷⴰⵜ ⵜⵓⴷⴷⵙⵉⵡⵉⵏ ⵜⵉⵎⴰⴹⵍⴰⵏⵉⵏ",
+        "support_btn": "ⴰⴷⵀⴰⵍ ⵏ ⵓⵖⵔⴰⴱ",
+        "nl_ph": "ⵉⵎⴰⵢⵍ ⵏⵏⴻⴽ ⵉ ⵜⴻⴱⵔⴰⵜ ⵏ ⵢⵉⵙⴰⵍⴰⵏ",
+        "nl_btn": "ⵊⴻⵔⵔⴻⴷ",
+        "s1_t": "175,000 ⵉⵙⴻⴳⴳⵓⵙⴰ",
+        "s1_d": "ⵉⴼⵔⵉ ⵏ ⵄⴻⵎⵎⴰⵔ (ⴰⴼⵙⵓ)",
+        "s2_t": "15,000 ⵉⵙⴻⴳⴳⵓⵙⴰ",
+        "s2_d": "ⵜⴰⴼⵓⵖⴰⵍⵜ (ⴷⵏⴰ ⴰⵎⴰⵣⵉⵖ)",
+        "s3_t": "7,600 ⵉⵙⴻⴳⴳⵓⵙⴰ",
+        "s3_d": "ⵉⴼⵔⵉ ⵓⴷⴰⴷⴰⵏⴻ ⴷ ⴰⵎⴻⵊⵊⴰⵓ",
+        "s4_t": "ⵉⵎⵓⴽⴰⵏ ⵢⴻⵜⵜⵡⴰⵜⵜⵔⴻⵏ",
+        "s4_d": "ⵜⴰⴽⴰⵔⴹⴰ ⴷ ⵓⵖⵔⴰⴱ",
         "nav": (
-            "Takarḍa n Satellite d Tiwlafin",
-            "Amstan Ussnan (Awal d Uḍris)",
-            "Aradar n Umennaɣ mgal Tkerkas",
-            "Amseɣnaw n Ikaramen n UNESCO d ONU",
-            "Amseḍru n Ifilmen Iɣerbanen",
-            "Aɣrab n Tcfawt (Asɣers n Tmacahin)",
-            "Tiseddarin Tissnanin (APA)",
-            "Akayad Amenzu n Tgemmi",
-            "Amnir Akuddan n Tɣerma",
-            "Anmezray n Wass d Unsuɣal",
-            "Asefrek d Ufsar Awurman (AI)",
+            "ⵜⴰⴽⴰⵔⴹⴰ ⵏ ⵙⴰⵜⴻⵍⵍⵉⵜⴻ ⴷ ⵜⵉⵡⵍⴰⴼⵉⵏ",
+            "ⴰⵎⵙⵜⴰⵏ ⵓⵙⵙⵏⴰⵏ (ⴰⵡⴰⵍ ⴷ ⵓⴹⵔⵉⵙ)",
+            "ⴰⵔⴰⴷⴰⵔ ⵏ ⵓⵎⴻⵏⵏⴰⵖ ⵎⴳⴰⵍ ⵜⴽⴻⵔⴽⴰⵙ",
+            "ⴰⵎⵙⴻⵖⵏⴰⵡ ⵏ ⵉⴽⴰⵔⴰⵎⴻⵏ ⵏ ⵓⵏⴻⵙⵛⵓ ⴷ ⵓⵏⵓ",
+            "ⴰⵎⵙⴻⴹⵔⵓ ⵏ ⵉⴼⵉⵍⵎⴻⵏ ⵉⵖⴻⵔⴱⴰⵏⴻⵏ",
+            "ⴰⵖⵔⴰⴱ ⵏ ⵜⵛⴼⴰⵡⵜ (ⴰⵙⵖⴻⵔⵙ ⵏ ⵜⵎⴰⵛⴰⵀⵉⵏ)",
+            "ⵜⵉⵙⴻⴷⴷⴰⵔⵉⵏ ⵜⵉⵙⵙⵏⴰⵏⵉⵏ (ⴰⴱⴰ)",
+            "ⴰⴽⴰⵢⴰⴷ ⴰⵎⴻⵏⵣⵓ ⵏ ⵜⴳⴻⵎⵎⵉ",
+            "ⴰⵎⵏⵉⵔ ⴰⴽⵓⴷⴷⴰⵏ ⵏ ⵜⵖⴻⵔⵎⴰ",
+            "ⴰⵏⵎⴻⵣⵔⴰⵢ ⵏ ⵡⴰⵙⵙ ⴷ ⵓⵏⵙⵓⵖⴰⵍ",
+            "ⴰⵙⴻⴼⵔⴻⴽ ⴷ ⵓⴼⵙⴰⵔ ⴰⵡⵓⵔⵎⴰⵏ (ⴰⵉ)",
         ),
-        "chat_ph": "Seqsa ɣef Arrif, Amejjaou, Imuriyen, Walili...",
-        "search_ph": "Nadi (Amejjaou, Walili, Tafuɣalt, Nkur)...",
-        "cat_filter": "Asesmel n yimukan s wudem nsen:",
-        "cat_all": "Akk Taggayin",
+        "chat_ph": "ⵙⴻⵇⵙⴰ ⵖⴻⴼ ⴰⵔⵔⵉⴼ, ⴰⵎⴻⵊⵊⴰⵓ, ⵉⵎⵓⵔⵉⵢⴻⵏ, ⵡⴰⵍⵉⵍⵉ...",
+        "search_ph": "ⵏⴰⴷⵉ (ⴰⵎⴻⵊⵊⴰⵓ, ⵡⴰⵍⵉⵍⵉ, ⵜⴰⴼⵓⵖⴰⵍⵜ, ⵏⴽⵓⵔ)...",
+        "cat_filter": "ⴰⵙⴻⵙⵎⴻⵍ ⵏ ⵢⵉⵎⵓⴽⴰⵏ ⵙ ⵡⵓⴷⴻⵎ ⵏⵙⴻⵏ:",
+        "cat_all": "ⴰⴽⴽ ⵜⴰⴳⴳⴰⵢⵉⵏ",
         "cats": {
-            "fortress": "Tiɣermin d Lḥuṣun n Umzaɣ",
-            "capital": "Timdinin n Imuriyen d Tgeldiwin",
-            "cave": "Ifran d Imukan n Umezruy Aqbur",
-            "zenata": "Isemḍal Imeqqranen d Tɣerma Taznatit",
+            "fortress": "ⵜⵉⵖⴻⵔⵎⵉⵏ ⴷ ⵍⵃⵓⵚⵓⵏ ⵏ ⵓⵎⵣⴰⵖ",
+            "capital": "ⵜⵉⵎⴷⵉⵏⵉⵏ ⵏ ⵉⵎⵓⵔⵉⵢⴻⵏ ⴷ ⵜⴳⴻⵍⴷⵉⵡⵉⵏ",
+            "cave": "ⵉⴼⵔⴰⵏ ⴷ ⵉⵎⵓⴽⴰⵏ ⵏ ⵓⵎⴻⵣⵔⵓⵢ ⴰⵇⴱⵓⵔ",
+            "zenata": "ⵉⵙⴻⵎⴹⴰⵍ ⵉⵎⴻⵇⵇⵔⴰⵏⴻⵏ ⴷ ⵜⵖⴻⵔⵎⴰ ⵜⴰⵣⵏⴰⵜⵉⵜ",
         },
-        "map_layer": "Anaw n tkarḍa:",
-        "map_sat": "Satellite s Tseddi Taɛlayant",
-        "map_str": "Takarḍa n Uḍar d Ibridan",
-        "sources_lbl": "Iɣbula",
-        "tarifit_lbl": "Tarifit",
-        "loc_prec_lbl": "Tiseddi n Wadeg",
+        "map_layer": "ⴰⵏⴰⵡ ⵏ ⵜⴽⴰⵔⴹⴰ:",
+        "map_sat": "ⵙⴰⵜⴻⵍⵍⵉⵜⴻ ⵙ ⵜⵙⴻⴷⴷⵉ ⵜⴰⵄⵍⴰⵢⴰⵏⵜ",
+        "map_str": "ⵜⴰⴽⴰⵔⴹⴰ ⵏ ⵓⴹⴰⵔ ⴷ ⵉⴱⵔⵉⴷⴰⵏ",
+        "sources_lbl": "ⵉⵖⴱⵓⵍⴰ",
+        "tarifit_lbl": "ⵜⴰⵔⵉⴼⵉⵜ",
+        "loc_prec_lbl": "ⵜⵉⵙⴻⴷⴷⵉ ⵏ ⵡⴰⴷⴻⴳ",
         "prec_map": {
-            "exact": "Iseɣwan n wadeg s tseddi",
-            "local_area": "Tamaḍunt tadigant yettwattren",
-            "regional_zone": "Tamnaḍt tamnaḍant s uzebgen",
+            "exact": "ⵉⵙⴻⵖⵡⴰⵏ ⵏ ⵡⴰⴷⴻⴳ ⵙ ⵜⵙⴻⴷⴷⵉ",
+            "local_area": "ⵜⴰⵎⴰⴹⵓⵏⵜ ⵜⴰⴷⵉⴳⴰⵏⵜ ⵢⴻⵜⵜⵡⴰⵜⵜⵔⴻⵏ",
+            "regional_zone": "ⵜⴰⵎⵏⴰⴹⵜ ⵜⴰⵎⵏⴰⴹⴰⵏⵜ ⵙ ⵓⵣⴻⴱⴳⴻⵏ",
         },
-        "myth_lbl": "Akaray neɣ Tamacahut",
-        "fact_lbl": "Tidett Tussnant",
-        "audit_label": "Sers amennu neɣ aḍris i tebɣiḍ ad tesɣamsed:",
-        "audit_btn": "Sɣams d Uɣal i Tkerkas",
-        "quiz_gen_btn": "Sker Aseqsi Amaynu",
-        "quiz_verify_btn": "Senqed Tiririt",
-        "quiz_opt_lbl": "Fren tiririt",
-        "tr_btn": "Suɣel",
-        "tr_ph": "Aru aḍris i tebɣiḍ ad tsuɣled...",
-        "tif_lbl": "Tifinagh",
-        "lat_lbl": "Alatin",
-        "adm_topic_lbl": "Asentel n Ussemɣer n Tussna",
-        "adm_count_lbl": "Amḍan",
-        "adm_mins_lbl": "Tadqiqin",
-        "adm_auto_lbl": "Fsar Awurman Srid",
-        "adm_cycle_lbl": "Rmed anagraw awurman deg tɣimit",
-        "adm_run_lbl": "Sker d Uqqen Tussna",
-        "upd_tag_prefix": "Aleqqem yettwassumren i usentel yellan",
-        "new_tag": "Asentel amaynu",
-        "no_logs": "Ulac aɣmis n ufsar i yellan imir-a.",
-        "no_new_items": "Ulac iferdisen imaynuten i yettwasken imir-a.",
-        "added_prefix": "Yettwarna",
-        "approve_btn": "Qqbel d Fsar",
-        "discard_btn": "Kkes",
-        "invalid_email": "Email ur yelli ara d ameɣtu.",
-        "exists_email": "Tettujerrdeḍ yakan deg tebrat n yisalan.",
-        "sub_ok": "Yettwajerred ujerrad nnek s rrbeḥ.",
-        "api_missing": "Ameẓlu ur yelli ara imir-a s sebba n yisɣalen.",
-        "req_error": "Yeggumma ad ikemmel usuter imir-a. Ɛreḍ ticki.",
-        "loading_lbl": "La yettmahal...",
-        "prev_page": "◀ Uḍfir",
-        "next_page": "Uḍfir d-itteddun ▶",
-        "site_of": "Amkan {cur} seg {tot}",
-        "only_new_lbl": "Tmerniwt tamaynut kan",
-        "compare_title": "Asentel gar sin n yimukan",
-        "cite_site_btn": "Sker taseddart i umkan yettwafernen",
-        "export_lbl": "Ssufeɣ igemmaḍ",
-        "download_lbl": "Zdem afaylu ummid",
-        "share_toggle_btn": "Bḍu",
-        "audio_btn": "Sel i umesli",
+        "myth_lbl": "ⴰⴽⴰⵔⴰⵢ ⵏⴻⵖ ⵜⴰⵎⴰⵛⴰⵀⵓⵜ",
+        "fact_lbl": "ⵜⵉⴷⴻⵜⵜ ⵜⵓⵙⵙⵏⴰⵏⵜ",
+        "audit_label": "ⵙⴻⵔⵙ ⴰⵎⴻⵏⵏⵓ ⵏⴻⵖ ⴰⴹⵔⵉⵙ ⵉ ⵜⴻⴱⵖⵉⴹ ⴰⴷ ⵜⴻⵙⵖⴰⵎⵙⴻⴷ:",
+        "audit_btn": "ⵙⵖⴰⵎⵙ ⴷ ⵓⵖⴰⵍ ⵉ ⵜⴽⴻⵔⴽⴰⵙ",
+        "quiz_gen_btn": "ⵙⴽⴻⵔ ⴰⵙⴻⵇⵙⵉ ⴰⵎⴰⵢⵏⵓ",
+        "quiz_verify_btn": "ⵙⴻⵏⵇⴻⴷ ⵜⵉⵔⵉⵔⵉⵜ",
+        "quiz_opt_lbl": "ⴼⵔⴻⵏ ⵜⵉⵔⵉⵔⵉⵜ",
+        "tr_btn": "ⵙⵓⵖⴻⵍ",
+        "tr_ph": "ⴰⵔⵓ ⴰⴹⵔⵉⵙ ⵉ ⵜⴻⴱⵖⵉⴹ ⴰⴷ ⵜⵙⵓⵖⵍⴻⴷ...",
+        "tif_lbl": "ⵜⵉⴼⵉⵏⴰⵖ",
+        "lat_lbl": "ⴰⵍⴰⵜⵉⵏ",
+        "adm_topic_lbl": "ⴰⵙⴻⵏⵜⴻⵍ ⵏ ⵓⵙⵙⴻⵎⵖⴻⵔ ⵏ ⵜⵓⵙⵙⵏⴰ",
+        "adm_count_lbl": "ⴰⵎⴹⴰⵏ",
+        "adm_mins_lbl": "ⵜⴰⴷⵇⵉⵇⵉⵏ",
+        "adm_auto_lbl": "ⴼⵙⴰⵔ ⴰⵡⵓⵔⵎⴰⵏ ⵙⵔⵉⴷ",
+        "adm_cycle_lbl": "ⵔⵎⴻⴷ ⴰⵏⴰⴳⵔⴰⵡ ⴰⵡⵓⵔⵎⴰⵏ ⴷⴻⴳ ⵜⵖⵉⵎⵉⵜ",
+        "adm_run_lbl": "ⵙⴽⴻⵔ ⴷ ⵓⵇⵇⴻⵏ ⵜⵓⵙⵙⵏⴰ",
+        "upd_tag_prefix": "ⴰⵍⴻⵇⵇⴻⵎ ⵢⴻⵜⵜⵡⴰⵙⵙⵓⵎⵔⴻⵏ ⵉ ⵓⵙⴻⵏⵜⴻⵍ ⵢⴻⵍⵍⴰⵏ",
+        "new_tag": "ⴰⵙⴻⵏⵜⴻⵍ ⴰⵎⴰⵢⵏⵓ",
+        "no_logs": "ⵓⵍⴰⵛ ⴰⵖⵎⵉⵙ ⵏ ⵓⴼⵙⴰⵔ ⵉ ⵢⴻⵍⵍⴰⵏ ⵉⵎⵉⵔ-ⴰ.",
+        "no_new_items": "ⵓⵍⴰⵛ ⵉⴼⴻⵔⴷⵉⵙⴻⵏ ⵉⵎⴰⵢⵏⵓⵜⴻⵏ ⵉ ⵢⴻⵜⵜⵡⴰⵙⴽⴻⵏ ⵉⵎⵉⵔ-ⴰ.",
+        "added_prefix": "ⵢⴻⵜⵜⵡⴰⵔⵏⴰ",
+        "approve_btn": "ⵇⵇⴱⴻⵍ ⴷ ⴼⵙⴰⵔ",
+        "discard_btn": "ⴽⴽⴻⵙ",
+        "invalid_email": "ⵉⵎⴰⵢⵍ ⵓⵔ ⵢⴻⵍⵍⵉ ⴰⵔⴰ ⴷ ⴰⵎⴻⵖⵜⵓ.",
+        "exists_email": "ⵜⴻⵜⵜⵓⵊⴻⵔⵔⴷⴻⴹ ⵢⴰⴽⴰⵏ ⴷⴻⴳ ⵜⴻⴱⵔⴰⵜ ⵏ ⵢⵉⵙⴰⵍⴰⵏ.",
+        "sub_ok": "ⵢⴻⵜⵜⵡⴰⵊⴻⵔⵔⴻⴷ ⵓⵊⴻⵔⵔⴰⴷ ⵏⵏⴻⴽ ⵙ ⵔⵔⴱⴻⵃ.",
+        "api_missing": "ⴰⵎⴻⵥⵍⵓ ⵓⵔ ⵢⴻⵍⵍⵉ ⴰⵔⴰ ⵉⵎⵉⵔ-ⴰ ⵙ ⵙⴻⴱⴱⴰ ⵏ ⵢⵉⵙⵖⴰⵍⴻⵏ.",
+        "req_error": "ⵢⴻⴳⴳⵓⵎⵎⴰ ⴰⴷ ⵉⴽⴻⵎⵎⴻⵍ ⵓⵙⵓⵜⴻⵔ ⵉⵎⵉⵔ-ⴰ. ⵄⵔⴻⴹ ⵜⵉⵛⴽⵉ.",
+        "loading_lbl": "ⵍⴰ ⵢⴻⵜⵜⵎⴰⵀⴰⵍ...",
+        "prev_page": "◀ ⵓⴹⴼⵉⵔ",
+        "next_page": "ⵓⴹⴼⵉⵔ ⴷ-ⵉⵜⵜⴻⴷⴷⵓⵏ ▶",
+        "site_of": "ⴰⵎⴽⴰⵏ {cur} ⵙⴻⴳ {tot}",
+        "only_new_lbl": "ⵜⵎⴻⵔⵏⵉⵡⵜ ⵜⴰⵎⴰⵢⵏⵓⵜ ⴽⴰⵏ",
+        "compare_title": "ⴰⵙⴻⵏⵜⴻⵍ ⴳⴰⵔ ⵙⵉⵏ ⵏ ⵢⵉⵎⵓⴽⴰⵏ",
+        "cite_site_btn": "ⵙⴽⴻⵔ ⵜⴰⵙⴻⴷⴷⴰⵔⵜ ⵉ ⵓⵎⴽⴰⵏ ⵢⴻⵜⵜⵡⴰⴼⴻⵔⵏⴻⵏ",
+        "export_lbl": "ⵙⵙⵓⴼⴻⵖ ⵉⴳⴻⵎⵎⴰⴹ",
+        "download_lbl": "ⵣⴷⴻⵎ ⴰⴼⴰⵢⵍⵓ ⵓⵎⵎⵉⴷ",
+        "share_toggle_btn": "ⴱⴹⵓ",
+        "audio_btn": "ⵙⴻⵍ ⵉ ⵓⵎⴻⵙⵍⵉ",
         "dossier_types": (
-            "Akaram n Tgemmi Tamaḍlant n UNESCO",
-            "Akaram n Tgemmi Tadelsant War Tɣawsa n UNESCO",
-            "Tabrat n Tsertit Tadelsant d Tutlayt n ONU",
-            "Tiririt Tussnant i Tasɣunin d Isalayen",
+            "ⴰⴽⴰⵔⴰⵎ ⵏ ⵜⴳⴻⵎⵎⵉ ⵜⴰⵎⴰⴹⵍⴰⵏⵜ ⵏ ⵓⵏⴻⵙⵛⵓ",
+            "ⴰⴽⴰⵔⴰⵎ ⵏ ⵜⴳⴻⵎⵎⵉ ⵜⴰⴷⴻⵍⵙⴰⵏⵜ ⵡⴰⵔ ⵜⵖⴰⵡⵙⴰ ⵏ ⵓⵏⴻⵙⵛⵓ",
+            "ⵜⴰⴱⵔⴰⵜ ⵏ ⵜⵙⴻⵔⵜⵉⵜ ⵜⴰⴷⴻⵍⵙⴰⵏⵜ ⴷ ⵜⵓⵜⵍⴰⵢⵜ ⵏ ⵓⵏⵓ",
+            "ⵜⵉⵔⵉⵔⵉⵜ ⵜⵓⵙⵙⵏⴰⵏⵜ ⵉ ⵜⴰⵙⵖⵓⵏⵉⵏ ⴷ ⵉⵙⴰⵍⴰⵢⴻⵏ",
         ),
-        "dossier_langs": ("Tamaziɣt", "Tafransist", "Tanglizit", "Taṣbnyulit"),
-        "durations": ("60 tasinin", "5 dqayeq"),
-        "top_btn": "⬆️ Afella",
+        "dossier_langs": ("ⵜⴰⵎⴰⵣⵉⵖⵜ", "ⵜⴰⴼⵔⴰⵏⵙⵉⵙⵜ", "ⵜⴰⵏⴳⵍⵉⵣⵉⵜ", "ⵜⴰⵚⴱⵏⵢⵓⵍⵉⵜ"),
+        "durations": ("60 ⵜⴰⵙⵉⵏⵉⵏ", "5 ⴷⵇⴰⵢⴻⵇ"),
+        "top_btn": "⬆️ ⴰⴼⴻⵍⵍⴰ",
     },
     "fr": {
         "name": "Français",
@@ -939,6 +999,8 @@ def purify_for_active_lang(text_val, active_lang_code):
         s = re.sub(r"\s*\([A-Za-zÀ-ÿ\s'’\-]+\)", "", s)
         s = re.sub(r"\s*/\s*[A-Za-zÀ-ÿ\s'’\-]+", "", s)
         s = re.sub(r"[ \t]{2,}", " ", s)
+    elif active_lang_code == "zgh":
+        s = transliterate_latin_runs_to_tifinagh(s)
     return s.strip()
 
 
@@ -1110,7 +1172,7 @@ def clean_tarifit_value(val):
     if not isinstance(val, str) or not val:
         return ""
     cleaned = re.sub(r"\s*[—–-]\s*Ville d'Amejjaou\s*$", "", val.strip(), flags=re.IGNORECASE)
-    return decode_and_clean_text(cleaned, 800)
+    return decode_and_clean_text(cleaned, 800, active_lang_code="zgh")
 
 
 def is_valid_tifinagh(val):
@@ -1205,12 +1267,12 @@ border_side_ref = "right" if is_rtl else "left"
 flex_align_ref = "flex-start" if is_rtl else "flex-end"
 
 font_host = "fonts.googleapis" + ".com"
-font_url = f"https://{font_host}/css2?family=Cairo:wght@400;600;700;900&family=Inter:wght@400;600;700&display=swap"
+font_url = f"https://{font_host}/css2?family=Cairo:wght@400;600;700;900&family=Noto+Sans+Tifinagh&family=Inter:wght@400;600;700&display=swap"
 
 css_lines = (
     '<div id="top-anchor"></div><style>',
     f"@import url('{font_url}');",
-    f"html, body, [class*='css'], .main, .main .block-container, [data-testid='stAppViewContainer'] {{ direction: {content_dir} !important; text-align: {text_align_ref} !important; font-family: 'Cairo', 'Inter', sans-serif; scroll-behavior: smooth; }}",
+    f"html, body, [class*='css'], .main, .main .block-container, [data-testid='stAppViewContainer'] {{ direction: {content_dir} !important; text-align: {text_align_ref} !important; font-family: 'Cairo', 'Noto Sans Tifinagh', 'Inter', sans-serif; scroll-behavior: smooth; }}",
     f".main [data-testid='stMarkdownContainer'], .main [data-testid='stMarkdownContainer'] p, .main [data-testid='stMarkdownContainer'] li, .main [data-testid='stMarkdownContainer'] h1, .main [data-testid='stMarkdownContainer'] h2, .main [data-testid='stMarkdownContainer'] h3, .main [data-testid='stMarkdownContainer'] h4, .main [data-testid='stChatMessage'], .main h1, .main h2, .main h3, .main h4 {{ direction: {content_dir} !important; text-align: {text_align_ref} !important; }}",
     ".stApp, [data-testid='stAppViewContainer'], [data-testid='stHeader'] { background-color: #f8fafc !important; color: #0f172a !important; }",
     ".main .block-container { max-width: 960px !important; width: 100% !important; margin-left: auto !important; margin-right: auto !important; padding-top: 0.45rem !important; padding-bottom: 1.5rem !important; }",
@@ -1291,16 +1353,6 @@ components.html(
     """,
     height=0,
 )
-
-TIFINAGH_TO_LATIN = {
-    "ⴰ": "a", "ⴱ": "b", "ⴳ": "g", "ⴳⵯ": "gʷ", "ⴷ": "d", "ⴹ": "ḍ",
-    "ⴻ": "e", "ⴼ": "f", "ⴽ": "k", "ⴽⵯ": "kʷ", "ⵀ": "h", "ⵃ": "ḥ",
-    "ⵄ": "ɛ", "ⵅ": "x", "ⵇ": "q", "ⵉ": "i", "ⵊ": "j", "ⵍ": "l",
-    "ⵎ": "m", "ⵏ": "n", "ⵓ": "u", "ⵔ": "r", "ⵕ": "ṛ", "ⵖ": "ɣ",
-    "ⵙ": "s", "ⵚ": "ṣ", "ⵛ": "c", "ⵜ": "t", "ⵟ": "ṭ", "ⵡ": "w",
-    "ⵢ": "y", "ⵣ": "z", "ⵥ": "ẓ",
-}
-LATIN_TO_TIFINAGH = {v: k for k, v in TIFINAGH_TO_LATIN.items()}
 
 AR_SITE_TRANSLATIONS = {
     "Amejjaou Historical Fortress": {
@@ -1532,20 +1584,20 @@ SPOTLIGHT_ARTICLES = {
 }
 
 BASE_KB = (
-    {"category": "fortress", "title": "Amejjaou Historical Fortress", "tifinagh": "ⵜⴰⵖⵔⵎⵜ ⵏ ⴰⵎⵊⵊⴰⵡ", "img_query": "Ait Said coast Nador", "fact": "Strategic coastal Rifian stronghold in Amejjaou (Ait Said) overlooking the Alboran Sea, defending maritime trade and Rifian sovereignty across the Nekor and Kert basins.", "tarifit": "Taɣremt n Amejjaou di Tmazɣa n Arrif", "sources": "Al-Bakri (1068); Rifian Archaeological Heritage", "lat": 35.0650, "lon": -3.4950, "loc_precision": "local_area", "date_added": "2026-01-01"},
-    {"category": "cave", "title": "Ifri Oudadane Cave (Amejjaou)", "tifinagh": "ⵉⴼⵔⵉ ⵓⴷⴰⴷⴰⵏ", "img_query": "Ifri Oudadane", "fact": "Oldest domesticated lentils in North Africa (7,600 BP) on the Amejjaou coast (Ait Said).", "tarifit": "Ifri Udadane di Amejjaou", "sources": "Linstädter et al. (2012)", "lat": 35.0680, "lon": -3.4910, "loc_precision": "exact", "date_added": "2026-01-01"},
-    {"category": "capital", "title": "Volubilis (Walili) — Royal Capital of the Mauri", "tifinagh": "ⵡⴰⵍⵉⵍⵉ", "img_query": "Volubilis ruins", "fact": "Founded by indigenous Mauri (Amazigh) in the 3rd century BCE; royal capital of Kings Juba II and Ptolemy with Libyco-Berber inscriptions.", "tarifit": "Walili tamaneɣt n Imuriyen", "sources": "INSAP / Jodin (1987)", "lat": 34.0726, "lon": -5.5542, "loc_precision": "exact", "date_added": "2026-01-01"},
-    {"category": "zenata", "title": "Meknes & Fez Corridor (Meknassa Zenata)", "tifinagh": "ⵎⴽⵏⴰⵙⴰ ⵣⵏⴰⵜⴰ", "img_query": "Bab Mansour Meknes", "fact": "Named after the Zenata Amazigh confederation of Meknassa, historically linked to the Rifian-Zenati continuum through Taza.", "tarifit": "Abrid n Meknasa d Taza", "sources": "Ibn Khaldun", "lat": 33.8935, "lon": -5.5473, "loc_precision": "regional_zone", "date_added": "2026-01-01"},
-    {"category": "capital", "title": "Heartland of the Mauri (Central Rif & Mauretania Tingitana)", "tifinagh": "ⴰⵔⵔⵉⴼ ⴰⵏⴰⵎⵎⴰⵙ", "img_query": "Central Rif mountains", "fact": "The central Rif is the ancestral cradle of the Mauri, the indigenous Amazigh people of Mauretania Tingitana.", "tarifit": "Arrif anammas d Imuriyen", "sources": "Strabo; Gabriel Camps", "lat": 35.0167, "lon": -3.8667, "loc_precision": "regional_zone", "date_added": "2026-01-01"},
-    {"category": "cave", "title": "Ifri n'Ammar Cave (Afsou)", "tifinagh": "ⵉⴼⵔⵉ ⵏ ⵄⵎⵎⴰⵔ", "img_query": "Ifri n Ammar", "fact": "175,000 years of continuous human occupation and 82,000 BP shell beads in Afsou.", "tarifit": "Ifri n Ɛemmar di Afsu", "sources": "INSAP / DAI", "lat": 34.8667, "lon": -3.6500, "loc_precision": "exact", "date_added": "2026-01-01"},
-    {"category": "zenata", "title": "Oued Kert Estuary & Mauri Tumuli", "tifinagh": "ⵉⵖⵣⵔ ⵏ ⴽⵔⵜ", "img_query": "Oued Kert", "fact": "Indigenous Mauri megalithic tumuli along Oued Kert.", "tarifit": "Iɣzer n Kert d isemḍal n Imuriyen", "sources": "Youssef Bokbot", "lat": 35.1667, "lon": -3.5500, "loc_precision": "local_area", "date_added": "2026-01-01"},
-    {"category": "cave", "title": "Tafoughalt / Taforalt Cave", "tifinagh": "ⵜⴰⴼⵓⵖⴰⵍⵜ", "img_query": "Taforalt cave", "fact": "15,000-year-old ancient DNA confirming direct indigenous continuity.", "tarifit": "Ifri n Tafuɣalt", "sources": "Science (2018)", "lat": 34.8167, "lon": -2.4167, "loc_precision": "exact", "date_added": "2026-01-01"},
-    {"category": "fortress", "title": "Rusaddir & Tazuda Fortress (Gourougou)", "tifinagh": "ⵜⴰⵣⵓⴷⴰ ⴳⵓⵔⵓⴳⵓ", "img_query": "Melilla la Vieja", "fact": "Independent Mauri urban centers and mountain fortress minting native coinage.", "tarifit": "Tazuda di Gurugu", "sources": "INSAP Reports", "lat": 35.2923, "lon": -2.9381, "loc_precision": "local_area", "date_added": "2026-01-01"},
-    {"category": "capital", "title": "Ajdir & Emirate of Nekor (Al Hoceima)", "tifinagh": "ⴰⵊⴷⵉⵔ ⵏⴽⵓⵔ", "img_query": "Al Hoceima", "fact": "Emirate of Nekor (710 CE) and Ajdir, capital of the Confederal Republic of the Rif (1921).", "tarifit": "Ajdid d tgelda n Nkur", "sources": "Al-Bakri (1068)", "lat": 35.1972, "lon": -3.8614, "loc_precision": "local_area", "date_added": "2026-01-01"},
-    {"category": "capital", "title": "Lixus (Larache) — Ancient Mauri Port", "tifinagh": "ⵍⵉⴽⵙⵓⵙ", "img_query": "Lixus ruins", "fact": "Major Mauri royal city and Atlantic port of King Juba II with monumental Amazigh temples.", "tarifit": "Liksus taɣremt tamurit", "sources": "INSAP / Tarradell", "lat": 35.1997, "lon": -6.1106, "loc_precision": "exact", "date_added": "2026-01-01"},
-    {"category": "zenata", "title": "Ghomara & Western Rif Mountains", "tifinagh": "ⵉⵖⵎⴰⵔⵏ", "img_query": "Chefchaouen mountains", "fact": "Ancient Amazigh confederation spanning the western Rif mountains.", "tarifit": "Iɣmaren di Arrif utrim", "sources": "Ibn Khaldun", "lat": 35.1688, "lon": -5.2636, "loc_precision": "regional_zone", "date_added": "2026-01-01"},
-    {"category": "capital", "title": "Tingis (Tangier) & Achakar Caves", "tifinagh": "ⵜⵉⵏⵊⵉⵙ", "img_query": "Cap Spartel Tangier", "fact": "Capital of Mauretania Tingitana and western boundary of the Rifian-Mauri sphere.", "tarifit": "Tinjis d ifran n Acaqqar", "sources": "INSAP / Jodin (1958)", "lat": 35.7747, "lon": -5.9781, "loc_precision": "exact", "date_added": "2026-01-01"},
-    {"category": "zenata", "title": "Beni Snous & Trara", "tifinagh": "ⴰⵢⵜ ⵙⵏⵓⵙ", "img_query": "Trara mountains", "fact": "Eastern linguistic continuum of the Greater Rifian-Zenati sphere.", "tarifit": "Ayt Snus d Trara", "sources": "Edmond Destaing (1907)", "lat": 34.6500, "lon": -1.5500, "loc_precision": "regional_zone", "date_added": "2026-01-01"},
+    {"category": "fortress", "title": "Amejjaou Historical Fortress", "tifinagh": "ⵜⴰⵖⵔⵎⵜ ⵏ ⴰⵎⵊⵊⴰⵡ", "img_query": "Ait Said coast Nador", "fact": "Strategic coastal Rifian stronghold in Amejjaou (Ait Said) overlooking the Alboran Sea, defending maritime trade and Rifian sovereignty across the Nekor and Kert basins.", "tarifit": "ⵜⴰⵖⵔⵎⵜ ⵏ ⴰⵎⴻⵊⵊⴰⵓ ⴷⵉ ⵜⵎⴰⵣⵖⴰ ⵏ ⴰⵔⵔⵉⴼ", "sources": "Al-Bakri (1068); Rifian Archaeological Heritage", "lat": 35.0650, "lon": -3.4950, "loc_precision": "local_area", "date_added": "2026-01-01"},
+    {"category": "cave", "title": "Ifri Oudadane Cave (Amejjaou)", "tifinagh": "ⵉⴼⵔⵉ ⵓⴷⴰⴷⴰⵏ", "img_query": "Ifri Oudadane", "fact": "Oldest domesticated lentils in North Africa (7,600 BP) on the Amejjaou coast (Ait Said).", "tarifit": "ⵉⴼⵔⵉ ⵓⴷⴰⴷⴰⵏⴻ ⴷⵉ ⴰⵎⴻⵊⵊⴰⵓ", "sources": "Linstädter et al. (2012)", "lat": 35.0680, "lon": -3.4910, "loc_precision": "exact", "date_added": "2026-01-01"},
+    {"category": "capital", "title": "Volubilis (Walili) — Royal Capital of the Mauri", "tifinagh": "ⵡⴰⵍⵉⵍⵉ", "img_query": "Volubilis ruins", "fact": "Founded by indigenous Mauri (Amazigh) in the 3rd century BCE; royal capital of Kings Juba II and Ptolemy with Libyco-Berber inscriptions.", "tarifit": "ⵡⴰⵍⵉⵍⵉ ⵜⴰⵎⴰⵏⴻⵖⵜ ⵏ ⵉⵎⵓⵔⵉⵢⴻⵏ", "sources": "INSAP / Jodin (1987)", "lat": 34.0726, "lon": -5.5542, "loc_precision": "exact", "date_added": "2026-01-01"},
+    {"category": "zenata", "title": "Meknes & Fez Corridor (Meknassa Zenata)", "tifinagh": "ⵎⴽⵏⴰⵙⴰ ⵣⵏⴰⵜⴰ", "img_query": "Bab Mansour Meknes", "fact": "Named after the Zenata Amazigh confederation of Meknassa, historically linked to the Rifian-Zenati continuum through Taza.", "tarifit": "ⴰⴱⵔⵉⴷ ⵏ ⵎⴻⴽⵏⴰⵙⴰ ⴷ ⵜⴰⵣⴰ", "sources": "Ibn Khaldun", "lat": 33.8935, "lon": -5.5473, "loc_precision": "regional_zone", "date_added": "2026-01-01"},
+    {"category": "capital", "title": "Heartland of the Mauri (Central Rif & Mauretania Tingitana)", "tifinagh": "ⴰⵔⵔⵉⴼ ⴰⵏⴰⵎⵎⴰⵙ", "img_query": "Central Rif mountains", "fact": "The central Rif is the ancestral cradle of the Mauri, the indigenous Amazigh people of Mauretania Tingitana.", "tarifit": "ⴰⵔⵔⵉⴼ ⴰⵏⴰⵎⵎⴰⵙ ⴷ ⵉⵎⵓⵔⵉⵢⴻⵏ", "sources": "Strabo; Gabriel Camps", "lat": 35.0167, "lon": -3.8667, "loc_precision": "regional_zone", "date_added": "2026-01-01"},
+    {"category": "cave", "title": "Ifri n'Ammar Cave (Afsou)", "tifinagh": "ⵉⴼⵔⵉ ⵏ ⵄⵎⵎⴰⵔ", "img_query": "Ifri n Ammar", "fact": "175,000 years of continuous human occupation and 82,000 BP shell beads in Afsou.", "tarifit": "ⵉⴼⵔⵉ ⵏ ⵄⴻⵎⵎⴰⵔ ⴷⵉ ⴰⴼⵙⵓ", "sources": "INSAP / DAI", "lat": 34.8667, "lon": -3.6500, "loc_precision": "exact", "date_added": "2026-01-01"},
+    {"category": "zenata", "title": "Oued Kert Estuary & Mauri Tumuli", "tifinagh": "ⵉⵖⵣⵔ ⵏ ⴽⵔⵜ", "img_query": "Oued Kert", "fact": "Indigenous Mauri megalithic tumuli along Oued Kert.", "tarifit": "ⵉⵖⵣⴻⵔ ⵏ ⴽⴻⵔⵜ ⴷ ⵉⵙⴻⵎⴹⴰⵍ ⵏ ⵉⵎⵓⵔⵉⵢⴻⵏ", "sources": "Youssef Bokbot", "lat": 35.1667, "lon": -3.5500, "loc_precision": "local_area", "date_added": "2026-01-01"},
+    {"category": "cave", "title": "Tafoughalt / Taforalt Cave", "tifinagh": "ⵜⴰⴼⵓⵖⴰⵍⵜ", "img_query": "Taforalt cave", "fact": "15,000-year-old ancient DNA confirming direct indigenous continuity.", "tarifit": "ⵉⴼⵔⵉ ⵏ ⵜⴰⴼⵓⵖⴰⵍⵜ", "sources": "Science (2018)", "lat": 34.8167, "lon": -2.4167, "loc_precision": "exact", "date_added": "2026-01-01"},
+    {"category": "fortress", "title": "Rusaddir & Tazuda Fortress (Gourougou)", "tifinagh": "ⵜⴰⵣⵓⴷⴰ ⴳⵓⵔⵓⴳⵓ", "img_query": "Melilla la Vieja", "fact": "Independent Mauri urban centers and mountain fortress minting native coinage.", "tarifit": "ⵜⴰⵣⵓⴷⴰ ⴷⵉ ⴳⵓⵔⵓⴳⵓ", "sources": "INSAP Reports", "lat": 35.2923, "lon": -2.9381, "loc_precision": "local_area", "date_added": "2026-01-01"},
+    {"category": "capital", "title": "Ajdir & Emirate of Nekor (Al Hoceima)", "tifinagh": "ⴰⵊⴷⵉⵔ ⵏⴽⵓⵔ", "img_query": "Al Hoceima", "fact": "Emirate of Nekor (710 CE) and Ajdir, capital of the Confederal Republic of the Rif (1921).", "tarifit": "ⴰⵊⴷⵉⴷ ⴷ ⵜⴳⴻⵍⴷⴰ ⵏ ⵏⴽⵓⵔ", "sources": "Al-Bakri (1068)", "lat": 35.1972, "lon": -3.8614, "loc_precision": "local_area", "date_added": "2026-01-01"},
+    {"category": "capital", "title": "Lixus (Larache) — Ancient Mauri Port", "tifinagh": "ⵍⵉⴽⵙⵓⵙ", "img_query": "Lixus ruins", "fact": "Major Mauri royal city and Atlantic port of King Juba II with monumental Amazigh temples.", "tarifit": "ⵍⵉⴽⵙⵓⵙ ⵜⴰⵖⵔⴻⵎⵜ ⵜⴰⵎⵓⵔⵉⵜ", "sources": "INSAP / Tarradell", "lat": 35.1997, "lon": -6.1106, "loc_precision": "exact", "date_added": "2026-01-01"},
+    {"category": "zenata", "title": "Ghomara & Western Rif Mountains", "tifinagh": "ⵉⵖⵎⴰⵔⵏ", "img_query": "Chefchaouen mountains", "fact": "Ancient Amazigh confederation spanning the western Rif mountains.", "tarifit": "ⵉⵖⵎⴰⵔⴻⵏ ⴷⵉ ⴰⵔⵔⵉⴼ ⵓⵜⵔⵉⵎ", "sources": "Ibn Khaldun", "lat": 35.1688, "lon": -5.2636, "loc_precision": "regional_zone", "date_added": "2026-01-01"},
+    {"category": "capital", "title": "Tingis (Tangier) & Achakar Caves", "tifinagh": "ⵜⵉⵏⵊⵉⵙ", "img_query": "Cap Spartel Tangier", "fact": "Capital of Mauretania Tingitana and western boundary of the Rifian-Mauri sphere.", "tarifit": "ⵜⵉⵏⵊⵉⵙ ⴷ ⵉⴼⵔⴰⵏ ⵏ ⴰⵛⴰⵇⵇⴰⵔ", "sources": "INSAP / Jodin (1958)", "lat": 35.7747, "lon": -5.9781, "loc_precision": "exact", "date_added": "2026-01-01"},
+    {"category": "zenata", "title": "Beni Snous & Trara", "tifinagh": "ⴰⵢⵜ ⵙⵏⵓⵙ", "img_query": "Trara mountains", "fact": "Eastern linguistic continuum of the Greater Rifian-Zenati sphere.", "tarifit": "ⴰⵢⵜ ⵙⵏⵓⵙ ⴷ ⵜⵔⴰⵔⴰ", "sources": "Edmond Destaing (1907)", "lat": 34.6500, "lon": -1.5500, "loc_precision": "regional_zone", "date_added": "2026-01-01"},
 )
 
 GENERIC_STOPWORDS = {
@@ -1570,6 +1622,8 @@ def sanitize_text(val, max_len=32000):
 def wrap_latin_spans(text_or_html):
     if not text_or_html:
         return ""
+    if lang_code == "zgh":
+        return transliterate_latin_runs_to_tifinagh(text_or_html)
     placeholders = {}
 
     def _stash(m):
@@ -1852,7 +1906,7 @@ def render_styled_card(title_txt="", body_txt="", badge_txt="", footer_html="", 
     if clean_body:
         parts.append(markdown_to_safe_html(clean_body, lang_code))
     if clean_footer:
-        parts.append(f'<small style="color:#475569;">{clean_footer}</small>')
+        parts.append(f'<small style="color:#475569;">{wrap_latin_spans(clean_footer)}</small>')
     parts.append("</div>")
     st.markdown("".join(parts), unsafe_allow_html=True)
 
@@ -2366,19 +2420,6 @@ def build_export_payload(rows, fmt):
     return "\n\n".join(lines), "text/plain", "archive_results.txt"
 
 
-def tifinagh_to_latin(text):
-    for t, l in sorted(TIFINAGH_TO_LATIN.items(), key=lambda x: -len(next(iter(x)))):
-        text = text.replace(t, l)
-    return decode_and_clean_text(text, 1000)
-
-
-def latin_to_tifinagh(text):
-    text = text.lower()
-    for l, t in sorted(LATIN_TO_TIFINAGH.items(), key=lambda x: -len(next(iter(x)))):
-        text = text.replace(l, t)
-    return text
-
-
 def _normalize_title_key(title_val):
     s = decode_and_clean_text(str(title_val or ""), 260).lower()
     s = re.sub(r"\([^)]*\)", " ", s)
@@ -2588,6 +2629,8 @@ if lang_code == "ar" and not persist_ok:
     persist_label = "الحفظ المحلي مفعّل (يرجى ضبط إعدادات المزامنة السحابية للاستمرارية الدائمة)"
 elif lang_code == "ar" and persist_ok:
     persist_label = "نظام الحفظ والمزامنة متصل وجاهز"
+elif lang_code == "zgh":
+    persist_label = transliterate_latin_runs_to_tifinagh(persist_label)
 
 gm_user = "rachidiverse2"
 gm_domain = "gumroad" + ".com"
@@ -3273,13 +3316,17 @@ elif section == T["nav"][3]:
                     "الفرنسية": "fr", "Français": "fr", "French": "fr", "Francés": "fr", "Frans": "fr", "Französisch": "fr",
                     "الإنجليزية": "en", "Anglais": "en", "English": "en", "Inglés": "en", "Engels": "en", "Englisch": "en",
                     "الإسبانية": "es", "Espagnol": "es", "Spanish": "es", "Español": "es", "Spaans": "es", "Spanisch": "es",
-                    "Tamazight": "zgh", "Amazigh": "zgh",
+                    "Tamazight": "zgh", "Amazigh": "zgh", "ⵜⴰⵎⴰⵣⵉⵖⵜ": "zgh", "ⵜⴰⴼⵔⴰⵏⵙⵉⵙⵜ": "fr", "ⵜⴰⵏⴳⵍⵉⵣⵉⵜ": "en", "ⵜⴰⵚⴱⵏⵢⵓⵍⵉⵜ": "es",
                 }
                 out_lang_code = target_code_map.get(target_un_lang, lang_code)
                 lang_instruction = (
                     "اكتب الملف بالكامل وباللغة العربية الفصحى فقط دون إدراج كلمات أجنبية أو علامات تنسيق خام أو علامات HTML مثل quot& أو <strong>."
                     if out_lang_code == "ar"
-                    else f"Write the complete dossier strictly and exclusively in {target_un_lang} without mixing other languages, HTML entities, or raw HTML tags."
+                    else (
+                        "Write the complete dossier strictly in Tarifit Amazigh using Tifinagh script without mixing other languages, HTML entities, or raw HTML tags."
+                        if out_lang_code == "zgh"
+                        else f"Write the complete dossier strictly and exclusively in {target_un_lang} without mixing other languages, HTML entities, or raw HTML tags."
+                    )
                 )
                 prose_rule = (
                     "Write plain, clean natural prose only with proper spacing and punctuation after commas. "
@@ -3405,7 +3452,7 @@ elif section == T["nav"][6]:
     source_cites = AR_ACADEMIC_CITATIONS if lang_code == "ar" else ACADEMIC_CITATIONS
     for idx, c in enumerate(source_cites):
         topic_txt = decode_and_clean_text(c["topic"], 260, active_lang_code=lang_code)
-        apa_txt = decode_and_clean_text(c["apa"], 1000)
+        apa_txt = decode_and_clean_text(c["apa"], 1000, active_lang_code=lang_code)
         if lang_code not in ("ar", "en") and api_key:
             topic_txt = translate_ui_block(topic_txt, lang_code, T["name"], api_key, _key_sig=api_sig)
         if render_title_toggle(topic_txt, f"apa_open_{lang_code}_{idx}"):
