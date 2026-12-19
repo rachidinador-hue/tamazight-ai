@@ -79,7 +79,7 @@ st.set_page_config(
     layout="wide",
 )
 
-LANG_PIPELINE_VERSION = "v31_radical_clean_all_langs_docx_pdf"
+LANG_PIPELINE_VERSION = "v32_hard_purge_clean_all_langs"
 NEUTRAL_FALLBACK_LAT = 35.1681
 NEUTRAL_FALLBACK_LON = -2.9335
 
@@ -885,42 +885,46 @@ def stable_key_id(parts):
     return hashlib.sha256(payload).hexdigest()[:16]
 
 
-def scrub_corrupted_markup(text_val):
+def hard_clean_text(text_val):
     if not isinstance(text_val, str) or not text_val:
         return ""
     s = text_val
+
+    # Normaliser d'abord les vraies balises d'emphase en Markdown propre
+    s = re.sub(r"<\s*(strong|b)\s*>", "**", s, flags=re.IGNORECASE)
+    s = re.sub(r"<\s*/\s*(strong|b)\s*>", "**", s, flags=re.IGNORECASE)
+    s = re.sub(r"<\s*(em|i)\s*>", "*", s, flags=re.IGNORECASE)
+    s = re.sub(r"<\s*/\s*(em|i)\s*>", "*", s, flags=re.IGNORECASE)
+    s = re.sub(r"<\s*br\s*/?\s*>", "\n", s, flags=re.IGNORECASE)
+
+    # Supprimer toute balise HTML ou fragment de balise cassé
+    s = re.sub(r"</?[a-zA-Z0-9_-]+[^>]*>", "", s)
+    s = re.sub(r"\b/?(?:strong|em|span|div|p|br|ul|li|h[1-6])>", "", s, flags=re.IGNORECASE)
+
     for _ in range(10):
         prev = s
-        s = re.sub(r"<\s*(strong|b)\s*>", "**", s, flags=re.IGNORECASE)
-        s = re.sub(r"<\s*/\s*(strong|b)\s*>", "**", s, flags=re.IGNORECASE)
-        s = re.sub(r"<\s*(em|i)\s*>", "*", s, flags=re.IGNORECASE)
-        s = re.sub(r"<\s*/\s*(em|i)\s*>", "*", s, flags=re.IGNORECASE)
-        s = re.sub(r"<\s*br\s*/?\s*>", "\n", s, flags=re.IGNORECASE)
-
+        # Réparer les entités inversées ou corrompues
+        s = re.sub(r";\s*amp\s*&", "&", s, flags=re.IGNORECASE)
+        s = re.sub(r"\bamp\s*&", "&", s, flags=re.IGNORECASE)
         s = re.sub(r"(?:x27|&#x27|#x27|27#)\s*#?\s*&\s*;?", "'", s, flags=re.IGNORECASE)
         s = re.sub(r"&\s*#\s*x?\s*27\s*;?", "'", s, flags=re.IGNORECASE)
         s = re.sub(r"(?:39#&#|&#39;|#39;)\s*;?", "'", s, flags=re.IGNORECASE)
         s = re.sub(r"&\s*#\s*39\s*;?", "'", s, flags=re.IGNORECASE)
-
         s = re.sub(r"\b(quot|amp|lt|gt|apos)\s*&\s*;?", r"&\1;", s, flags=re.IGNORECASE)
-        s = re.sub(r"&\s*(quot|amp|lt|gt|apos)\s*;?", r"&\1;", s, flags=re.IGNORECASE)
-        s = re.sub(
-            r"&\s*#\s*x?\s*([0-9a-fA-F]+)\s*;?",
-            lambda m: f"&#{'x' if 'x' in m.group(0).lower() else ''}{m.group(1)};",
-            s,
-        )
-        s = html.unescape(s)
         s = s.replace("quot&", '"').replace("&quot", '"')
-        s = re.sub(r"\bquot\b", '"', s, flags=re.IGNORECASE)
-        s = re.sub(r"\bamp\b\s*&?", "&", s, flags=re.IGNORECASE)
-
-        s = re.sub(r"[ \t]+,", ",", s)
-        s = re.sub(r",([^\s\d\W])", r", \1", s)
-        s = re.sub(r"\s+([.;:!?])", r"\1", s)
-        s = re.sub(r"[ \t]{2,}", " ", s)
-
+        s = html.unescape(s)
+        s = re.sub(r";\s*amp\s*&", "&", s, flags=re.IGNORECASE)
+        s = s.replace("quot&", '"')
         if s == prev:
             break
+
+    # Réparer la ponctuation et les espaces cassés
+    s = re.sub(r"[ \t]+,", ",", s)
+    s = re.sub(r",([^\s\d\W])", r", \1", s)
+    s = re.sub(r"\s+([.;:!?])", r"\1", s)
+    s = re.sub(r"\.(\()", r". \1", s)
+    s = re.sub(r"[ \t]{2,}", " ", s)
+
     return s
 
 
@@ -948,11 +952,11 @@ def canonicalize_toponyms(text_val):
 def decode_and_clean_text(val, max_len=32000, active_lang_code=None):
     if not isinstance(val, str) or not val:
         return ""
-    s = scrub_corrupted_markup(val)
+    s = hard_clean_text(val)
     s = canonicalize_toponyms(s.strip())
     if active_lang_code:
         s = purify_for_active_lang(s, active_lang_code)
-    s = scrub_corrupted_markup(s)
+    s = hard_clean_text(s)
     return s[:max_len]
 
 
@@ -964,6 +968,29 @@ def scrub_nested_strings(obj, active_lang_code=None):
     if isinstance(obj, dict):
         return {k: scrub_nested_strings(v, active_lang_code=active_lang_code) for k, v in obj.items()}
     return obj
+
+
+def purge_session_artifacts():
+    for state_key in (
+        "last_dossier_title",
+        "last_dossier_body",
+        "last_dossier_type",
+        "last_audit_txt",
+        "last_doc_script",
+        "last_doc_title",
+        "last_publish_pack",
+    ):
+        if state_key in st.session_state and isinstance(st.session_state[state_key], str):
+            st.session_state[state_key] = decode_and_clean_text(st.session_state[state_key], 32000)
+    if "messages" in st.session_state and isinstance(st.session_state["messages"], list):
+        cleaned_msgs = []
+        for m in st.session_state["messages"]:
+            if isinstance(m, dict):
+                m_copy = dict(m)
+                if isinstance(m_copy.get("content"), str):
+                    m_copy["content"] = decode_and_clean_text(m_copy["content"], 12000)
+                cleaned_msgs.append(m_copy)
+        st.session_state["messages"] = cleaned_msgs
 
 
 def load_json_list(path, secret_fn=None):
@@ -1161,6 +1188,8 @@ def detect_browser_lang():
         pass
     return "ar"
 
+
+purge_session_artifacts()
 
 if "selected_lang" not in st.session_state:
     initial_lang = get_query_lang() or detect_browser_lang()
@@ -1535,34 +1564,45 @@ def sanitize_text(val, max_len=32000):
     if not isinstance(val, str):
         return ""
     cleaned = decode_and_clean_text(val, max_len, active_lang_code=lang_code)
-    cleaned = re.sub(r"</?[a-zA-Z0-9_-]+[^>]*>", "", cleaned)
     return html.escape(cleaned)
 
 
-def wrap_latin_spans(escaped_text):
-    if not escaped_text:
-        return escaped_text
-    if "<span " in escaped_text:
-        return escaped_text
+def wrap_latin_spans(text_or_html):
+    if not text_or_html:
+        return ""
+    # Protéger les balises HTML existantes avant d'envelopper les segments linguistiques
+    placeholders = {}
+
+    def _stash(m):
+        tok = f"__HTMLTOK{len(placeholders)}__"
+        placeholders[tok] = m.group(0)
+        return tok
+
+    protected = re.sub(r"<[^>]+>", _stash, text_or_html)
     if is_rtl:
-        return re.sub(
+        protected = re.sub(
             r"(?<![A-Za-zÀ-ÿ0-9\u2D30-\u2D7F])([A-Za-zÀ-ÿ0-9\u2D30-\u2D7F._:/-]+(?:\s+[A-Za-zÀ-ÿ0-9\u2D30-\u2D7F._:/-]+)*)(?![A-Za-zÀ-ÿ0-9\u2D30-\u2D7F])",
             r'<span class="ltr-inline" dir="ltr">\1</span>',
-            escaped_text,
+            protected,
         )
-    return re.sub(
-        r"(?<![\u0600-\u06FF])([\u0600-\u06FF]+(?:\s+[\u0600-\u06FF]+)*)(?![\u0600-\u06FF])",
-        r'<span class="rtl-inline" dir="rtl">\1</span>',
-        escaped_text,
-    )
+    else:
+        protected = re.sub(
+            r"(?<![\u0600-\u06FF])([\u0600-\u06FF]+(?:\s+[\u0600-\u06FF]+)*)(?![\u0600-\u06FF])",
+            r'<span class="rtl-inline" dir="rtl">\1</span>',
+            protected,
+        )
+
+    for tok, orig in placeholders.items():
+        protected = protected.replace(tok, orig)
+    return protected
 
 
 def _inline_md_to_html(line_str, active_lang_code):
     txt = decode_and_clean_text(line_str, 16000, active_lang_code=active_lang_code)
-    txt = re.sub(r"</?[a-zA-Z0-9_-]+[^>]*>", "", txt)
     escaped = html.escape(txt)
-    escaped = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", escaped)
-    escaped = re.sub(r"(?<!\*)\*([^*\n]+?)\*(?!\*)", r"<em>\1</em>", escaped)
+    escaped = re.sub(r"\*\*([^*]+?)\*\*", r"<strong>\1</strong>", escaped)
+    escaped = re.sub(r"(?<!\*)\*([^*]+?)\*(?!\*)", r"<em>\1</em>", escaped)
+    escaped = escaped.replace("**", "").replace("*", "")
     return wrap_latin_spans(escaped)
 
 
@@ -3269,18 +3309,7 @@ elif section == T["nav"][3]:
             d_title = decode_and_clean_text(st.session_state.get("last_dossier_title", ""), 300, active_lang_code=d_lang_c)
             d_body = decode_and_clean_text(st.session_state.get("last_dossier_body", ""), 32000, active_lang_code=d_lang_c)
             d_type = decode_and_clean_text(st.session_state.get("last_dossier_type", ""), 300, active_lang_code=d_lang_c)
-            d_dir = "rtl" if d_lang_c == "ar" else "ltr"
-            d_align = "right" if d_lang_c == "ar" else "left"
-            d_border = "right" if d_lang_c == "ar" else "left"
-            body_html = markdown_to_safe_html(d_body, d_lang_c)
-            card_html = (
-                f'<div class="reading-card" dir="{d_dir}" '
-                f'style="text-align:{d_align}; border-{d_border}-color:#0284c7;">'
-                f'<h4>{html.escape(d_title)}</h4>'
-                f'{body_html}'
-                f'</div>'
-            )
-            st.markdown(card_html, unsafe_allow_html=True)
+            render_styled_card(title_txt=d_title, body_txt=d_body)
             render_document_download(d_title, d_body, doc_lang_code=d_lang_c, subtitle_text=d_type, base_filename="dossier", key_prefix="dl_dossier_top")
             render_share_key(d_title, subtitle_override=d_type, key_suffix="dossier", doc_body_override=d_body, doc_lang_override=d_lang_c)
 
