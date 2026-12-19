@@ -99,7 +99,7 @@ st.set_page_config(
     layout="wide",
 )
 
-LANG_PIPELINE_VERSION = "v19_autonomous_geo_satellite_and_imagery"
+LANG_PIPELINE_VERSION = "v20_strict_verified_imagery_and_geo"
 NEUTRAL_FALLBACK_LAT = 35.1681
 NEUTRAL_FALLBACK_LON = -2.9335
 
@@ -1439,7 +1439,7 @@ def spread_overlapping_markers(items, min_sep=0.0045):
         ring = 0
         while any(((d_lat - p_lat) ** 2 + (d_lon - p_lon) ** 2) < (min_sep ** 2) for p_lat, p_lon in placed) and ring < 16:
             ring += 1
-            angle = (ring * 2.3999632)  # golden angle in radians
+            angle = ring * 2.3999632
             radius = min_sep * (0.75 + 0.35 * ring)
             d_lat = lat_v + radius * math.sin(angle)
             d_lon = lon_v + radius * math.cos(angle)
@@ -1500,22 +1500,7 @@ def _extract_specific_keywords(text_val):
 
 
 @st.cache_data(ttl=86400, show_spinner=False)
-def _suggest_visual_queries_ai(site_title, site_fact, _api_key, _key_sig="no_key", _ver=LANG_PIPELINE_VERSION):
-    if not _api_key or not site_title:
-        return []
-    prompt = (
-        "Suggest up to 3 concise English Wikimedia Commons visual search phrases (landscape, archaeological site, coast, mountain, monument) "
-        f"for: {canonicalize_toponyms(site_title)} — {canonicalize_toponyms(site_fact)[:220]}.\n"
-        "Return ONLY valid JSON: {\"queries\": [\"phrase 1\", \"phrase 2\"]}."
-    )
-    parsed = parse_json_loose(ask_gemini(prompt, _api_key))
-    if parsed and isinstance(parsed.get("queries"), list):
-        return [str(q).strip()[:80] for q in parsed["queries"] if str(q).strip()][:3]
-    return []
-
-
-@st.cache_data(ttl=86400, show_spinner=False)
-def _fetch_wikimedia_candidates(search_term, site_title="", site_fact="", _api_key="", _key_sig="no_key", _ver=LANG_PIPELINE_VERSION):
+def _fetch_wikimedia_candidates(search_term, site_title="", _ver=LANG_PIPELINE_VERSION):
     try:
         clean_q = next(iter(str(search_term or "").split("("))).strip()[:100]
         clean_t = next(iter(str(site_title or "").split("—"))).strip()[:100]
@@ -1523,12 +1508,13 @@ def _fetch_wikimedia_candidates(search_term, site_title="", site_fact="", _api_k
         for cand in (clean_q, clean_t):
             if cand and cand.lower() not in [x.lower() for x in queries]:
                 queries.append(cand)
-        if not queries and _api_key:
-            queries.extend(_suggest_visual_queries_ai(site_title, site_fact, _api_key, _key_sig=_key_sig))
         if not queries:
             return []
 
         spec_keys = _extract_specific_keywords(" ".join(queries))
+        if not spec_keys:
+            return []
+
         blocked_words = (
             "flag", "coat_of_arms", "blason", "map", "locator", "logo",
             "stamp", "coin", "diagram", "chart", "graph", "portrait", "person",
@@ -1536,15 +1522,16 @@ def _fetch_wikimedia_candidates(search_term, site_title="", site_fact="", _api_k
         wiki_host = "commons.wikimedia" + ".org"
         wiki_api = f"https://{wiki_host}/w/api.php"
 
-        def _query_commons(q_str, require_keyword=True):
-            found = []
-            local_seen = set()
+        matched_urls = []
+        local_seen = set()
+
+        for q in queries:
             params = {
                 "action": "query",
                 "generator": "search",
-                "gsrsearch": f"filetype:bitmap {q_str}",
+                "gsrsearch": f"filetype:bitmap {q}",
                 "gsrnamespace": 6,
-                "gsrlimit": 8,
+                "gsrlimit": 6,
                 "prop": "imageinfo",
                 "iiprop": "url",
                 "iiurlwidth": 640,
@@ -1556,37 +1543,26 @@ def _fetch_wikimedia_candidates(search_term, site_title="", site_fact="", _api_k
                 title_l = str(p.get("title", "")).lower()
                 if any(bw in title_l for bw in blocked_words):
                     continue
+                if not any(k in title_l for k in spec_keys):
+                    continue
                 first_info = next(iter(p.get("imageinfo", list())), None)
                 if not first_info:
                     continue
                 img_u = first_info.get("thumburl") or first_info.get("url")
                 if not (isinstance(img_u, str) and img_u.startswith("https://")) or img_u in local_seen:
                     continue
-                if require_keyword and spec_keys and not any(k in title_l for k in spec_keys):
-                    continue
                 local_seen.add(img_u)
-                found.append(img_u)
-            return found
-
-        matched_urls = []
-        for q in queries:
-            matched_urls = _query_commons(q, require_keyword=True)
+                matched_urls.append(img_u)
             if matched_urls:
                 break
-
-        if not matched_urls and _api_key:
-            for ai_q in _suggest_visual_queries_ai(site_title, site_fact, _api_key, _key_sig=_key_sig):
-                matched_urls = _query_commons(ai_q, require_keyword=False)
-                if matched_urls:
-                    break
 
         return matched_urls[:4]
     except Exception:
         return []
 
 
-def pick_unique_site_image(search_term, site_title, used_urls, site_fact="", api_key="", key_sig="no_key"):
-    candidates = _fetch_wikimedia_candidates(search_term, site_title, site_fact=site_fact, _api_key=api_key, _key_sig=key_sig)
+def pick_unique_site_image(search_term, site_title, used_urls):
+    candidates = _fetch_wikimedia_candidates(search_term, site_title)
     for u in candidates:
         if u not in used_urls:
             used_urls.add(u)
@@ -2480,21 +2456,11 @@ if section == T["nav"][0]:
                 site.get("img_query") or raw_title,
                 raw_title,
                 used_page_images,
-                site_fact=site.get("fact", ""),
-                api_key=api_key,
-                key_sig=api_sig,
             )
-            fallback_card_buf = None if img_url else build_identity_card_image(
-                loc_title,
-                f"{coords_meta_val} | {loc_fact[:180]}",
-            )
-            if img_url or fallback_card_buf:
+            if img_url:
                 col_img, col_txt = st.columns((1, 2))
                 with col_img:
-                    if img_url:
-                        st.image(img_url, use_container_width=True)
-                    else:
-                        st.image(fallback_card_buf, caption=loc_title, use_container_width=True)
+                    st.image(img_url, use_container_width=True)
                 with col_txt:
                     render_styled_card(
                         title_txt=loc_title,
