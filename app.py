@@ -99,7 +99,7 @@ st.set_page_config(
     layout="wide",
 )
 
-LANG_PIPELINE_VERSION = "v25_pure_language_pages"
+LANG_PIPELINE_VERSION = "v26_full_audit_clean"
 NEUTRAL_FALLBACK_LAT = 35.1681
 NEUTRAL_FALLBACK_LON = -2.9335
 
@@ -210,7 +210,7 @@ UI = {
         "share_toggle_btn": "مشاركة",
         "audio_btn": "استماع صوتي",
         "dossier_types": (
-            "ملف ترشيح أولي للتراث العالمي لليونسكو",
+            "ملف ترشيح للتراث العالمي لليونسكو",
             "ملف التراث الثقافي غير المادي لليونسكو",
             "مذكرة سياسات ثقافية ولغوية للأمم المتحدة",
             "رد أكاديمي علمي للمجلات والمتاحف الدولية",
@@ -905,14 +905,32 @@ def stable_key_id(parts):
     return hashlib.sha256(payload).hexdigest()[:16]
 
 
+def repair_html_entities(text_val):
+    if not isinstance(text_val, str) or not text_val:
+        return ""
+    s = text_val
+    s = re.sub(r"\b(quot|amp|lt|gt|apos)&", r"&\1;", s, flags=re.IGNORECASE)
+    s = re.sub(r"&(quot|amp|lt|gt|apos)\b(?!;)", r"&\1;", s, flags=re.IGNORECASE)
+    for _ in range(3):
+        unescaped = html.unescape(s)
+        if unescaped == s:
+            break
+        s = unescaped
+    s = re.sub(r"&?#x?27;?", "'", s)
+    s = re.sub(r"&quot;?", '"', s)
+    return s
+
+
 def purify_for_active_lang(text_val, active_lang_code):
     if not isinstance(text_val, str) or not text_val:
         return ""
     s = text_val
     if active_lang_code == "ar":
+        s = re.sub(r"\(\s*Sources[^)]*\)", "", s, flags=re.IGNORECASE)
+        s = re.sub(r"\bDossier\b", "ملف", s, flags=re.IGNORECASE)
         s = re.sub(r"\s*\([A-Za-zÀ-ÿ\s'’\-]+\)", "", s)
         s = re.sub(r"\s*/\s*[A-Za-zÀ-ÿ\s'’\-]+", "", s)
-        s = re.sub(r"\s{2,}", " ", s)
+        s = re.sub(r"[ \t]{2,}", " ", s)
     return s.strip()
 
 
@@ -926,9 +944,7 @@ def canonicalize_toponyms(text_val):
 def decode_and_clean_text(val, max_len=3500, active_lang_code=None):
     if not isinstance(val, str) or not val:
         return ""
-    s = html.unescape(val)
-    s = re.sub(r"&?#x?27;?", "'", s)
-    s = re.sub(r"&quot;?", '"', s)
+    s = repair_html_entities(val)
     s = canonicalize_toponyms(s.strip())
     if active_lang_code:
         s = purify_for_active_lang(s, active_lang_code)
@@ -1410,6 +1426,60 @@ def wrap_latin_spans(escaped_text):
     )
 
 
+def _inline_md_to_html(line_str, active_lang_code):
+    txt = decode_and_clean_text(line_str, 6000, active_lang_code=active_lang_code)
+    txt = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", txt)
+    txt = re.sub(r"(?<!\*)\*([^*\n]+?)\*(?!\*)", r"<em>\1</em>", txt)
+    escaped = html.escape(txt)
+    escaped = escaped.replace("&lt;strong&gt;", "<strong>").replace("&lt;/strong&gt;", "</strong>")
+    escaped = escaped.replace("&lt;em&gt;", "<em>").replace("&lt;/em&gt;", "</em>")
+    return wrap_latin_spans(escaped)
+
+
+def markdown_to_safe_html(md_text, active_lang_code):
+    clean_raw = decode_and_clean_text(md_text, 16000, active_lang_code=active_lang_code)
+    lines = clean_raw.splitlines()
+    out_parts = []
+    in_ul = False
+
+    def close_ul():
+        nonlocal in_ul
+        if in_ul:
+            out_parts.append("</ul>")
+            in_ul = False
+
+    for raw_line in lines:
+        line = raw_line.strip()
+        if not line:
+            close_ul()
+            continue
+        if re.fullmatch(r"[-*_]{3,}", line):
+            close_ul()
+            out_parts.append("<hr>")
+            continue
+        heading_match = re.match(r"^(#{1,4})\s*(.+)$", line)
+        if heading_match:
+            close_ul()
+            level = min(4, len(heading_match.group(1)) + 1)
+            h_html = _inline_md_to_html(heading_match.group(2), active_lang_code)
+            out_parts.append(f"<h{level}>{h_html}</h{level}>")
+            continue
+        bullet_match = re.match(r"^[-*•]\s+(.+)$", line)
+        if bullet_match:
+            if not in_ul:
+                out_parts.append('<ul style="margin:0.2rem 0 0.45rem 0; padding-inline-start:1.2rem;">')
+                in_ul = True
+            li_html = _inline_md_to_html(bullet_match.group(1), active_lang_code)
+            out_parts.append(f"<li>{li_html}</li>")
+            continue
+        close_ul()
+        p_html = _inline_md_to_html(line, active_lang_code)
+        out_parts.append(f"<p>{p_html}</p>")
+
+    close_ul()
+    return "".join(out_parts)
+
+
 def render_styled_card(title_txt="", body_txt="", badge_txt="", footer_html="", border_color="#0284c7", meta_lines=None):
     parts = [f'<div class="reading-card" dir="{content_dir}" style="text-align:{text_align_ref}; border-{border_side_ref}-color:{border_color};">']
     if badge_txt:
@@ -1424,8 +1494,7 @@ def render_styled_card(title_txt="", body_txt="", badge_txt="", footer_html="", 
                 val_s = wrap_latin_spans(html.escape(decode_and_clean_text(str(val), 800, active_lang_code=lang_code)))
                 parts.append(f"<p><strong>{lbl_s}:</strong> {val_s}</p>")
     if body_txt:
-        b_clean = wrap_latin_spans(sanitize_text(body_txt, 3500)).replace("\n", "<br>")
-        parts.append(f"<p>{b_clean}</p>")
+        parts.append(markdown_to_safe_html(body_txt, lang_code))
     if footer_html:
         parts.append(f'<small style="color:#475569;">{footer_html}</small>')
     parts.append("</div>")
@@ -1471,7 +1540,7 @@ def ask_gemini(prompt_text, _api_key):
                 config={"temperature": 0.2},
             )
             if res and res.text and res.text.strip():
-                return decode_and_clean_text(res.text.strip(), 6000)
+                return decode_and_clean_text(res.text.strip(), 16000)
         except Exception:
             continue
     return None
@@ -1774,7 +1843,7 @@ def translate_ui_block(text_block, target_lang_code, target_lang_name, _api_key,
 
 @st.cache_data(ttl=86400, show_spinner=False)
 def localize_publish_pack(pack_text, target_lang_code, target_lang_name, _api_key, _key_sig="no_key", _ver=LANG_PIPELINE_VERSION):
-    cleaned = decode_and_clean_text(pack_text, 4000, active_lang_code=target_lang_code)
+    cleaned = decode_and_clean_text(pack_text, 6000, active_lang_code=target_lang_code)
     if not cleaned or not _api_key:
         return cleaned
     rule = (
@@ -1787,7 +1856,7 @@ def localize_publish_pack(pack_text, target_lang_code, target_lang_name, _api_ke
         )
     )
     out = ask_gemini(f"{rule}\n\n{cleaned}", _api_key)
-    return decode_and_clean_text(out or cleaned, 4000, active_lang_code=target_lang_code)
+    return decode_and_clean_text(out or cleaned, 6000, active_lang_code=target_lang_code)
 
 
 @st.cache_data(ttl=86400, show_spinner=False)
@@ -1896,7 +1965,7 @@ def generate_daily_briefing(date_str, target_lang_code, target_lang_name, _api_k
         "4. Toponymic or historical note."
     )
     raw = ask_gemini(prompt, _api_key)
-    return decode_and_clean_text(raw, 6000, active_lang_code=target_lang_code) if raw else None
+    return decode_and_clean_text(raw, 8000, active_lang_code=target_lang_code) if raw else None
 
 
 def build_site_citation(title_val, fact_val, sources_val):
@@ -2735,9 +2804,9 @@ elif section == T["nav"][1]:
             st.session_state.messages = list()
         for idx_m, msg in enumerate(st.session_state.messages):
             with st.chat_message(msg["role"]):
-                msg_clean = decode_and_clean_text(msg["content"], 4000, active_lang_code=lang_code)
+                msg_clean = decode_and_clean_text(msg["content"], 6000, active_lang_code=lang_code)
                 st.markdown(
-                    f'<div dir="{content_dir}" style="text-align:{text_align_ref};">{wrap_latin_spans(sanitize_text(msg_clean, 4000)).replace(chr(10), "<br>")}</div>',
+                    f'<div dir="{content_dir}" style="text-align:{text_align_ref};">{markdown_to_safe_html(msg_clean, lang_code)}</div>',
                     unsafe_allow_html=True,
                 )
                 if msg["role"] == "assistant":
@@ -2771,9 +2840,9 @@ elif section == T["nav"][1]:
                 )
                 ans = ask_gemini(f"{sys_prompt}\n\nQuestion: {safe_q}", api_key)
                 if ans:
-                    ans = decode_and_clean_text(ans, 4500, active_lang_code=lang_code)
+                    ans = decode_and_clean_text(ans, 6000, active_lang_code=lang_code)
                     st.markdown(
-                        f'<div dir="{content_dir}" style="text-align:{text_align_ref};">{wrap_latin_spans(sanitize_text(ans, 4500)).replace(chr(10), "<br>")}</div>',
+                        f'<div dir="{content_dir}" style="text-align:{text_align_ref};">{markdown_to_safe_html(ans, lang_code)}</div>',
                         unsafe_allow_html=True,
                     )
                     st.session_state.messages.append({"role": "assistant", "content": ans})
@@ -2803,7 +2872,7 @@ elif section == T["nav"][2]:
                 )
                 res_txt = ask_gemini(audit_prompt, api_key)
                 if res_txt:
-                    res_txt = decode_and_clean_text(res_txt, 4500, active_lang_code=lang_code)
+                    res_txt = decode_and_clean_text(res_txt, 8000, active_lang_code=lang_code)
                     render_styled_card(title_txt=T["nav"][2], body_txt=res_txt)
                     render_share_key(T["nav"][2], subtitle_override=res_txt[:240], key_suffix="audit")
                     st.download_button(T["download_lbl"], data=res_txt, file_name=f"fact_check_{lang_code}.txt")
@@ -2816,24 +2885,74 @@ elif section == T["nav"][3]:
         st.warning(T["api_missing"])
     else:
         dossier_type = st.selectbox(T["cat_filter"], T["dossier_types"])
-        subject_input = st.text_input(T["search_ph"], max_chars=250, label_visibility="collapsed", placeholder=T["search_ph"])
+        subject_input = st.text_input(
+            T["search_ph"],
+            max_chars=250,
+            label_visibility="collapsed",
+            placeholder=T["search_ph"],
+        )
         target_un_lang = st.selectbox(T["lang_lbl"], T["dossier_langs"])
         if st.button(T["nav"][3]) and subject_input.strip():
             with st.spinner(T["loading_lbl"]):
-                subj_clean = decode_and_clean_text(subject_input.strip(), 250)
+                subj_clean = decode_and_clean_text(subject_input.strip(), 250, active_lang_code=lang_code)
+                target_code_map = {
+                    "العربية": "ar", "Arabe": "ar", "Arabic": "ar", "Árabe": "ar",
+                    "الفرنسية": "fr", "Français": "fr", "French": "fr", "Francés": "fr", "Frans": "fr", "Französisch": "fr",
+                    "الإنجليزية": "en", "Anglais": "en", "English": "en", "Inglés": "en", "Engels": "en", "Englisch": "en",
+                    "الإسبانية": "es", "Espagnol": "es", "Spanish": "es", "Español": "es", "Spaans": "es", "Spanisch": "es",
+                    "Tamazight": "zgh", "Amazigh": "zgh",
+                }
+                out_lang_code = target_code_map.get(target_un_lang, lang_code)
+                lang_instruction = (
+                    "اكتب الملف بالكامل وباللغة العربية الفصحى فقط دون إدراج كلمات أجنبية أو علامات تنسيق خام غير ضرورية."
+                    if out_lang_code == "ar"
+                    else f"Write the complete dossier strictly and exclusively in {target_un_lang} without mixing other languages."
+                )
                 doc_prompt = (
-                    f"Draft a formal, clear, and well-structured diplomatic and academic dossier strictly in {target_un_lang} suitable for submission to: {dossier_type}.\n"
+                    f"Draft a complete, detailed, and formal diplomatic and academic dossier strictly in {target_un_lang} "
+                    f"suitable for submission to: {dossier_type}.\n"
                     f"Subject: {subj_clean}\n"
-                    "Include structured sections: Executive Summary, Verified Evidence & Sources, Contextual Analysis, Recommendations."
+                    f"{lang_instruction}\n"
+                    "Do NOT truncate or summarize prematurely; write every section thoroughly:\n"
+                    "1. Executive Summary (الملخص التنفيذي)\n"
+                    "2. Verified Evidence & Historical/Archaeological Sources (الأدلة المثبتة والمصادر)\n"
+                    "3. Contextual & Geostrategic Analysis (التحليل السياقي)\n"
+                    "4. International Protection & Institutional Recommendations (التوصيات الدولية)"
                 )
                 res_txt = ask_gemini(doc_prompt, api_key)
                 if res_txt:
-                    res_txt = decode_and_clean_text(res_txt, 5000)
-                    render_styled_card(title_txt=subj_clean, body_txt=res_txt)
-                    render_share_key(subj_clean, subtitle_override=dossier_type, key_suffix="dossier")
-                    st.download_button(T["download_lbl"], data=res_txt, file_name=f"dossier_{datetime.now().strftime('%Y%m%d')}.txt")
+                    cleaned_full = decode_and_clean_text(res_txt, 16000, active_lang_code=out_lang_code)
+                    st.session_state["last_dossier_title"] = subj_clean
+                    st.session_state["last_dossier_body"] = cleaned_full
+                    st.session_state["last_dossier_type"] = dossier_type
+                    st.session_state["last_dossier_lang_code"] = out_lang_code
                 else:
                     st.error(T["req_error"])
+
+        if st.session_state.get("last_dossier_body"):
+            d_title = st.session_state.get("last_dossier_title", "")
+            d_body = st.session_state.get("last_dossier_body", "")
+            d_type = st.session_state.get("last_dossier_type", "")
+            d_lang_c = st.session_state.get("last_dossier_lang_code", lang_code)
+            d_dir = "rtl" if d_lang_c == "ar" else "ltr"
+            d_align = "right" if d_lang_c == "ar" else "left"
+            d_border = "right" if d_lang_c == "ar" else "left"
+            body_html = markdown_to_safe_html(d_body, d_lang_c)
+            card_html = (
+                f'<div class="reading-card" dir="{d_dir}" '
+                f'style="text-align:{d_align}; border-{d_border}-color:#0284c7;">'
+                f'<h4>{html.escape(d_title)}</h4>'
+                f'{body_html}'
+                f'</div>'
+            )
+            st.markdown(card_html, unsafe_allow_html=True)
+            render_share_key(d_title, subtitle_override=d_type, key_suffix="dossier")
+            st.download_button(
+                T["download_lbl"],
+                data=d_body,
+                file_name=f"dossier_{datetime.now().strftime('%Y%m%d')}.txt",
+                use_container_width=True,
+            )
 
 elif section == T["nav"][4]:
     st.subheader(f"{T['nav'][4]} ({T['name']})")
@@ -2844,7 +2963,7 @@ elif section == T["nav"][4]:
         vid_duration = st.selectbox(T["map_layer"], T["durations"])
         if st.button(T["nav"][4]) and vid_topic.strip():
             with st.spinner(T["loading_lbl"]):
-                vid_clean = decode_and_clean_text(vid_topic.strip(), 250)
+                vid_clean = decode_and_clean_text(vid_topic.strip(), 250, active_lang_code=lang_code)
                 lang_rule = (
                     "اكتب بالكامل وباللغة العربية الفصحى فقط دون خلط أي لغة أخرى."
                     if lang_code == "ar"
@@ -2860,7 +2979,7 @@ elif section == T["nav"][4]:
                 )
                 res_txt = ask_gemini(v_prompt, api_key)
                 if res_txt:
-                    res_txt = decode_and_clean_text(res_txt, 5000, active_lang_code=lang_code)
+                    res_txt = decode_and_clean_text(res_txt, 10000, active_lang_code=lang_code)
                     st.session_state["last_doc_script"] = res_txt
                     st.session_state["last_doc_title"] = vid_clean
                     st.session_state["last_doc_dur"] = vid_duration
@@ -3013,7 +3132,7 @@ elif section == T["nav"][9]:
                 api_key,
             )
             if res_txt:
-                res_txt_loc = decode_and_clean_text(res_txt, 4000, active_lang_code=lang_code)
+                res_txt_loc = decode_and_clean_text(res_txt, 6000, active_lang_code=lang_code)
                 render_styled_card(title_txt=T["tr_btn"], body_txt=res_txt_loc)
                 render_share_key(txt_clean[:120], subtitle_override=res_txt_loc[:240], key_suffix="tr_res")
     else:
@@ -3090,7 +3209,7 @@ elif section == T["nav"][10]:
                 api_key,
                 _key_sig=api_sig,
             )
-            render_styled_card(body_txt=loc_last_pack[:2500])
+            render_styled_card(body_txt=loc_last_pack[:6000])
 
         pending_list = load_json_list(PENDING_FILE, get_secret)
         if pending_list:
@@ -3134,13 +3253,13 @@ elif section == T["nav"][10]:
         for lg in recent_logs:
             log_ts = lg.get("timestamp") or lg.get("date") or ""
             log_title_raw = decode_and_clean_text(str(lg.get("title") or lg.get("entry") or ""), 240)
-            log_detail_raw = decode_and_clean_text(str(lg.get("pack") or lg.get("details") or ""), 1500)
+            log_detail_raw = decode_and_clean_text(str(lg.get("pack") or lg.get("details") or ""), 3000)
             log_channel = lg.get("channel") or lg.get("source") or ""
             log_title_loc = localize_site_entry(log_title_raw, log_detail_raw, "", lang_code, T["name"], api_key, _key_sig=api_sig)[0]
             log_detail_loc = localize_publish_pack(log_detail_raw, lang_code, T["name"], api_key, _key_sig=api_sig)
             render_styled_card(
                 title_txt=f"{log_ts} | {log_title_loc}",
-                body_txt=log_detail_loc[:1200],
+                body_txt=log_detail_loc[:3000],
                 footer_html=wrap_latin_spans(sanitize_text(str(log_channel), 60)),
             )
 
