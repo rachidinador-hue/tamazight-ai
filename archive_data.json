@@ -408,5 +408,17 @@
     "date_added": "2026-12-19",
     "lat": 35.067819,
     "lon": -3.522121
+  },
+  {
+    "category": "cave",
+    "title": "Ifri Oudadan Rock Shelter and Epipaleolithic Horizon",
+    "tifinagh": "ⵉⴼⵔⵉ ⵓⴷⴰⴷⴰⵏ",
+    "img_query": "Ifri Oudadan cave Rif Morocco archaeology",
+    "fact": "Ifri Oudadan is a significant archaeological cave site located in the Ait Said coastal sector near Amejjaou, providing crucial evidence of Iberomaurusian and Early Neolithic occupations, subsistence strategies, and funerary practices in the eastern Greater Rif.",
+    "tarifit": "Ifri Udadan",
+    "sources": "['Moroccan-German archaeological surveys in the Rif', 'Journal of African Archaeology']",
+    "date_added": "2024-03-07",
+    "lat": 35.0885,
+    "lon": -3.5012
   }
 ]
