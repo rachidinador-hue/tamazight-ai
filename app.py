@@ -99,7 +99,7 @@ st.set_page_config(
     layout="wide",
 )
 
-LANG_PIPELINE_VERSION = "v21_strict_verified_imagery_and_controlled_updates"
+LANG_PIPELINE_VERSION = "v22_pure_page_lang_and_controlled_updates"
 NEUTRAL_FALLBACK_LAT = 35.1681
 NEUTRAL_FALLBACK_LON = -2.9335
 
@@ -186,6 +186,8 @@ UI = {
         "adm_auto_lbl": "نشر تلقائي فوري",
         "adm_cycle_lbl": "تفعيل الدورة التلقائية أثناء الجلسة",
         "adm_run_lbl": "توليد وتحديث المعرفة",
+        "upd_tag_prefix": "تحديث مقترح لموضوع منشور",
+        "new_tag": "موضوع جديد",
         "no_logs": "لا يوجد سجل نشر متاح حالياً.",
         "no_new_items": "لم يتم توليد عناصر جديدة حالياً.",
         "added_prefix": "تمت الإضافة",
@@ -297,6 +299,8 @@ UI = {
         "adm_auto_lbl": "Fsar Awurman Srid",
         "adm_cycle_lbl": "Rmed anagraw awurman deg tɣimit",
         "adm_run_lbl": "Sker d Uqqen Tussna",
+        "upd_tag_prefix": "Aleqqem yettwassumren i usentel yellan",
+        "new_tag": "Asentel amaynu",
         "no_logs": "Ulac aɣmis n ufsar i yellan imir-a.",
         "no_new_items": "Ulac iferdisen imaynuten i yettwasken imir-a.",
         "added_prefix": "Yettwarna",
@@ -408,6 +412,8 @@ UI = {
         "adm_auto_lbl": "Publication automatique immédiate",
         "adm_cycle_lbl": "Activer le cycle automatique pendant la session",
         "adm_run_lbl": "Générer et mettre à jour les connaissances",
+        "upd_tag_prefix": "Mise à jour proposée pour un sujet publié",
+        "new_tag": "Nouveau sujet",
         "no_logs": "Aucun journal de publication disponible pour le moment.",
         "no_new_items": "Aucun nouvel élément généré pour le moment.",
         "added_prefix": "Ajouté",
@@ -519,6 +525,8 @@ UI = {
         "adm_auto_lbl": "Immediate Auto-Publish",
         "adm_cycle_lbl": "Enable periodic cycle during session",
         "adm_run_lbl": "Generate & Update Knowledge",
+        "upd_tag_prefix": "Proposed update for published topic",
+        "new_tag": "New topic",
         "no_logs": "No publication log available yet.",
         "no_new_items": "No new items generated yet.",
         "added_prefix": "Added",
@@ -630,6 +638,8 @@ UI = {
         "adm_auto_lbl": "Publicación automática inmediata",
         "adm_cycle_lbl": "Activar ciclo periódico durante la sesión",
         "adm_run_lbl": "Generar y actualizar conocimiento",
+        "upd_tag_prefix": "Actualización propuesta para tema publicado",
+        "new_tag": "Tema nuevo",
         "no_logs": "No hay registro de publicación disponible por ahora.",
         "no_new_items": "No se generaron elementos nuevos por ahora.",
         "added_prefix": "Añadido",
@@ -741,6 +751,8 @@ UI = {
         "adm_auto_lbl": "Direct automatisch publiceren",
         "adm_cycle_lbl": "Periodieke cyclus activeren tijdens sessie",
         "adm_run_lbl": "Kennis genereren en bijwerken",
+        "upd_tag_prefix": "Voorgestelde update voor gepubliceerd onderwerp",
+        "new_tag": "Nieuw onderwerp",
         "no_logs": "Nog geen publicatielogboek beschikbaar.",
         "no_new_items": "Nog geen nieuwe items gegenereerd.",
         "added_prefix": "Toegevoegd",
@@ -852,6 +864,8 @@ UI = {
         "adm_auto_lbl": "Sofortige automatische Veröffentlichung",
         "adm_cycle_lbl": "Periodischen Zyklus während der Sitzung aktivieren",
         "adm_run_lbl": "Wissen generieren und aktualisieren",
+        "upd_tag_prefix": "Vorgeschlagenes Update für veröffentlichtes Thema",
+        "new_tag": "Neues Thema",
         "no_logs": "Noch kein Veröffentlichungsprotokoll verfügbar.",
         "no_new_items": "Noch keine neuen Einträge erzeugt.",
         "added_prefix": "Hinzugefügt",
@@ -896,6 +910,15 @@ def canonicalize_toponyms(text_val):
         return ""
     s = re.sub(r"(?<!\w)Amj(?:aw|ou|او)?(?!\w)", "Amejjaou", text_val, flags=re.IGNORECASE)
     return s.replace("Amjاو", "Amejjaou")
+
+
+def decode_and_clean_text(val, max_len=3500):
+    if not isinstance(val, str) or not val:
+        return ""
+    s = html.unescape(val)
+    s = re.sub(r"&?#x?27;?", "'", s)
+    s = re.sub(r"&quot;?", '"', s)
+    return canonicalize_toponyms(s.strip())[:max_len]
 
 
 def clean_tarifit_value(val):
@@ -1307,7 +1330,7 @@ def build_maps_link(lat, lon):
 def sanitize_text(val, max_len=3000):
     if not isinstance(val, str):
         return ""
-    cleaned = canonicalize_toponyms(val.strip()[:max_len])
+    cleaned = decode_and_clean_text(val, max_len)
     return html.escape(cleaned)
 
 
@@ -1332,7 +1355,7 @@ def render_styled_card(title_txt="", body_txt="", badge_txt="", footer_html="", 
         for lbl, val in meta_lines:
             if val and str(val).strip():
                 lbl_s = sanitize_text(str(lbl), 80)
-                val_s = wrap_latin_spans(html.escape(str(val).strip()[:800]))
+                val_s = wrap_latin_spans(html.escape(decode_and_clean_text(str(val), 800)))
                 parts.append(f"<p><strong>{lbl_s}:</strong> {val_s}</p>")
     if body_txt:
         b_clean = wrap_latin_spans(sanitize_text(body_txt, 3500)).replace("\n", "<br>")
@@ -1344,7 +1367,7 @@ def render_styled_card(title_txt="", body_txt="", badge_txt="", footer_html="", 
 
 
 def render_title_toggle(title_txt, state_key, badge_txt=""):
-    clean_title = canonicalize_toponyms(title_txt)
+    clean_title = decode_and_clean_text(title_txt, 260)
     label = f"{badge_txt} — {clean_title}" if badge_txt else clean_title
     st.markdown('<div class="title-trigger-btn">', unsafe_allow_html=True)
     clicked = st.button(label, key=f"toggle_btn_{state_key}", use_container_width=True)
@@ -1382,7 +1405,7 @@ def ask_gemini(prompt_text, _api_key):
                 config={"temperature": 0.2},
             )
             if res and res.text and res.text.strip():
-                return canonicalize_toponyms(res.text.strip())
+                return decode_and_clean_text(res.text.strip(), 6000)
         except Exception:
             continue
     return None
@@ -1417,9 +1440,9 @@ def resolve_site_coordinates_ai(site_title, site_fact, site_sources, _api_key, _
         return NEUTRAL_FALLBACK_LAT, NEUTRAL_FALLBACK_LON, "regional_zone"
     prompt = (
         "Estimate the geographic coordinates for this North African / Rifian / Mauri / Amazigh heritage site or zone.\n"
-        f"Title: {canonicalize_toponyms(site_title)}\n"
-        f"Context: {canonicalize_toponyms(site_fact)}\n"
-        f"Sources: {canonicalize_toponyms(site_sources)}\n"
+        f"Title: {decode_and_clean_text(site_title, 200)}\n"
+        f"Context: {decode_and_clean_text(site_fact, 600)}\n"
+        f"Sources: {decode_and_clean_text(site_sources, 250)}\n"
         "Return ONLY valid JSON: {\"lat\": float, \"lon\": float, \"precision\": \"exact|local_area|regional_zone\"}."
     )
     parsed = parse_json_loose(ask_gemini(prompt, _api_key))
@@ -1595,9 +1618,9 @@ def load_full_kb(api_key="", key_sig="no_key"):
                     norm_d = normalize_entry(d)
                 except Exception:
                     norm_d = d
-                title_s = canonicalize_toponyms(str(norm_d.get("title", ""))[:200])
-                fact_s = canonicalize_toponyms(str(norm_d.get("fact", ""))[:600])
-                src_s = canonicalize_toponyms(str(norm_d.get("sources", ""))[:200])
+                title_s = decode_and_clean_text(str(norm_d.get("title", "")), 200)
+                fact_s = decode_and_clean_text(str(norm_d.get("fact", "")), 600)
+                src_s = decode_and_clean_text(str(norm_d.get("sources", "")), 200)
                 has_explicit_coords = (
                     d.get("lat") is not None and d.get("lon") is not None
                 ) or (
@@ -1622,7 +1645,7 @@ def load_full_kb(api_key="", key_sig="no_key"):
                     "category": cat_v,
                     "title": title_s,
                     "tifinagh": tif_val,
-                    "img_query": canonicalize_toponyms(str(norm_d.get("img_query", ""))[:100]),
+                    "img_query": decode_and_clean_text(str(norm_d.get("img_query", "")), 100),
                     "fact": fact_s,
                     "tarifit": tar_val,
                     "sources": src_s,
@@ -1636,7 +1659,7 @@ def load_full_kb(api_key="", key_sig="no_key"):
 
 def text_to_audio(text_content, tts_lang):
     try:
-        clean = "".join(ch for ch in canonicalize_toponyms(text_content) if ord(ch) < 0x2D30 or ord(ch) > 0x2D7F)
+        clean = "".join(ch for ch in decode_and_clean_text(text_content, 1500) if ord(ch) < 0x2D30 or ord(ch) > 0x2D7F)
         clean = re.sub(r"[*_#`]+", " ", clean)[:1200]
         if not clean.strip():
             return None
@@ -1664,19 +1687,41 @@ def render_ondemand_audio(text_content, tts_lang, audio_key, btn_label):
 
 @st.cache_data(ttl=86400, show_spinner=False)
 def translate_ui_block(text_block, target_lang_code, target_lang_name, _api_key, _key_sig="no_key", _ver=LANG_PIPELINE_VERSION):
-    src_clean = canonicalize_toponyms(text_block)
+    src_clean = decode_and_clean_text(text_block, 3500)
     if not _api_key or not src_clean:
         return src_clean
     extra_rule = (
-        " Use Tifinagh script. Maintain factual accuracy and distinguish verified evidence from interpretation."
-        if target_lang_code == "zgh"
-        else f" Write strictly and exclusively in {target_lang_name} without mixing any other language. Maintain factual accuracy and clearly distinguish verified facts from interpretation."
+        " اكتب النص بالكامل وباللغة العربية الفصحى فقط دون خلط أي لغة أخرى."
+        if target_lang_code == "ar"
+        else (
+            " Use Tifinagh script. Maintain factual accuracy and distinguish verified evidence from interpretation."
+            if target_lang_code == "zgh"
+            else f" Write strictly and exclusively in {target_lang_name} without mixing any other language. Maintain factual accuracy and clearly distinguish verified facts from interpretation."
+        )
     )
     res_txt = ask_gemini(
         f"Translate the following text accurately into {target_lang_name}. Return ONLY the translated text with no extra commentary.{extra_rule}\n\n{src_clean}",
         _api_key,
     )
-    return canonicalize_toponyms(res_txt.strip()) if res_txt and res_txt.strip() else src_clean
+    return decode_and_clean_text(res_txt or src_clean, 3500)
+
+
+@st.cache_data(ttl=86400, show_spinner=False)
+def localize_publish_pack(pack_text, target_lang_code, target_lang_name, _api_key, _key_sig="no_key", _ver=LANG_PIPELINE_VERSION):
+    cleaned = decode_and_clean_text(pack_text, 4000)
+    if not cleaned or not _api_key:
+        return cleaned
+    rule = (
+        "أعد صياغة وترجمة النص بالكامل إلى اللغة العربية الفصحى فقط دون خلط أي لغة أخرى، مع الحفاظ على المعاني والمصطلحات التاريخية والعلمية بدقة."
+        if target_lang_code == "ar"
+        else (
+            "Write the entire text strictly in Tarifit Amazigh using Tifinagh script without mixing other languages."
+            if target_lang_code == "zgh"
+            else f"Rewrite/translate the entire text strictly and exclusively in {target_lang_name} without mixing any other language."
+        )
+    )
+    out = ask_gemini(f"{rule}\n\n{cleaned}", _api_key)
+    return decode_and_clean_text(out or cleaned, 4000)
 
 
 @st.cache_data(ttl=86400, show_spinner=False)
@@ -1684,9 +1729,9 @@ def render_spotlight_localized(focus_key, target_lang_code, target_lang_name, so
     art = SPOTLIGHT_ARTICLES.get(focus_key)
     if not art:
         return "", "", ""
-    t_base = canonicalize_toponyms(art["title"])
-    b_base = canonicalize_toponyms(art["body"])
-    s_base = canonicalize_toponyms(art["sources"])
+    t_base = decode_and_clean_text(art["title"], 260)
+    b_base = decode_and_clean_text(art["body"], 3000)
+    s_base = decode_and_clean_text(art["sources"], 350)
     base_payload = f"Title: {t_base}\nBody: {b_base}\nSources: {s_base}"
     if target_lang_code == "ar":
         return t_base, b_base, f"{sources_label}: {s_base}"
@@ -1703,9 +1748,9 @@ def render_spotlight_localized(focus_key, target_lang_code, target_lang_name, so
         )
         data = parse_json_loose(ask_gemini(prompt, _api_key))
         if data:
-            t_out = canonicalize_toponyms(str(data.get("title") or t_base))
-            b_out = canonicalize_toponyms(str(data.get("body") or b_base))
-            src_out = canonicalize_toponyms(str(data.get("sources") or s_base))
+            t_out = decode_and_clean_text(str(data.get("title") or t_base), 260)
+            b_out = decode_and_clean_text(str(data.get("body") or b_base), 3000)
+            src_out = decode_and_clean_text(str(data.get("sources") or s_base), 350)
             return t_out, b_out, f"{sources_label}: {src_out}"
 
     return t_base, b_base, f"{sources_label}: {s_base}"
@@ -1724,9 +1769,9 @@ def localize_site_entry(
     _key_sig="no_key",
     _ver=LANG_PIPELINE_VERSION,
 ):
-    t_in = canonicalize_toponyms(title_str)
-    f_in = canonicalize_toponyms(fact_str)
-    s_in = canonicalize_toponyms(sources_str)
+    t_in = decode_and_clean_text(title_str, 240)
+    f_in = decode_and_clean_text(fact_str, 1200)
+    s_in = decode_and_clean_text(sources_str, 350)
     tif_raw = str(tifinagh_str or "").strip()
     tif_in = tif_raw if is_valid_tifinagh(tif_raw) else ""
     tar_in = clean_tarifit_value(tarifit_str)
@@ -1735,16 +1780,18 @@ def localize_site_entry(
 
     if target_lang_code == "ar" and title_str in AR_SITE_TRANSLATIONS:
         ar_item = AR_SITE_TRANSLATIONS[title_str]
-        t_out = canonicalize_toponyms(ar_item.get("title") or t_in)
-        f_out = canonicalize_toponyms(ar_item.get("fact") or f_in)
-        s_out = canonicalize_toponyms(ar_item.get("sources") or s_in)
-    elif target_lang_code == "en" and title_str not in AR_SITE_TRANSLATIONS:
-        t_out, f_out, s_out = t_in, f_in, s_in
+        t_out = decode_and_clean_text(ar_item.get("title") or t_in, 240)
+        f_out = decode_and_clean_text(ar_item.get("fact") or f_in, 1200)
+        s_out = decode_and_clean_text(ar_item.get("sources") or s_in, 350)
     elif _api_key:
         script_note = (
-            "Write strictly in Tarifit Amazigh using Tifinagh script. Keep facts and sources factual and clear."
-            if target_lang_code == "zgh"
-            else f"Write strictly and exclusively in {target_lang_name} without mixing any other language. Keep facts and sources factual and clear."
+            "اكتب بالكامل وباللغة العربية الفصحى فقط دون خلط أي لغة أخرى."
+            if target_lang_code == "ar"
+            else (
+                "Write strictly in Tarifit Amazigh using Tifinagh script. Keep facts and sources factual and clear."
+                if target_lang_code == "zgh"
+                else f"Write strictly and exclusively in {target_lang_name} without mixing any other language. Keep facts and sources factual and clear."
+            )
         )
         prompt = (
             f"Translate this archive entry into {target_lang_name}. {script_note} "
@@ -1753,9 +1800,9 @@ def localize_site_entry(
         )
         data = parse_json_loose(ask_gemini(prompt, _api_key))
         if data:
-            t_out = canonicalize_toponyms(str(data.get("title") or t_in))
-            f_out = canonicalize_toponyms(str(data.get("fact") or f_in))
-            s_out = canonicalize_toponyms(str(data.get("sources") or s_in))
+            t_out = decode_and_clean_text(str(data.get("title") or t_in), 240)
+            f_out = decode_and_clean_text(str(data.get("fact") or f_in), 1200)
+            s_out = decode_and_clean_text(str(data.get("sources") or s_in), 350)
 
     return t_out, f_out, s_out, tif_in, tar_in
 
@@ -1765,9 +1812,13 @@ def generate_daily_briefing(date_str, target_lang_code, target_lang_name, _api_k
     if not _api_key:
         return None
     lang_rule = (
-        "Write the entire briefing strictly in Tarifit Amazigh using Tifinagh script. Keep evidence and sources rational and accurate."
-        if target_lang_code == "zgh"
-        else f"Write the entire briefing strictly and exclusively in {target_lang_name} without mixing any other language. Keep evidence and sources rational and accurate."
+        "اكتب الموجز بالكامل وباللغة العربية الفصحى فقط دون خلط أي لغة أخرى."
+        if target_lang_code == "ar"
+        else (
+            "Write the entire briefing strictly in Tarifit Amazigh using Tifinagh script. Keep evidence and sources rational and accurate."
+            if target_lang_code == "zgh"
+            else f"Write the entire briefing strictly and exclusively in {target_lang_name} without mixing any other language. Keep evidence and sources rational and accurate."
+        )
     )
     prompt = (
         f"Today is {date_str}. {lang_rule} Write a rational, well-sourced daily research briefing about Greater Rif, Amejjaou, Mauri kingdoms, and Amazigh history.\n"
@@ -1782,9 +1833,9 @@ def generate_daily_briefing(date_str, target_lang_code, target_lang_name, _api_k
 
 
 def build_site_citation(title_val, fact_val, sources_val):
-    t_c = canonicalize_toponyms(title_val)
-    f_c = canonicalize_toponyms(fact_val)
-    s_c = canonicalize_toponyms(sources_val)
+    t_c = decode_and_clean_text(title_val, 240)
+    f_c = decode_and_clean_text(fact_val, 1000)
+    s_c = decode_and_clean_text(sources_val, 350)
     yr = datetime.now().year
     apa_txt = f"{t_c}. ({yr}). {f_c} [{s_c}]."
     slug = re.sub(r"[^a-zA-Z0-9]+", "_", t_c).strip("_").lower() or "archive_site"
@@ -1807,7 +1858,7 @@ def build_export_payload(rows, fmt):
         writer = csv.DictWriter(buf, fieldnames=["title", "tifinagh", "category", "fact", "tarifit", "sources", "lat", "lon", "date_added"])
         writer.writeheader()
         for r in rows:
-            writer.writerow({k: canonicalize_toponyms(str(r.get(k, ""))) if isinstance(r.get(k, ""), str) else r.get(k, "") for k in writer.fieldnames})
+            writer.writerow({k: decode_and_clean_text(str(r.get(k, "")), 1200) if isinstance(r.get(k, ""), str) else r.get(k, "") for k in writer.fieldnames})
         return buf.getvalue(), "text/csv", "archive_results.csv"
     lines = []
     for r in rows:
@@ -1818,9 +1869,9 @@ def build_export_payload(rows, fmt):
             extra_bits.append(f"Tarifit: {clean_tarifit_value(str(r.get('tarifit', '')))}")
         meta_str = f" ({' | '.join(extra_bits)})" if extra_bits else ""
         lines.append(
-            f"- {canonicalize_toponyms(str(r.get('title', '')))}{meta_str} ({r.get('lat', '')}, {r.get('lon', '')})\n"
-            f"  {canonicalize_toponyms(str(r.get('fact', '')))}\n"
-            f"  [{canonicalize_toponyms(str(r.get('sources', '')))}]"
+            f"- {decode_and_clean_text(str(r.get('title', '')), 240)}{meta_str} ({r.get('lat', '')}, {r.get('lon', '')})\n"
+            f"  {decode_and_clean_text(str(r.get('fact', '')), 1200)}\n"
+            f"  [{decode_and_clean_text(str(r.get('sources', '')), 350)}]"
         )
     return "\n\n".join(lines), "text/plain", "archive_results.txt"
 
@@ -1828,7 +1879,7 @@ def build_export_payload(rows, fmt):
 def tifinagh_to_latin(text):
     for t, l in sorted(TIFINAGH_TO_LATIN.items(), key=lambda x: -len(next(iter(x)))):
         text = text.replace(t, l)
-    return canonicalize_toponyms(text)
+    return decode_and_clean_text(text, 1000)
 
 
 def latin_to_tifinagh(text):
@@ -1839,7 +1890,7 @@ def latin_to_tifinagh(text):
 
 
 def _normalize_title_key(title_val):
-    s = canonicalize_toponyms(str(title_val or "")).lower()
+    s = decode_and_clean_text(str(title_val or ""), 240).lower()
     s = re.sub(r"\([^)]*\)", " ", s)
     s = re.sub(r"[—–-]+", " ", s)
     s = re.sub(r"[^\w\s\u0600-\u06ff\u2d30-\u2d7f]", " ", s, flags=re.UNICODE)
@@ -1888,8 +1939,8 @@ def apply_approved_entry_to_archive(item, secret_fn):
     return commit_archive_entries([clean_item], secret_fn)
 
 
-def run_knowledge_cycle(topic_str, count_val, auto_commit_flag, lang_display_name, portal_url, current_kb, gemini_key):
-    clean_topic = canonicalize_toponyms(topic_str)
+def run_knowledge_cycle(topic_str, count_val, auto_commit_flag, target_lang_code, lang_display_name, portal_url, current_kb, gemini_key):
+    clean_topic = decode_and_clean_text(topic_str, 240)
     new_items = generate_new_knowledge(clean_topic, count_val, ask_gemini, gemini_key, current_kb)
     if not new_items:
         return 0, "none", []
@@ -1901,7 +1952,7 @@ def run_knowledge_cycle(topic_str, count_val, auto_commit_flag, lang_display_nam
         item_copy = dict(it)
         for k in ("title", "fact", "sources", "img_query"):
             if isinstance(item_copy.get(k), str):
-                item_copy[k] = canonicalize_toponyms(item_copy[k])
+                item_copy[k] = decode_and_clean_text(item_copy[k], 1200)
         if isinstance(item_copy.get("tarifit"), str):
             item_copy["tarifit"] = clean_tarifit_value(item_copy["tarifit"])
         if not is_valid_tifinagh(item_copy.get("tifinagh", "")):
@@ -1942,9 +1993,9 @@ def run_knowledge_cycle(topic_str, count_val, auto_commit_flag, lang_display_nam
             saved_n, sync_mode = commit_archive_entries(clean_creates, get_secret)
             for item in clean_creates:
                 pack = generate_publish_pack(item, lang_display_name, portal_url, ask_gemini, gemini_key)
-                pack = canonicalize_toponyms(pack or "")
-                append_publish_log(item["title"], f"auto_{sync_mode}", pack, get_secret)
-                st.session_state["last_publish_pack"] = pack
+                loc_pack = localize_publish_pack(pack or "", target_lang_code, lang_display_name, gemini_key, _key_sig=key_signature(gemini_key))
+                append_publish_log(item["title"], f"auto_{sync_mode}", loc_pack, get_secret)
+                st.session_state["last_publish_pack"] = loc_pack
         if queued_updates:
             pending = load_json_list(PENDING_FILE, get_secret)
             pending.extend(queued_updates)
@@ -1958,8 +2009,8 @@ def run_knowledge_cycle(topic_str, count_val, auto_commit_flag, lang_display_nam
 
 
 def build_identity_card_image(title_text, subtitle_text):
-    title_text = canonicalize_toponyms(title_text)
-    subtitle_text = canonicalize_toponyms(subtitle_text)
+    title_text = decode_and_clean_text(title_text, 240)
+    subtitle_text = decode_and_clean_text(subtitle_text, 320)
     w, h = 1200, 630
     img = Image.new("RGB", (w, h), (15, 23, 42))
     draw = ImageDraw.Draw(img)
@@ -2060,8 +2111,8 @@ site_url = f"https://{site_host}"
 def render_share_key(item_title, subtitle_override="", key_suffix=""):
     lang_curr = st.session_state.get("selected_lang", "ar")
     t_curr = UI.get(lang_curr, UI["ar"])
-    clean_title = canonicalize_toponyms(item_title)
-    sub_curr = canonicalize_toponyms(subtitle_override) or t_curr["sub"]
+    clean_title = decode_and_clean_text(item_title, 240)
+    sub_curr = decode_and_clean_text(subtitle_override, 320) or t_curr["sub"]
     open_key = f"share_open_{stable_key_id((clean_title, lang_curr, key_suffix))}"
     is_open = bool(st.session_state.get(open_key, False))
 
@@ -2212,6 +2263,7 @@ if st.session_state.auto_cycle_active and api_key:
                 "Greater Rif, Amejjaou, Oued Kert, Mauri Kingdoms & Zenata Heritage",
                 1,
                 True,
+                lang_code,
                 T["name"],
                 f"{site_url}/?lang={lang_code}",
                 FULL_KB,
@@ -2316,7 +2368,7 @@ if section == T["nav"][0]:
         for _ck in CATEGORY_ORDER:
             st.session_state[f"cat_idx_{_ck}"] = 0
 
-    q_low = canonicalize_toponyms(search_kb).strip().lower()
+    q_low = decode_and_clean_text(search_kb, 120).strip().lower()
     filtered_kb = []
     for s in reversed(FULL_KB):
         if selected_cat_key != "all" and s.get("category") != selected_cat_key:
@@ -2325,17 +2377,17 @@ if section == T["nav"][0]:
             continue
         if q_low:
             raw_haystack = (
-                f"{canonicalize_toponyms(str(s.get('title', '')))} "
+                f"{decode_and_clean_text(str(s.get('title', '')), 200)} "
                 f"{str(s.get('tifinagh', ''))} "
-                f"{canonicalize_toponyms(str(s.get('fact', '')))} "
+                f"{decode_and_clean_text(str(s.get('fact', '')), 600)} "
                 f"{clean_tarifit_value(str(s.get('tarifit', '')))} "
-                f"{canonicalize_toponyms(str(s.get('sources', '')))}"
+                f"{decode_and_clean_text(str(s.get('sources', '')), 200)}"
             ).lower()
             ar_tr = AR_SITE_TRANSLATIONS.get(s.get("title", ""), {})
             ar_haystack = (
-                f"{canonicalize_toponyms(str(ar_tr.get('title', '')))} "
-                f"{canonicalize_toponyms(str(ar_tr.get('fact', '')))} "
-                f"{canonicalize_toponyms(str(ar_tr.get('sources', '')))}"
+                f"{decode_and_clean_text(str(ar_tr.get('title', '')), 200)} "
+                f"{decode_and_clean_text(str(ar_tr.get('fact', '')), 600)} "
+                f"{decode_and_clean_text(str(ar_tr.get('sources', '')), 200)}"
             ).lower()
             if q_low not in raw_haystack and q_low not in ar_haystack:
                 continue
@@ -2484,7 +2536,7 @@ if section == T["nav"][0]:
                     st.session_state.scroll_target = "none"
                     st.rerun()
 
-        raw_title = canonicalize_toponyms(site.get("title", ""))
+        raw_title = decode_and_clean_text(site.get("title", ""), 240)
         loc_title, loc_fact, loc_sources, loc_tifinagh, loc_tarifit = localize_site_entry(
             raw_title,
             site.get("fact", ""),
@@ -2561,14 +2613,14 @@ if section == T["nav"][0]:
 
     if len(filtered_kb) >= 2:
         with st.expander(T["compare_title"]):
-            titles_list = [canonicalize_toponyms(s.get("title", "")) for s in filtered_kb]
+            titles_list = [decode_and_clean_text(s.get("title", ""), 240) for s in filtered_kb]
             cc1, cc2 = st.columns(2)
             with cc1:
                 s_a = st.selectbox(T["compare_title"] + " A", titles_list, index=0, key="cmp_a", label_visibility="collapsed")
             with cc2:
                 s_b = st.selectbox(T["compare_title"] + " B", titles_list, index=min(1, len(titles_list) - 1), key="cmp_b", label_visibility="collapsed")
-            obj_a = next((x for x in filtered_kb if canonicalize_toponyms(x.get("title", "")) == s_a), filtered_kb[0])
-            obj_b = next((x for x in filtered_kb if canonicalize_toponyms(x.get("title", "")) == s_b), filtered_kb[-1])
+            obj_a = next((x for x in filtered_kb if decode_and_clean_text(x.get("title", ""), 240) == s_a), filtered_kb[0])
+            obj_b = next((x for x in filtered_kb if decode_and_clean_text(x.get("title", ""), 240) == s_b), filtered_kb[-1])
             ta, fa, sa, tifa, tara = localize_site_entry(
                 obj_a.get("title", ""), obj_a.get("fact", ""), obj_a.get("sources", ""),
                 lang_code, T["name"], api_key,
@@ -2613,22 +2665,26 @@ elif section == T["nav"][1]:
             st.session_state.messages = list()
         for idx_m, msg in enumerate(st.session_state.messages):
             with st.chat_message(msg["role"]):
-                msg_clean = canonicalize_toponyms(msg["content"])
+                msg_clean = decode_and_clean_text(msg["content"], 4000)
                 st.markdown(f'<div dir="{content_dir}" style="text-align:{text_align_ref};">', unsafe_allow_html=True)
                 st.markdown(msg_clean)
                 st.markdown("</div>", unsafe_allow_html=True)
                 if msg["role"] == "assistant":
                     render_ondemand_audio(msg_clean, T["tts"], f"chat_{lang_code}_{idx_m}", T["audio_btn"])
         if prompt := st.chat_input(T["chat_ph"], max_chars=1500):
-            safe_q = canonicalize_toponyms(prompt.strip())
+            safe_q = decode_and_clean_text(prompt.strip(), 1500)
             st.session_state.messages.append({"role": "user", "content": safe_q})
             with st.chat_message("user"):
                 st.markdown(f'<div dir="{content_dir}" style="text-align:{text_align_ref};">{sanitize_text(safe_q, 1500)}</div>', unsafe_allow_html=True)
             with st.chat_message("assistant"):
                 lang_rule = (
-                    "Respond strictly in Tarifit Amazigh using Tifinagh script. Keep facts, sources, and interpretations clearly distinguished."
-                    if lang_code == "zgh"
-                    else f"Respond strictly and exclusively in {T['name']} without mixing any other language. Keep facts, sources, and interpretations clearly distinguished."
+                    "أجب بالكامل وباللغة العربية الفصحى فقط دون خلط أي لغة أخرى."
+                    if lang_code == "ar"
+                    else (
+                        "Respond strictly in Tarifit Amazigh using Tifinagh script. Keep facts, sources, and interpretations clearly distinguished."
+                        if lang_code == "zgh"
+                        else f"Respond strictly and exclusively in {T['name']} without mixing any other language. Keep facts, sources, and interpretations clearly distinguished."
+                    )
                 )
                 sys_prompt = (
                     "You are an objective, rational academic historian, archaeologist, and heritage analyst covering the Greater Rif, Amejjaou, Mauri kingdoms (Volubilis, Lixus, Tingis, Rusaddir), and Zenata sphere (Meknassa, Taza, Beni Snous).\n"
@@ -2641,7 +2697,7 @@ elif section == T["nav"][1]:
                 )
                 ans = ask_gemini(f"{sys_prompt}\n\nQuestion: {safe_q}", api_key)
                 if ans:
-                    ans = canonicalize_toponyms(ans)
+                    ans = decode_and_clean_text(ans, 4500)
                     st.markdown(f'<div dir="{content_dir}" style="text-align:{text_align_ref};">', unsafe_allow_html=True)
                     st.markdown(ans)
                     st.markdown("</div>", unsafe_allow_html=True)
@@ -2659,16 +2715,20 @@ elif section == T["nav"][2]:
         if st.button(T["audit_btn"]) and suspect_text.strip():
             with st.spinner(T["loading_lbl"]):
                 lang_rule = (
-                    "Write strictly in Tarifit Amazigh using Tifinagh script."
-                    if lang_code == "zgh"
-                    else f"Write strictly and exclusively in {T['name']} without mixing any other language."
+                    "اكتب بالكامل وباللغة العربية الفصحى فقط دون خلط أي لغة أخرى."
+                    if lang_code == "ar"
+                    else (
+                        "Write strictly in Tarifit Amazigh using Tifinagh script."
+                        if lang_code == "zgh"
+                        else f"Write strictly and exclusively in {T['name']} without mixing any other language."
+                    )
                 )
                 audit_prompt = (
-                    f"Analyze the following text rationally and objectively. {lang_rule} Identify factual errors, unsupported claims, or chronological/geographical distortions, and provide a structured, evidence-based evaluation citing sources:\n\n{canonicalize_toponyms(suspect_text.strip())}"
+                    f"Analyze the following text rationally and objectively. {lang_rule} Identify factual errors, unsupported claims, or chronological/geographical distortions, and provide a structured, evidence-based evaluation citing sources:\n\n{decode_and_clean_text(suspect_text.strip(), 2000)}"
                 )
                 res_txt = ask_gemini(audit_prompt, api_key)
                 if res_txt:
-                    res_txt = canonicalize_toponyms(res_txt)
+                    res_txt = decode_and_clean_text(res_txt, 4500)
                     render_styled_card(title_txt=T["nav"][2], body_txt=res_txt)
                     render_share_key(T["nav"][2], subtitle_override=res_txt[:240], key_suffix="audit")
                     st.download_button(T["download_lbl"], data=res_txt, file_name=f"fact_check_{lang_code}.txt")
@@ -2685,7 +2745,7 @@ elif section == T["nav"][3]:
         target_un_lang = st.selectbox(T["lang_lbl"], T["dossier_langs"])
         if st.button(T["nav"][3]) and subject_input.strip():
             with st.spinner(T["loading_lbl"]):
-                subj_clean = canonicalize_toponyms(subject_input.strip())
+                subj_clean = decode_and_clean_text(subject_input.strip(), 250)
                 doc_prompt = (
                     f"Draft a formal, clear, and well-structured diplomatic and academic dossier strictly in {target_un_lang} suitable for submission to: {dossier_type}.\n"
                     f"Subject: {subj_clean}\n"
@@ -2693,7 +2753,7 @@ elif section == T["nav"][3]:
                 )
                 res_txt = ask_gemini(doc_prompt, api_key)
                 if res_txt:
-                    res_txt = canonicalize_toponyms(res_txt)
+                    res_txt = decode_and_clean_text(res_txt, 5000)
                     render_styled_card(title_txt=subj_clean, body_txt=res_txt)
                     render_share_key(subj_clean, subtitle_override=dossier_type, key_suffix="dossier")
                     st.download_button(T["download_lbl"], data=res_txt, file_name=f"dossier_{datetime.now().strftime('%Y%m%d')}.txt")
@@ -2709,11 +2769,15 @@ elif section == T["nav"][4]:
         vid_duration = st.selectbox(T["map_layer"], T["durations"])
         if st.button(T["nav"][4]) and vid_topic.strip():
             with st.spinner(T["loading_lbl"]):
-                vid_clean = canonicalize_toponyms(vid_topic.strip())
+                vid_clean = decode_and_clean_text(vid_topic.strip(), 250)
                 lang_rule = (
-                    "Write strictly in Tarifit Amazigh using Tifinagh script."
-                    if lang_code == "zgh"
-                    else f"Write strictly and exclusively in {T['name']} without mixing any other language."
+                    "اكتب بالكامل وباللغة العربية الفصحى فقط دون خلط أي لغة أخرى."
+                    if lang_code == "ar"
+                    else (
+                        "Write strictly in Tarifit Amazigh using Tifinagh script."
+                        if lang_code == "zgh"
+                        else f"Write strictly and exclusively in {T['name']} without mixing any other language."
+                    )
                 )
                 v_prompt = (
                     f"Create a clear, structured documentary video script ({vid_duration}) about: {vid_clean}. {lang_rule}\n"
@@ -2721,7 +2785,7 @@ elif section == T["nav"][4]:
                 )
                 res_txt = ask_gemini(v_prompt, api_key)
                 if res_txt:
-                    res_txt = canonicalize_toponyms(res_txt)
+                    res_txt = decode_and_clean_text(res_txt, 5000)
                     st.session_state["last_doc_script"] = res_txt
                     st.session_state["last_doc_title"] = vid_clean
                     st.session_state["last_doc_dur"] = vid_duration
@@ -2729,8 +2793,8 @@ elif section == T["nav"][4]:
                     st.error(T["req_error"])
 
         if st.session_state.get("last_doc_script"):
-            d_txt = st.session_state["last_doc_script"]
-            d_tit = st.session_state.get("last_doc_title", T["nav"][4])
+            d_txt = localize_publish_pack(st.session_state["last_doc_script"], lang_code, T["name"], api_key, _key_sig=api_sig)
+            d_tit = decode_and_clean_text(st.session_state.get("last_doc_title", T["nav"][4]), 240)
             d_dur = st.session_state.get("last_doc_dur", "")
             render_styled_card(title_txt=d_tit, body_txt=d_txt)
             render_share_key(d_tit, subtitle_override=d_dur, key_suffix="video")
@@ -2741,9 +2805,9 @@ elif section == T["nav"][5]:
     st.subheader(f"{T['nav'][5]} ({T['name']})")
     source_myths = AR_MYTH_BUSTERS if lang_code == "ar" else MYTH_BUSTERS
     for idx, m in enumerate(source_myths):
-        m_title = canonicalize_toponyms(m["myth"])
-        m_fact = canonicalize_toponyms(m["fact"])
-        m_src = canonicalize_toponyms(m["sources"])
+        m_title = decode_and_clean_text(m["myth"], 260)
+        m_fact = decode_and_clean_text(m["fact"], 1500)
+        m_src = decode_and_clean_text(m["sources"], 350)
         if lang_code not in ("ar", "en") and api_key:
             m_title = translate_ui_block(m_title, lang_code, T["name"], api_key, _key_sig=api_sig)
             m_fact = translate_ui_block(m_fact, lang_code, T["name"], api_key, _key_sig=api_sig)
@@ -2764,10 +2828,10 @@ elif section == T["nav"][5]:
 elif section == T["nav"][6]:
     st.subheader(f"{T['nav'][6]} ({T['name']})")
     if FULL_KB:
-        site_titles = [canonicalize_toponyms(s.get("title", "")) for s in FULL_KB]
+        site_titles = [decode_and_clean_text(s.get("title", ""), 240) for s in FULL_KB]
         chosen_site_title = st.selectbox(T["search_ph"], site_titles, key="dyn_cite_sel")
         if st.button(T["cite_site_btn"], key="btn_dyn_cite"):
-            sel_obj = next((x for x in FULL_KB if canonicalize_toponyms(x.get("title", "")) == chosen_site_title), FULL_KB[0])
+            sel_obj = next((x for x in FULL_KB if decode_and_clean_text(x.get("title", ""), 240) == chosen_site_title), FULL_KB[0])
             lt, lf, ls, _, _ = localize_site_entry(
                 sel_obj.get("title", ""), sel_obj.get("fact", ""), sel_obj.get("sources", ""),
                 lang_code, T["name"], api_key,
@@ -2779,8 +2843,8 @@ elif section == T["nav"][6]:
 
     source_cites = AR_ACADEMIC_CITATIONS if lang_code == "ar" else ACADEMIC_CITATIONS
     for idx, c in enumerate(source_cites):
-        topic_txt = canonicalize_toponyms(c["topic"])
-        apa_txt = canonicalize_toponyms(c["apa"])
+        topic_txt = decode_and_clean_text(c["topic"], 260)
+        apa_txt = decode_and_clean_text(c["apa"], 1000)
         if lang_code not in ("ar", "en") and api_key:
             topic_txt = translate_ui_block(topic_txt, lang_code, T["name"], api_key, _key_sig=api_sig)
         if render_title_toggle(topic_txt, f"apa_open_{lang_code}_{idx}"):
@@ -2797,9 +2861,13 @@ elif section == T["nav"][7]:
         if st.button(T["quiz_gen_btn"]) or "quiz_data" not in st.session_state:
             with st.spinner(T["loading_lbl"]):
                 lang_rule = (
-                    "Write strictly in Tarifit Amazigh using Tifinagh script."
-                    if lang_code == "zgh"
-                    else f"Write strictly and exclusively in {T['name']} without mixing any other language."
+                    "اكتب السؤال والخيارات والشرح بالكامل وباللغة العربية الفصحى فقط دون خلط أي لغة أخرى."
+                    if lang_code == "ar"
+                    else (
+                        "Write strictly in Tarifit Amazigh using Tifinagh script."
+                        if lang_code == "zgh"
+                        else f"Write strictly and exclusively in {T['name']} without mixing any other language."
+                    )
                 )
                 q_prompt = (
                     f"Create 1 factual multiple-choice question about Greater Rif archaeology, genetics, or Mauri history. {lang_rule}\n"
@@ -2814,8 +2882,8 @@ elif section == T["nav"][7]:
                     and len(parsed["options"]) >= 2
                 ):
                     for k in ("question", "answer", "explanation"):
-                        parsed[k] = canonicalize_toponyms(str(parsed[k]))
-                    parsed["options"] = [canonicalize_toponyms(str(o)) for o in parsed["options"]]
+                        parsed[k] = decode_and_clean_text(str(parsed[k]), 1200)
+                    parsed["options"] = [decode_and_clean_text(str(o), 300) for o in parsed["options"]]
                     st.session_state.quiz_data = parsed
         if "quiz_data" in st.session_state:
             qd = st.session_state.quiz_data
@@ -2833,9 +2901,9 @@ elif section == T["nav"][8]:
     st.subheader(f"{T['nav'][8]} ({T['name']})")
     source_timeline = AR_COSMIC_TIMELINE if lang_code == "ar" else COSMIC_TIMELINE
     for idx, item in enumerate(source_timeline):
-        era_t = canonicalize_toponyms(item["era"])
-        tit_t = canonicalize_toponyms(item["title"])
-        det_t = canonicalize_toponyms(item["detail"])
+        era_t = decode_and_clean_text(item["era"], 120)
+        tit_t = decode_and_clean_text(item["title"], 240)
+        det_t = decode_and_clean_text(item["detail"], 1500)
         if lang_code not in ("ar", "en") and api_key:
             era_t = translate_ui_block(era_t, lang_code, T["name"], api_key, _key_sig=api_sig)
             tit_t = translate_ui_block(tit_t, lang_code, T["name"], api_key, _key_sig=api_sig)
@@ -2864,7 +2932,7 @@ elif section == T["nav"][9]:
             render_share_key(today, subtitle_override=daily[:240], key_suffix="briefing")
         txt = st.text_area(T["tr_ph"], height=72, max_chars=1500, label_visibility="collapsed", placeholder=T["tr_ph"])
         if st.button(T["tr_btn"]) and txt.strip():
-            txt_clean = canonicalize_toponyms(txt.strip())
+            txt_clean = decode_and_clean_text(txt.strip(), 1500)
             res_txt = ask_gemini(
                 f"Translate accurately and objectively into Tarifit (Tifinagh script), {T['name']}, Arabic, and English:\n\n{txt_clean}",
                 api_key,
@@ -2931,7 +2999,7 @@ elif section == T["nav"][10]:
         if run_gen:
             with st.spinner(T["loading_lbl"]):
                 saved_n, sync_mode, generated_raw = run_knowledge_cycle(
-                    auto_topic, gen_count, auto_commit, T["name"], f"{site_url}/?lang={lang_code}", FULL_KB, api_key
+                    auto_topic, gen_count, auto_commit, lang_code, T["name"], f"{site_url}/?lang={lang_code}", FULL_KB, api_key
                 )
             if not generated_raw:
                 st.info(T["no_new_items"])
@@ -2939,22 +3007,37 @@ elif section == T["nav"][10]:
                 st.success(f"{T['added_prefix']}: +{saved_n} ({sync_mode})")
 
         if "last_publish_pack" in st.session_state:
-            render_styled_card(body_txt=canonicalize_toponyms(str(st.session_state["last_publish_pack"]))[:2500])
+            loc_last_pack = localize_publish_pack(
+                str(st.session_state["last_publish_pack"]),
+                lang_code,
+                T["name"],
+                api_key,
+                _key_sig=api_sig,
+            )
+            render_styled_card(body_txt=loc_last_pack[:2500])
 
         pending_list = load_json_list(PENDING_FILE, get_secret)
         if pending_list:
             for idx, p_item in enumerate(list(pending_list)):
                 is_upd = p_item.get("action") == "update" or bool(p_item.get("update_target_title"))
-                tag_lbl = f"[MISE À JOUR — {p_item.get('update_target_title', '')}]" if is_upd else "[NOUVEAU]"
-                st.markdown(f"- **{sanitize_text(tag_lbl, 220)} {sanitize_text(p_item.get('title', ''), 200)}** — {sanitize_text(p_item.get('fact', ''), 400)}")
+                raw_p_title = decode_and_clean_text(str(p_item.get("title", "")), 200)
+                raw_p_fact = decode_and_clean_text(str(p_item.get("fact", "")), 600)
+                raw_p_target = decode_and_clean_text(str(p_item.get("update_target_title", "")), 200)
+                loc_p_title, loc_p_fact, _, _, _ = localize_site_entry(
+                    raw_p_title, raw_p_fact, "", lang_code, T["name"], api_key, _key_sig=api_sig
+                )
+                loc_p_target = localize_site_entry(raw_p_target, "", "", lang_code, T["name"], api_key, _key_sig=api_sig)[0] if raw_p_target else ""
+                tag_lbl = f"[{T['upd_tag_prefix']} — {loc_p_target}]" if is_upd else f"[{T['new_tag']}]"
+                st.markdown(f"- **{sanitize_text(tag_lbl, 240)} {sanitize_text(loc_p_title, 200)}** — {sanitize_text(loc_p_fact, 450)}")
                 cp1, cp2 = st.columns(2)
                 with cp1:
                     if st.button(T["approve_btn"], key=f"app_p_{idx}"):
                         apply_approved_entry_to_archive(p_item, get_secret)
                         clean_p = {k: v for k, v in p_item.items() if k not in ("action", "update_target_title")}
                         pack = generate_publish_pack(clean_p, T["name"], f"{site_url}/?lang={lang_code}", ask_gemini, api_key)
-                        append_publish_log(clean_p.get("title", ""), "approved_update" if is_upd else "approved", pack, get_secret)
-                        st.session_state["last_publish_pack"] = canonicalize_toponyms(pack or "")
+                        loc_pack = localize_publish_pack(pack or "", lang_code, T["name"], api_key, _key_sig=api_sig)
+                        append_publish_log(clean_p.get("title", ""), "approved_update" if is_upd else "approved", loc_pack, get_secret)
+                        st.session_state["last_publish_pack"] = loc_pack
                         pending_list.pop(idx)
                         save_json_list(PENDING_FILE, pending_list, "Approve pending entry", get_secret)
                         st.rerun()
@@ -2969,12 +3052,14 @@ elif section == T["nav"][10]:
             st.info(T["no_logs"])
         for lg in recent_logs:
             log_ts = lg.get("timestamp") or lg.get("date") or ""
-            log_title = canonicalize_toponyms(str(lg.get("title") or lg.get("entry") or ""))
+            log_title_raw = decode_and_clean_text(str(lg.get("title") or lg.get("entry") or ""), 240)
+            log_detail_raw = decode_and_clean_text(str(lg.get("pack") or lg.get("details") or ""), 1500)
             log_channel = lg.get("channel") or lg.get("source") or ""
-            log_detail = canonicalize_toponyms(str(lg.get("pack") or lg.get("details") or ""))
+            log_title_loc = localize_site_entry(log_title_raw, log_detail_raw, "", lang_code, T["name"], api_key, _key_sig=api_sig)[0]
+            log_detail_loc = localize_publish_pack(log_detail_raw, lang_code, T["name"], api_key, _key_sig=api_sig)
             render_styled_card(
-                title_txt=f"{log_ts} | {log_title}",
-                body_txt=log_detail[:1200],
+                title_txt=f"{log_ts} | {log_title_loc}",
+                body_txt=log_detail_loc[:1200],
                 footer_html=wrap_latin_spans(sanitize_text(str(log_channel), 60)),
             )
 
