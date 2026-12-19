@@ -436,6 +436,19 @@ UI = {
         "dossier_langs": ("العربية", "الفرنسية", "الإنجليزية", "الإسبانية"),
         "durations": ("60 ثانية", "5 دقائق"),
         "top_btn": "⬆️ الأعلى",
+        "compare_a_lbl": "الموقع أ",
+        "compare_b_lbl": "الموقع ب",
+        "maps_btn_lbl": "🗺️ الخرائط",
+        "type_lbl": "النوع",
+        "lang_lbl_doc": "اللغة",
+        "sites_lbl": "المواقع",
+        "theme_lbl": "المحور",
+        "dur_lbl": "المدة",
+        "sector_lbl": "القطاع",
+        "candidates_lbl": "المرشحون",
+        "queue_title": "📋 قائمة الانتظار",
+        "log_title": "🧾 السجل",
+        "published_suffix": "المنشورة",
     },
     "en": {
         "name": "English",
@@ -551,6 +564,19 @@ UI = {
         "dossier_langs": ("English", "French", "Arabic", "Spanish"),
         "durations": ("60 seconds", "5 minutes"),
         "top_btn": "⬆️ Top",
+        "compare_a_lbl": "Site A",
+        "compare_b_lbl": "Site B",
+        "maps_btn_lbl": "🗺️ Maps",
+        "type_lbl": "Type",
+        "lang_lbl_doc": "Language",
+        "sites_lbl": "Sites",
+        "theme_lbl": "Theme",
+        "dur_lbl": "Duration",
+        "sector_lbl": "Sector",
+        "candidates_lbl": "Candidates",
+        "queue_title": "📋 Review Queue",
+        "log_title": "🧾 Activity Log",
+        "published_suffix": "published",
     },
     "fr": {
         "name": "Français",
@@ -666,6 +692,19 @@ UI = {
         "dossier_langs": ("Français", "Arabe", "Anglais", "Espagnol"),
         "durations": ("60 secondes", "5 minutes"),
         "top_btn": "⬆️ Haut",
+        "compare_a_lbl": "Site A",
+        "compare_b_lbl": "Site B",
+        "maps_btn_lbl": "🗺️ Maps",
+        "type_lbl": "Type",
+        "lang_lbl_doc": "Langue",
+        "sites_lbl": "Sites",
+        "theme_lbl": "Thème",
+        "dur_lbl": "Durée",
+        "sector_lbl": "Secteur",
+        "candidates_lbl": "Candidats",
+        "queue_title": "📋 File d'attente",
+        "log_title": "🧾 Journal",
+        "published_suffix": "publiés",
     },
     "zgh": {
         "name": "ⵜⴰⵎⴰⵣⵉⵖⵜ (ⵜⵉⴼⵉⵏⴰⵖ)",
@@ -896,6 +935,19 @@ UI = {
         "dossier_langs": ("Español", "Francés", "Árabe", "Inglés"),
         "durations": ("60 segundos", "5 minutos"),
         "top_btn": "⬆️ Arriba",
+        "compare_a_lbl": "Sitio A",
+        "compare_b_lbl": "Sitio B",
+        "maps_btn_lbl": "🗺️ Mapas",
+        "type_lbl": "Tipo",
+        "lang_lbl_doc": "Idioma",
+        "sites_lbl": "Sitios",
+        "theme_lbl": "Tema",
+        "dur_lbl": "Duración",
+        "sector_lbl": "Sector",
+        "candidates_lbl": "Candidatos",
+        "queue_title": "📋 Cola de revisión",
+        "log_title": "🧾 Registro",
+        "published_suffix": "publicados",
     },
     "nl": {
         "name": "Nederlands",
@@ -1011,6 +1063,19 @@ UI = {
         "dossier_langs": ("Nederlands", "Frans", "Arabisch", "Engels"),
         "durations": ("60 seconden", "5 minuten"),
         "top_btn": "⬆️ Omhoog",
+        "compare_a_lbl": "Locatie A",
+        "compare_b_lbl": "Locatie B",
+        "maps_btn_lbl": "🗺️ Kaarten",
+        "type_lbl": "Type",
+        "lang_lbl_doc": "Taal",
+        "sites_lbl": "Locaties",
+        "theme_lbl": "Thema",
+        "dur_lbl": "Duur",
+        "sector_lbl": "Sector",
+        "candidates_lbl": "Kandidaten",
+        "queue_title": "📋 Wachtrij",
+        "log_title": "🧾 Logboek",
+        "published_suffix": "gepubliceerd",
     },
     "de": {
         "name": "Deutsch",
@@ -1126,6 +1191,19 @@ UI = {
         "dossier_langs": ("Deutsch", "Französisch", "Arabisch", "Englisch"),
         "durations": ("60 Sekunden", "5 Minuten"),
         "top_btn": "⬆️ Nach oben",
+        "compare_a_lbl": "Standort A",
+        "compare_b_lbl": "Standort B",
+        "maps_btn_lbl": "🗺️ Karten",
+        "type_lbl": "Typ",
+        "lang_lbl_doc": "Sprache",
+        "sites_lbl": "Standorte",
+        "theme_lbl": "Thema",
+        "dur_lbl": "Dauer",
+        "sector_lbl": "Sektor",
+        "candidates_lbl": "Kandidaten",
+        "queue_title": "📋 Warteschlange",
+        "log_title": "🧾 Protokoll",
+        "published_suffix": "veröffentlicht",
     },
 }
 
@@ -3378,7 +3456,7 @@ def render_document_download(title_text, body_text, doc_lang_code="fr", subtitle
     with dc1:
         if docx_bytes:
             st.download_button(
-                f"{ui_get(lang_code, 'download_lbl')} (DOCX)",
+                f"{ui_get(doc_lang_code, 'download_lbl')} (DOCX)",
                 data=docx_bytes,
                 file_name=f"{base_filename}_{doc_lang_code}_{stamp}.docx",
                 mime=docx_mime,
@@ -3390,7 +3468,7 @@ def render_document_download(title_text, body_text, doc_lang_code="fr", subtitle
     with dc2:
         if pdf_bytes:
             st.download_button(
-                f"{ui_get(lang_code, 'download_lbl')} (PDF)",
+                f"{ui_get(doc_lang_code, 'download_lbl')} (PDF)",
                 data=pdf_bytes,
                 file_name=f"{base_filename}_{doc_lang_code}_{stamp}.pdf",
                 mime=pdf_mime,
@@ -4035,14 +4113,19 @@ with top_bar_c3:
 
 with st.container():
     st.markdown('<div class="sticky-nav-marker"></div>', unsafe_allow_html=True)
-    nav_cols = st.columns(6)
-    for idx_n, n_label in enumerate(nav_list):
-        with nav_cols[idx_n % 6]:
-            is_cur = st.session_state[nav_key] == n_label
-            btn_txt = f"● {n_label}" if is_cur else n_label
-            if st.button(btn_txt, key=skey("sticky_nav", f"{lang_code}_{idx_n}"), use_container_width=True):
-                st.session_state[nav_key] = n_label
-                st.rerun()
+    if nav_list:
+        sticky_nav_key = skey("sticky_nav_select", lang_code, lang_c=lang_code)
+        st.selectbox(
+            ui_get(lang_code, "menu_lbl"),
+            options=nav_list,
+            index=nav_list.index(st.session_state[nav_key]) if st.session_state[nav_key] in nav_list else 0,
+            key=sticky_nav_key,
+            label_visibility="collapsed",
+        )
+        chosen_nav = st.session_state.get(sticky_nav_key)
+        if chosen_nav in nav_list and chosen_nav != st.session_state[nav_key]:
+            st.session_state[nav_key] = chosen_nav
+            st.rerun()
 
 active_section = st.session_state[nav_key]
 
@@ -4119,12 +4202,27 @@ if active_section == nav_list[0]:
             continue
         if only_new and str(item.get("date_added", "2026-01-01")).startswith("2026-01-01"):
             continue
+        t_s, f_s, s_s, tif_s, tar_s = localize_site_entry(
+            item.get("title", ""),
+            item.get("fact", ""),
+            item.get("sources", ""),
+            lang_code,
+            ui_get(lang_code, "name"),
+            GEMINI_API_KEY,
+            tifinagh_str=item.get("tifinagh", ""),
+            tarifit_str=item.get("tarifit", ""),
+            _key_sig=KEY_SIG,
+            allow_ai=False,
+        )
         hay = " ".join([
             str(item.get("title", "")),
-            str(item.get("tifinagh", "")),
             str(item.get("fact", "")),
-            str(item.get("tarifit", "")),
             str(item.get("sources", "")),
+            str(t_s or ""),
+            str(f_s or ""),
+            str(s_s or ""),
+            str(tif_s or item.get("tifinagh", "")),
+            str(tar_s or item.get("tarifit", "")),
         ]).lower()
         if q.strip() and q.strip().lower() not in hay:
             continue
@@ -4321,7 +4419,7 @@ if active_section == nav_list[0]:
             )
         with a_c3:
             if maps_url:
-                st.link_button("🗺️ Maps", maps_url, use_container_width=True)
+                st.link_button(ui_get(lang_code, "maps_btn_lbl"), maps_url, use_container_width=True)
 
     if len(localized_rows) >= 2:
         st.markdown("---")
@@ -4329,9 +4427,9 @@ if active_section == nav_list[0]:
         titles_all = [x.get("title", "") for x in localized_rows]
         cmp_c1, cmp_c2 = st.columns(2)
         with cmp_c1:
-            s_a = st.selectbox("Site A", options=titles_all, index=0, key=skey("map", "cmp_a"))
+            s_a = st.selectbox(ui_get(lang_code, "compare_a_lbl"), options=titles_all, index=0, key=skey("map", "cmp_a"))
         with cmp_c2:
-            s_b = st.selectbox("Site B", options=titles_all, index=min(1, len(titles_all) - 1), key=skey("map", "cmp_b"))
+            s_b = st.selectbox(ui_get(lang_code, "compare_b_lbl"), options=titles_all, index=min(1, len(titles_all) - 1), key=skey("map", "cmp_b"))
         obj_a = next((x for x in localized_rows if x.get("title") == s_a), None)
         obj_b = next((x for x in localized_rows if x.get("title") == s_b), None)
         if obj_a and obj_b:
@@ -4429,12 +4527,12 @@ elif active_section == nav_list[3]:
     d_langs = ui_get(lang_code, "dossier_langs", ())
     dc1, dc2 = st.columns(2)
     with dc1:
-        sel_dtype = st.selectbox("Type", options=d_types, key=skey("dossier", "type"))
+        sel_dtype = st.selectbox(ui_get(lang_code, "type_lbl"), options=d_types, key=skey("dossier", "type"))
     with dc2:
-        sel_dlang = st.selectbox("Langue", options=d_langs, key=skey("dossier", "lang"))
+        sel_dlang = st.selectbox(ui_get(lang_code, "lang_lbl_doc"), options=d_langs, key=skey("dossier", "lang"))
 
     site_titles = [x.get("title", "") for x in KB]
-    sel_sites = st.multiselect("Sites", options=site_titles, default=site_titles[:3], key=skey("dossier", "sites"))
+    sel_sites = st.multiselect(ui_get(lang_code, "sites_lbl"), options=site_titles, default=site_titles[:3], key=skey("dossier", "sites"))
 
     t_key = f"last_dossier_title_{lang_code}"
     b_key = f"last_dossier_body_{lang_code}"
@@ -4448,17 +4546,19 @@ elif active_section == nav_list[3]:
                 f"- {x.get('title', '')} ({x.get('lat', '')}, {x.get('lon', '')}): {x.get('fact', '')} [{x.get('sources', '')}]"
                 for x in chosen_objs
             )
+            target_doc_lang_name = ui_get(lang_code, "name")
             d_prompt = (
-                f"Draft a formal institutional document of type '{sel_dtype}' in {sel_dlang} "
-                f"(and frame your explanation in {ui_get(lang_code, 'name')} if different). "
+                f"Draft a formal institutional document of type '{sel_dtype}' strictly and exclusively in {target_doc_lang_name} ({lang_code}). "
+                f"Do not mix languages or add bilingual side notes. "
                 f"Cover these documented sites:\n{ctx_lines}\n"
                 f"Include sections, historical/archaeological justification, and references."
             )
             with st.spinner(ui_get(lang_code, "loading_lbl")):
                 d_out, err_d = ask_gemini(d_prompt, GEMINI_API_KEY, return_error=True)
             if d_out:
-                st.session_state[t_key] = f"{sel_dtype} — {', '.join(sel_sites[:2])}"
-                st.session_state[b_key] = d_out
+                clean_d_out = decode_and_clean_text(d_out, 32000, active_lang_code=lang_code)
+                st.session_state[t_key] = decode_and_clean_text(f"{sel_dtype} — {', '.join(sel_sites[:2])}", 300, active_lang_code=lang_code)
+                st.session_state[b_key] = clean_d_out
             else:
                 st.error(f"{ui_get(lang_code, 'req_error')} ({err_d})")
 
@@ -4477,9 +4577,9 @@ elif active_section == nav_list[4]:
     durs = ui_get(lang_code, "durations", ("60 seconds", "5 minutes"))
     fc1, fc2 = st.columns(2)
     with fc1:
-        f_theme = st.text_input("Thème", value="Amejjaou, Ifri Oudadane & Mauri Heritage", key=skey("film", "theme"))
+        f_theme = st.text_input(ui_get(lang_code, "theme_lbl"), value="Amejjaou, Ifri Oudadane & Mauri Heritage", key=skey("film", "theme"))
     with fc2:
-        f_dur = st.selectbox("Durée", options=durs, key=skey("film", "dur"))
+        f_dur = st.selectbox(ui_get(lang_code, "dur_lbl"), options=durs, key=skey("film", "dur"))
 
     sc_key = f"last_doc_script_{lang_code}"
     st_key = f"last_doc_title_{lang_code}"
@@ -4659,14 +4759,14 @@ elif active_section == nav_list[10]:
                     active_lang_code=lang_code, active_lang_name=ui_get(lang_code, "name")
                 )
             if gen_items:
-                st.success(f"{ui_get(lang_code, 'added_prefix')}: {len(gen_items)} (publiés: {pub_cnt})")
+                st.success(f"{ui_get(lang_code, 'added_prefix')}: {len(gen_items)} ({ui_get(lang_code, 'published_suffix')}: {pub_cnt})")
                 st.rerun()
             else:
                 st.info(ui_get(lang_code, "no_new_items"))
 
     pending_rows = load_json_list(PENDING_FILE, get_secret)
     if pending_rows:
-        st.markdown("#### 📋 File d'attente")
+        st.markdown(f"#### {ui_get(lang_code, 'queue_title')}")
         for idx_p, p_row in enumerate(pending_rows):
             p_uid = _pending_item_uid(p_row, idx_p)
             p_title = ensure_display_title(p_row.get("title"), site_dict=p_row, active_lang_code=lang_code, fallback_idx=idx_p + 1)
@@ -4687,7 +4787,7 @@ elif active_section == nav_list[10]:
 
     logs_rows = load_publish_log_safe()
     if logs_rows:
-        st.markdown("#### 🧾 Journal")
+        st.markdown(f"#### {ui_get(lang_code, 'log_title')}")
         for l_row in reversed(logs_rows[-10:]):
             render_styled_card(
                 title_txt=l_row.get("title", ""),
@@ -4703,9 +4803,9 @@ elif active_section == nav_list[11]:
     sector_labels = [get_sector_label(s, lang_code) for s in RIF_SURVEY_SECTORS]
     sc1, sc2, sc3 = st.columns([2.2, 1.0, 1.2])
     with sc1:
-        sel_sec_lbl = st.selectbox("Secteur", options=sector_labels, key=skey("sat", "sec_sel"))
+        sel_sec_lbl = st.selectbox(ui_get(lang_code, "sector_lbl"), options=sector_labels, key=skey("sat", "sec_sel"))
     with sc2:
-        cand_cnt = st.number_input("Candidats", min_value=1, max_value=4, value=2, key=skey("sat", "cand_cnt"))
+        cand_cnt = st.number_input(ui_get(lang_code, "candidates_lbl"), min_value=1, max_value=4, value=2, key=skey("sat", "cand_cnt"))
     with sc3:
         auto_pub_map = st.checkbox(ui_get(lang_code, "adm_auto_lbl"), value=True, key=skey("sat", "auto_pub"))
 
@@ -4733,16 +4833,26 @@ elif active_section == nav_list[11]:
         for s_rec in reversed(scans_all[-12:]):
             s_lat, s_lon = sanitize_coords(s_rec.get("lat"), s_rec.get("lon"))
             coord_txt = f"{s_lat:.5f}, {s_lon:.5f}" if (s_lat is not None and s_lon is not None) else ui_get(lang_code, "unverified_coords_lbl")
+            s_t_loc, s_f_loc, s_s_loc, _, _ = localize_site_entry(
+                s_rec.get("title", ""),
+                s_rec.get("fact", ""),
+                s_rec.get("sources", ""),
+                lang_code,
+                ui_get(lang_code, "name"),
+                GEMINI_API_KEY,
+                _key_sig=KEY_SIG,
+                allow_ai=False,
+            )
             render_styled_card(
-                title_txt=s_rec.get("title", ""),
-                body_txt=s_rec.get("fact", ""),
+                title_txt=s_t_loc or s_rec.get("title", ""),
+                body_txt=s_f_loc or s_rec.get("fact", ""),
                 badge_txt=f"{s_rec.get('scanned_at', '')} | {coord_txt}",
-                meta_lines=[(ui_get(lang_code, "sources_lbl"), s_rec.get("sources", ""))],
+                meta_lines=[(ui_get(lang_code, "sources_lbl"), s_s_loc or s_rec.get("sources", ""))],
                 border_color="#0f766e",
             )
             m_url = build_maps_link(s_lat, s_lon)
             if m_url:
-                st.link_button("🗺️ Maps", m_url)
+                st.link_button(ui_get(lang_code, "maps_btn_lbl"), m_url)
 
 st.markdown('<div class="site-footer-box">', unsafe_allow_html=True)
 nl_c1, nl_c2 = st.columns([3.0, 1.0])
