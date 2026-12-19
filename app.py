@@ -80,7 +80,7 @@ st.set_page_config(
     layout="wide",
 )
 
-LANG_PIPELINE_VERSION = "v51_title_and_list_hardening"
+LANG_PIPELINE_VERSION = "v53_complete_title_and_lang_fix"
 NEUTRAL_FALLBACK_LAT = 35.1681
 NEUTRAL_FALLBACK_LON = -2.9335
 
@@ -1204,8 +1204,10 @@ def filter_entries_for_lang(entries, target_lang_code):
             if item_lang == target_lang_code:
                 out.append(item)
             continue
+
         combined_txt = f"{item.get('title', '')} {item.get('fact', '')}"
         bucket = _detect_text_lang_bucket(combined_txt)
+
         if target_lang_code == "ar":
             if bucket == "ar":
                 out.append(item)
@@ -1217,9 +1219,6 @@ def filter_entries_for_lang(entries, target_lang_code):
                 out.append(item)
         elif target_lang_code in ("fr", "es", "nl", "de"):
             if bucket in ("latin", "neutral") and not _looks_like_untranslated_english(combined_txt):
-                out.append(item)
-        else:
-            if bucket in ("latin", "neutral"):
                 out.append(item)
     return out
 
@@ -1375,24 +1374,39 @@ def extract_verified_coords(item):
 
 
 def ensure_display_title(title_val, site_dict=None, active_lang_code="fr", fallback_idx=1):
-    t = decode_and_clean_text(str(title_val or ""), 260, active_lang_code=active_lang_code).strip()
-    if t:
-        return t
-    raw_t = decode_and_clean_text(str((site_dict or {}).get("title") or ""), 260).strip()
-    if raw_t:
-        return raw_t
-    tif = str((site_dict or {}).get("tifinagh") or "").strip()
+    d = site_dict if isinstance(site_dict, dict) else {}
+    for cand in (
+        title_val,
+        d.get("title"),
+        d.get("name"),
+        d.get("titre"),
+    ):
+        txt = decode_and_clean_text(str(cand or ""), 240, active_lang_code=active_lang_code).strip()
+        if active_lang_code == "fr" and txt and _looks_like_untranslated_english(txt):
+            txt = ""
+        if txt:
+            return txt
+
+    fact_clean = decode_and_clean_text(str(d.get("fact") or ""), 280, active_lang_code=active_lang_code).strip()
+    if fact_clean:
+        first_part = re.split(r"[.;،\n]", fact_clean)[0].strip()
+        if first_part:
+            return _clean_truncate(first_part, 95)
+
+    tif = str(d.get("tifinagh") or "").strip()
     if is_valid_tifinagh(tif):
-        return tif[:120]
-    lat_v, lon_v = extract_verified_coords(site_dict or {})
+        return tif[:110]
+
+    lat_v, lon_v = extract_verified_coords(d)
     if lat_v is not None and lon_v is not None:
         if active_lang_code == "ar":
             return f"موقع مرصود ({lat_v:.4f}، {lon_v:.4f})"
         if active_lang_code == "en":
             return f"Documented Site ({lat_v:.4f}, {lon_v:.4f})"
         return f"Site documenté ({lat_v:.4f}, {lon_v:.4f})"
+
     if active_lang_code == "ar":
-        return f"موقع #{fallback_idx}"
+        return f"موقع رقم {fallback_idx}"
     if active_lang_code == "en":
         return f"Site #{fallback_idx}"
     return f"Site n° {fallback_idx}"
@@ -1697,9 +1711,6 @@ def generate_publish_pack(item, lang_name, url, ask_fn, api_key):
     return decode_and_clean_text(raw_pack, 32000)
 
 
-# ==============================================================================
-# Moteur de prospection satellitaire, topographique et radar du Grand Rif
-# ==============================================================================
 @st.cache_data(ttl=3600, show_spinner=False)
 def _fetch_elevation_grid(center_lat, center_lon, span_deg=0.045):
     pts = [
@@ -3171,7 +3182,7 @@ def localize_site_entry(
     if target_lang_code == "ar" and title_str in AR_SITE_TRANSLATIONS:
         ar_item = AR_SITE_TRANSLATIONS[title_str]
         return (
-            ensure_display_title(ar_item.get("title") or title_str, site_dict={"title": title_str, "tifinagh": tif_raw}, active_lang_code="ar"),
+            ensure_display_title(ar_item.get("title") or title_str, site_dict={"title": title_str, "fact": fact_str}, active_lang_code="ar"),
             decode_and_clean_text(ar_item.get("fact") or "", 1500, active_lang_code="ar"),
             decode_and_clean_text(ar_item.get("sources") or "", 400, active_lang_code="ar"),
             "",
@@ -3181,39 +3192,43 @@ def localize_site_entry(
     if target_lang_code == "fr" and title_str in FR_SITE_TRANSLATIONS:
         fr_item = FR_SITE_TRANSLATIONS[title_str]
         return (
-            ensure_display_title(fr_item.get("title") or title_str, site_dict={"title": title_str, "tifinagh": tif_raw}, active_lang_code="fr"),
+            ensure_display_title(fr_item.get("title") or title_str, site_dict={"title": title_str, "fact": fact_str}, active_lang_code="fr"),
             decode_and_clean_text(fr_item.get("fact") or "", 1500, active_lang_code="fr"),
             decode_and_clean_text(fr_item.get("sources") or "", 400, active_lang_code="fr"),
             tif_in,
             tar_in,
         )
 
-    if _api_key and allow_ai:
+    needs_translation = (
+        target_lang_code in ("fr", "ar", "es", "nl", "de")
+        and (
+            _looks_like_untranslated_english(title_str)
+            or _looks_like_untranslated_english(fact_str)
+            or _looks_like_untranslated_english(sources_str)
+        )
+    )
+
+    if _api_key and (allow_ai or needs_translation):
         prompt = (
-            f"Translate this archive entry strictly into {target_lang_name} without mixing languages. "
+            f"Translate every field strictly into {target_lang_name} ({target_lang_code}). "
+            f"Never leave English sentences or words in the output. "
             f"Return ONLY valid JSON with keys 'title', 'fact', 'sources':\n"
             f'{json.dumps({"title": str(title_str or ""), "fact": str(fact_str or ""), "sources": str(sources_str or "")}, ensure_ascii=False)}'
         )
         data = parse_json_loose(ask_gemini(prompt, _api_key))
         if data:
-            t_cand = ensure_display_title(data.get("title") or title_str, site_dict={"title": title_str, "tifinagh": tif_raw}, active_lang_code=target_lang_code)
-            return (
-                t_cand,
-                decode_and_clean_text(str(data.get("fact") or ""), 1500, active_lang_code=target_lang_code),
-                decode_and_clean_text(str(data.get("sources") or ""), 400, active_lang_code=target_lang_code),
-                tif_in,
-                tar_in,
+            t_cand = ensure_display_title(
+                data.get("title") or title_str,
+                site_dict={"title": title_str, "fact": data.get("fact") or fact_str},
+                active_lang_code=target_lang_code,
             )
+            f_cand = decode_and_clean_text(str(data.get("fact") or fact_str or ""), 1500, active_lang_code=target_lang_code)
+            s_cand = decode_and_clean_text(str(data.get("sources") or sources_str or ""), 400, active_lang_code=target_lang_code)
+            return t_cand, f_cand, s_cand, tif_in, tar_in
 
-    t_in = ensure_display_title(title_str, site_dict={"title": title_str, "tifinagh": tif_raw}, active_lang_code=target_lang_code)
+    t_in = ensure_display_title(title_str, site_dict={"title": title_str, "fact": fact_str}, active_lang_code=target_lang_code)
     f_in = decode_and_clean_text(fact_str, 1500, active_lang_code=target_lang_code)
     s_in = decode_and_clean_text(sources_str, 400, active_lang_code=target_lang_code)
-
-    if target_lang_code in ("fr", "es", "nl", "de"):
-        f_safe = "" if _looks_like_untranslated_english(f_in) else f_in
-        s_safe = "" if _looks_like_untranslated_english(s_in) else s_in
-        return t_in, f_safe, s_safe, tif_in, tar_in
-
     return t_in, f_in, s_in, tif_in, tar_in
 
 
@@ -3244,7 +3259,7 @@ def build_export_payload(rows, fmt, doc_lang_code="fr"):
     lines = []
     for r in clean_rows:
         lines.append(
-            f"- {r.get('title', '')} ({r.get('lat', '')}, {r.get('lon', '')})\n"
+            f"- {ensure_display_title(r.get('title'), site_dict=r, active_lang_code=doc_lang_code)} ({r.get('lat', '')}, {r.get('lon', '')})\n"
             f"  {r.get('fact', '')}\n"
             f"  [{r.get('sources', '')}]"
         )
@@ -3297,7 +3312,7 @@ def apply_approved_entry_to_archive(item, secret_fn):
             if isinstance(existing, dict) and _normalize_title_key(existing.get("title", "")) == target_key and not replaced:
                 merged = dict(existing)
                 merged.update(clean_item)
-                merged["title"] = existing.get("title") or clean_item.get("title", "")
+                merged["title"] = ensure_display_title(existing.get("title") or clean_item.get("title"), site_dict=merged, active_lang_code=clean_item.get("lang") or "fr")
                 updated_archive.append(scrub_nested_strings(merged))
                 replaced = True
             else:
@@ -3800,100 +3815,96 @@ with st.container():
             s_fct = sanitize_text(loc_f, 700)
             raw_lat_v, raw_lon_v = extract_verified_coords(site)
             map_link = build_maps_link(raw_lat_v, raw_lon_v)
-            link_html = f'<br><a href="{map_link}" target="_blank" rel="noopener noreferrer">{sanitize_text(T["map_sat"], 80)}</a>' if map_link else ""
-            popup_html = (
-                f'<div dir="{content_dir}" style="width:240px; text-align:{text_align_ref}; font-family:sans-serif; color:#0f172a;">'
-                f'<b>{s_tit}</b><br><small>{s_fct}</small><br>'
-                f'<small dir="ltr">{raw_lat_v:.4f}, {raw_lon_v:.4f}</small>{link_html}</div>'
-            )
+            link_html = f'<br><a href="{map_link}" target="_blank" rel="noopener noreferrer">{sanitize_text(T["map_layer"], 60)}</a>' if map_link else ""
+            popup_html = f'<div dir="{content_dir}" style="text-align:{text_align_ref};min-width:200px;"><b>{s_tit}</b><br><span style="font-size:12px;">{s_fct}</span>{link_html}</div>'
             folium.Marker(
                 location=(site["lat"], site["lon"]),
-                popup=folium.Popup(popup_html, max_width=260),
-                tooltip=s_tit,
-                icon=folium.Icon(color="darkred" if is_target else m_color, icon="ok-sign" if is_target else m_icon),
+                popup=folium.Popup(popup_html, max_width=290),
+                tooltip=f"{s_tit} ({raw_lat_v:.4f}, {raw_lon_v:.4f})",
+                icon=folium.Icon(color="darkred" if is_target else m_color, icon=m_icon, prefix="glyphicon"),
             ).add_to(m)
 
-        map_out = st_folium(m, use_container_width=True, height=390, returned_objects=["last_object_clicked"], key=f"main_kb_map_{lang_code}")
-        clicked = (map_out or {}).get("last_object_clicked") if isinstance(map_out, dict) else None
-        if isinstance(clicked, dict) and clicked.get("lat") is not None and clicked.get("lng") is not None:
-            c_lat_val = round(float(clicked["lat"]), 6)
-            c_lon_val = round(float(clicked["lng"]), 6)
-            prev_clicked = st.session_state.get(f"last_clicked_coords_{lang_code}")
-            if prev_clicked != (c_lat_val, c_lon_val):
-                st.session_state[f"last_clicked_coords_{lang_code}"] = (c_lat_val, c_lon_val)
+        map_out = st_folium(m, height=340, use_container_width=True, key=f"folium_map_{lang_code}_{selected_cat_key}")
+        clicked_obj = map_out.get("last_object_clicked") if isinstance(map_out, dict) else None
+        if isinstance(clicked_obj, dict) and clicked_obj.get("lat") is not None and clicked_obj.get("lng") is not None:
+            c_lat = round(float(clicked_obj["lat"]), 6)
+            c_lng = round(float(clicked_obj["lng"]), 6)
+            prev_c = st.session_state.get(f"last_clicked_coords_{lang_code}")
+            if prev_c != (c_lat, c_lng):
+                st.session_state[f"last_clicked_coords_{lang_code}"] = (c_lat, c_lng)
                 nearest = None
-                best_d = 1e9
+                best_d2 = 1e9
                 for s in verified_map_sites:
-                    d = (s["lat"] - c_lat_val) ** 2 + (s["lon"] - c_lon_val) ** 2
-                    if d < best_d:
-                        best_d = d
+                    d2 = (s["lat"] - c_lat) ** 2 + (s["lon"] - c_lng) ** 2
+                    if d2 < best_d2:
+                        best_d2 = d2
                         nearest = s
-                if nearest and best_d < 0.04:
+                if nearest and best_d2 < 0.05:
                     st.session_state[f"active_map_site_{lang_code}"] = nearest.get("title", "")
+                    cat_of_nearest = nearest.get("category", "zenata")
+                    cat_list_n = [x for x in filtered_kb if x.get("category") == cat_of_nearest]
+                    for idx_n, item_n in enumerate(cat_list_n):
+                        if item_n.get("title") == nearest.get("title"):
+                            st.session_state[f"cat_idx_{cat_of_nearest}_{lang_code}"] = idx_n
+                            break
                     st.rerun()
 
+        if active_obj:
+            act_loc_t, _, _, _, _ = localize_site_entry(
+                active_obj.get("title", ""), active_obj.get("fact", ""), active_obj.get("sources", ""),
+                lang_code, T["name"], api_key,
+                tifinagh_str=active_obj.get("tifinagh", ""), tarifit_str=active_obj.get("tarifit", ""),
+                _key_sig=api_sig, allow_ai=False,
+            )
+            act_loc_t = ensure_display_title(act_loc_t, site_dict=active_obj, active_lang_code=lang_code, fallback_idx=1)
+            r_lat, r_lon = extract_verified_coords(active_obj)
+            act_link = build_maps_link(r_lat, r_lon)
+            if act_link:
+                st.link_button(f"{sanitize_text(act_loc_t, 120)} ({r_lat:.4f}, {r_lon:.4f})", act_link, use_container_width=True)
+
         if len(filtered_kb) >= 2:
-            with st.expander(T["compare_title"]):
-                cmp_titles = [
+            if render_title_toggle(T["compare_title"], f"cmp_toggle_{lang_code}"):
+                col_c1, col_c2 = st.columns(2)
+                titles_list = [
                     ensure_display_title(x.get("title"), site_dict=x, active_lang_code=lang_code, fallback_idx=i + 1)
                     for i, x in enumerate(filtered_kb)
                 ]
-                cc1, cc2 = st.columns(2)
-                with cc1:
-                    s_a = st.selectbox("A", cmp_titles, index=0, key=f"cmp_a_{lang_code}")
-                with cc2:
-                    s_b = st.selectbox("B", cmp_titles, index=min(1, len(cmp_titles) - 1), key=f"cmp_b_{lang_code}")
-                obj_a = filtered_kb[cmp_titles.index(s_a)]
-                obj_b = filtered_kb[cmp_titles.index(s_b)]
-                ca, cb = st.columns(2)
-                with ca:
+                with col_c1:
+                    s_a = st.selectbox("A", titles_list, index=0, key=f"cmp_a_{lang_code}", label_visibility="collapsed")
+                with col_c2:
+                    s_b = st.selectbox("B", titles_list, index=min(1, len(titles_list) - 1), key=f"cmp_b_{lang_code}", label_visibility="collapsed")
+                obj_a = filtered_kb[titles_list.index(s_a)]
+                obj_b = filtered_kb[titles_list.index(s_b)]
+                c_col1, c_col2 = st.columns(2)
+                with c_col1:
                     render_styled_card(
-                        title_txt=s_a,
+                        title_txt=ensure_display_title(obj_a.get("title"), site_dict=obj_a, active_lang_code=lang_code, fallback_idx=1),
                         body_txt=obj_a.get("fact", ""),
                         badge_txt=T["cats"].get(obj_a.get("category", "zenata"), ""),
-                        footer_html=wrap_latin_spans(sanitize_text(obj_a.get("sources", ""), 260)),
+                        footer_html=wrap_latin_spans(sanitize_text(obj_a.get("sources", ""), 300)),
                     )
-                with cb:
+                with c_col2:
                     render_styled_card(
-                        title_txt=s_b,
+                        title_txt=ensure_display_title(obj_b.get("title"), site_dict=obj_b, active_lang_code=lang_code, fallback_idx=2),
                         body_txt=obj_b.get("fact", ""),
                         badge_txt=T["cats"].get(obj_b.get("category", "zenata"), ""),
-                        footer_html=wrap_latin_spans(sanitize_text(obj_b.get("sources", ""), 260)),
+                        footer_html=wrap_latin_spans(sanitize_text(obj_b.get("sources", ""), 300)),
                     )
 
-        if filtered_kb:
-            with st.expander(T["export_lbl"]):
-                exp_fmt = st.selectbox("Format", ("JSON", "CSV", "TXT"), key=f"exp_fmt_{lang_code}")
-                payload, mime_t, fname = build_export_payload(filtered_kb, exp_fmt, doc_lang_code=lang_code)
-                st.download_button(f"{T['download_lbl']} ({exp_fmt})", data=payload, file_name=fname, mime=mime_t, key=f"dl_exp_{lang_code}")
-                render_document_download(
-                    T["nav"][0],
-                    payload if exp_fmt == "TXT" else "\n\n".join(
-                        f"{ensure_display_title(r.get('title'), site_dict=r, active_lang_code=lang_code, fallback_idx=i+1)} — {r.get('fact', '')}"
-                        for i, r in enumerate(filtered_kb)
-                    ),
-                    doc_lang_code=lang_code,
-                    subtitle_text=f"{len(filtered_kb)} {T['s4_t']}",
-                    base_filename="archive_sites",
-                    key_prefix=f"exp_doc_{lang_code}",
-                )
+        used_img_urls = set()
+        cats_to_show = [selected_cat_key] if selected_cat_key != "all" else list(CATEGORY_ORDER)
 
-        cats_to_render = CATEGORY_ORDER if selected_cat_key == "all" else (selected_cat_key,)
-        for c_key in cats_to_render:
-            c_sites = [s for s in filtered_kb if s.get("category") == c_key]
-            if not c_sites:
+        for cat_k in cats_to_show:
+            cat_sites = [s for s in filtered_kb if s.get("category") == cat_k]
+            if not cat_sites:
                 continue
-            c_label = T["cats"].get(c_key, c_key)
-            st.markdown(f'<div class="cat-section-header"><span>{wrap_latin_spans(sanitize_text(c_label, 140))}</span><span>({len(c_sites)})</span></div>', unsafe_allow_html=True)
+            cat_title_txt = T["cats"].get(cat_k, cat_k)
+            idx_key = f"cat_idx_{cat_k}_{lang_code}"
+            cur_c_idx = int(st.session_state.get(idx_key, 0)) % len(cat_sites)
+            st.session_state[idx_key] = cur_c_idx
+            site = cat_sites[cur_c_idx]
 
-            p_key = f"cat_idx_{c_key}_{lang_code}"
-            cur_c_idx = int(st.session_state.get(p_key, 0))
-            if cur_c_idx < 0 or cur_c_idx >= len(c_sites):
-                cur_c_idx = 0
-                st.session_state[p_key] = 0
-
-            site = c_sites[cur_c_idx]
-            loc_t, loc_f, loc_s, loc_tif, loc_tar = localize_site_entry(
+            loc_t, loc_f, loc_src, loc_tif, loc_tar = localize_site_entry(
                 site.get("title", ""), site.get("fact", ""), site.get("sources", ""),
                 lang_code, T["name"], api_key,
                 tifinagh_str=site.get("tifinagh", ""), tarifit_str=site.get("tarifit", ""),
@@ -3901,414 +3912,427 @@ with st.container():
             )
             loc_t = ensure_display_title(loc_t, site_dict=site, active_lang_code=lang_code, fallback_idx=cur_c_idx + 1)
 
-            nav_c1, nav_c2, nav_c3 = st.columns((1.1, 2.2, 1.1))
-            with nav_c1:
-                if st.button(T["prev_page"], key=f"prev_{c_key}_{lang_code}", use_container_width=True):
-                    st.session_state[p_key] = (cur_c_idx - 1) % len(c_sites)
+            st.markdown(
+                f'<div class="cat-section-header" dir="{content_dir}">'
+                f'<span>{wrap_latin_spans(sanitize_text(cat_title_txt, 140))} ({len(cat_sites)})</span>'
+                f'<span>{sanitize_text(T["site_of"].format(cur=cur_c_idx + 1, tot=len(cat_sites)), 60)}</span></div>',
+                unsafe_allow_html=True,
+            )
+
+            p_col1, p_col2 = st.columns(2)
+            with p_col1:
+                if st.button(T["prev_page"], key=f"prev_{cat_k}_{lang_code}", use_container_width=True):
+                    st.session_state[idx_key] = (cur_c_idx - 1) % len(cat_sites)
                     st.rerun()
-            with nav_c2:
-                st.markdown(
-                    f"<div style='text-align:center; font-weight:700; padding-top:6px;'>{sanitize_text(T['site_of'].format(cur=cur_c_idx + 1, tot=len(c_sites)), 80)} — {wrap_latin_spans(sanitize_text(loc_t, 160))}</div>",
-                    unsafe_allow_html=True,
-                )
-            with nav_c3:
-                if st.button(T["next_page"], key=f"next_{c_key}_{lang_code}", use_container_width=True):
-                    st.session_state[p_key] = (cur_c_idx + 1) % len(c_sites)
+            with p_col2:
+                if st.button(T["next_page"], key=f"next_{cat_k}_{lang_code}", use_container_width=True):
+                    st.session_state[idx_key] = (cur_c_idx + 1) % len(cat_sites)
                     st.rerun()
 
-            meta = []
-            if loc_tif and is_valid_tifinagh(loc_tif):
-                meta.append((T["tif_lbl"], loc_tif))
-            if loc_tar:
-                meta.append((T["tarifit_lbl"], loc_tar))
-            raw_lat_s, raw_lon_s = extract_verified_coords(site)
-            prec_txt = prec_labels.get(normalize_precision(site.get("loc_precision")), "")
-            if raw_lat_s is not None and raw_lon_s is not None:
-                coord_val = f"{raw_lat_s:.4f}, {raw_lon_s:.4f}" + (f" ({prec_txt})" if prec_txt else "")
+            img_u = pick_unique_site_image(site.get("img_query", ""), loc_t, used_img_urls)
+            if img_u:
+                try:
+                    st.image(img_u, caption=loc_t, use_container_width=True)
+                except Exception:
+                    pass
+
+            meta_rows = []
+            if loc_tif and is_valid_tifinagh(loc_tif) and lang_code != "ar":
+                meta_rows.append((T["tif_lbl"], loc_tif))
+            if loc_tar and lang_code != "ar":
+                meta_rows.append((T["tarifit_lbl"], loc_tar))
+
+            v_lat, v_lon = extract_verified_coords(site)
+            prec_code = normalize_precision(site.get("loc_precision"))
+            prec_txt = prec_labels.get(prec_code, prec_code)
+            if v_lat is not None and v_lon is not None:
+                meta_rows.append((T["loc_prec_lbl"], f"{v_lat:.4f}, {v_lon:.4f} ({prec_txt})"))
             else:
-                coord_val = T["unverified_coords_lbl"]
-            meta.append((T["loc_prec_lbl"], coord_val))
+                meta_rows.append((T["loc_prec_lbl"], T["unverified_coords_lbl"]))
 
+            footer_parts = [f"{T['sources_lbl']}: {loc_src}"] if loc_src else []
             render_styled_card(
                 title_txt=loc_t,
                 body_txt=loc_f,
-                badge_txt=c_label,
-                footer_html=f"{sanitize_text(T['sources_lbl'], 80)}: {sanitize_text(loc_s, 350)}",
-                meta_lines=meta,
+                badge_txt=cat_title_txt,
+                footer_html=" | ".join(footer_parts),
+                meta_lines=meta_rows,
             )
 
-            ac1, ac2, ac3 = st.columns((1.2, 1.2, 1.2))
+            audio_payload = f"{loc_t}. {loc_f}"
+            ac1, ac2 = st.columns((2.0, 1.0))
             with ac1:
-                render_ondemand_audio(f"{loc_t}. {loc_f}", T["tts"], f"site_{c_key}_{cur_c_idx}", T["audio_btn"])
+                render_ondemand_audio(
+                    audio_payload, T["tts"],
+                    f"site_{cat_k}_{cur_c_idx}_{stable_key_id((loc_t, cur_c_idx))}", T["audio_btn"],
+                )
             with ac2:
                 render_share_key(
-                    loc_t,
-                    subtitle_override=loc_f[:220],
-                    key_suffix=f"site_{c_key}_{cur_c_idx}",
-                    doc_body_override=f"{loc_f}\n\n{T['sources_lbl']}: {loc_s}",
+                    loc_t, subtitle_override=loc_f,
+                    key_suffix=f"site_{cat_k}_{cur_c_idx}",
+                    doc_body_override=f"{loc_f}\n\n{T['sources_lbl']}: {loc_src}",
                     doc_lang_override=lang_code,
                 )
-            with ac3:
-                m_link = build_maps_link(raw_lat_s, raw_lon_s)
-                if m_link:
-                    st.link_button(T["map_sat"], url=m_link, use_container_width=True)
 
-            used_imgs = set()
-            img_u = pick_unique_site_image(site.get("img_query", ""), site.get("title", ""), used_imgs)
-            if img_u:
-                st.image(img_u, caption=loc_t, use_container_width=True)
+        if filtered_kb:
+            exp_rows = []
+            for r_idx, x in enumerate(filtered_kb):
+                rt, rf, rs, rtif, rtar = localize_site_entry(
+                    x.get("title", ""), x.get("fact", ""), x.get("sources", ""),
+                    lang_code, T["name"], api_key,
+                    tifinagh_str=x.get("tifinagh", ""), tarifit_str=x.get("tarifit", ""),
+                    _key_sig=api_sig, allow_ai=False,
+                )
+                rt = ensure_display_title(rt, site_dict=x, active_lang_code=lang_code, fallback_idx=r_idx + 1)
+                exp_rows.append({**x, "title": rt, "fact": rf, "sources": rs, "tifinagh": rtif, "tarifit": rtar})
+            ex1, ex2 = st.columns((1.2, 2.0))
+            with ex1:
+                exp_fmt = st.selectbox(T["export_lbl"], ("JSON", "CSV", "TXT"), key=f"exp_fmt_{lang_code}", label_visibility="collapsed")
+            with ex2:
+                exp_data, exp_mime, exp_name = build_export_payload(exp_rows, exp_fmt, doc_lang_code=lang_code)
+                st.download_button(f"{T['export_lbl']} ({exp_fmt})", data=exp_data, file_name=exp_name, mime=exp_mime, key=f"dl_exp_{lang_code}", use_container_width=True)
 
     elif section == T["nav"][1]:
         st.subheader(T["nav"][1])
-        if not api_key:
-            st.warning(T["api_missing"])
-        else:
-            if "messages" not in st.session_state:
-                st.session_state.messages = []
-            for idx_m, m in enumerate(st.session_state.messages):
-                with st.chat_message(m["role"]):
-                    clean_m = decode_and_clean_text(m["content"], 8000, active_lang_code=lang_code)
-                    st.markdown(markdown_to_safe_html(clean_m, lang_code), unsafe_allow_html=True)
-                    if m["role"] == "assistant":
-                        render_ondemand_audio(clean_m, T["tts"], f"chat_{idx_m}", T["audio_btn"])
+        if "messages" not in st.session_state:
+            st.session_state.messages = []
+        for idx_m, m in enumerate(st.session_state.messages):
+            role_m = m.get("role", "assistant")
+            raw_m = m.get("content", "")
+            with st.chat_message(role_m):
+                if role_m == "assistant":
+                    clean_m = decode_and_clean_text(raw_m, 12000, active_lang_code=lang_code)
+                    render_styled_card(body_txt=clean_m)
+                    render_ondemand_audio(clean_m, T["tts"], f"chat_{idx_m}", T["audio_btn"])
+                    render_share_key(
+                        T["nav"][1], subtitle_override=clean_m,
+                        key_suffix=f"chat_{idx_m}", doc_body_override=clean_m, doc_lang_override=lang_code,
+                    )
+                else:
+                    st.write(decode_and_clean_text(raw_m, 4000, active_lang_code=lang_code))
 
-            q = st.chat_input(T["chat_ph"])
-            if q:
-                clean_q = decode_and_clean_text(q, 1000, active_lang_code=lang_code)
-                st.session_state.messages.append({"role": "user", "content": clean_q})
-                with st.chat_message("user"):
-                    st.markdown(html.escape(clean_q))
+        prompt_q = st.chat_input(T["chat_ph"])
+        if prompt_q:
+            q_clean = decode_and_clean_text(prompt_q, 2000, active_lang_code=lang_code)
+            st.session_state.messages.append({"role": "user", "content": q_clean})
+            with st.chat_message("user"):
+                st.write(q_clean)
+            if not api_key:
+                st.warning(T["api_missing"])
+            else:
+                with st.spinner(T["loading_lbl"]):
+                    ctx = "\n".join(
+                        f"- {x['title']}: {x['fact']} ({x['sources']})"
+                        for x in FULL_KB[:16]
+                    )
+                    sys_p = (
+                        f"You are an academic historian & Amazigh heritage defender. Answer strictly and exclusively in {T['name']} ({lang_code}). "
+                        f"Do not mix languages.\n"
+                        f"Use structured sections with clear headings and bullet points.\n"
+                        f"Reference data:\n{ctx}\n\nQuestion: {q_clean}"
+                    )
+                    ans_txt = ask_gemini(sys_p, api_key) or T["req_error"]
+                    ans_txt = decode_and_clean_text(ans_txt, 12000, active_lang_code=lang_code)
+                st.session_state.messages.append({"role": "assistant", "content": ans_txt})
                 with st.chat_message("assistant"):
-                    with st.spinner(T["loading_lbl"]):
-                        ans = ask_gemini(
-                            f"You are an academic scholar of Greater Rif (from east of Oran via south of Fez and Meknes to the Atlantic), Amejjaou, Mauri kingdoms, and Amazigh history. "
-                            f"Answer strictly in {T['name']} with clear headings and bullet points.\n\nQuestion: {clean_q}",
-                            api_key,
-                        )
-                    ans_text = decode_and_clean_text(ans or T["req_error"], 8000, active_lang_code=lang_code)
-                    st.markdown(markdown_to_safe_html(ans_text, lang_code), unsafe_allow_html=True)
-                    st.session_state.messages.append({"role": "assistant", "content": ans_text})
-                    render_ondemand_audio(ans_text, T["tts"], f"chat_{len(st.session_state.messages) - 1}", T["audio_btn"])
+                    render_styled_card(body_txt=ans_txt)
+                    render_ondemand_audio(ans_txt, T["tts"], f"chat_new_{len(st.session_state.messages)}", T["audio_btn"])
+                    render_share_key(
+                        T["nav"][1], subtitle_override=ans_txt,
+                        key_suffix=f"chat_new_{len(st.session_state.messages)}",
+                        doc_body_override=ans_txt, doc_lang_override=lang_code,
+                    )
 
     elif section == T["nav"][2]:
         st.subheader(T["nav"][2])
-        if not api_key:
-            st.warning(T["api_missing"])
-        else:
-            audit_in = st.text_area(T["audit_label"], max_chars=2500, key=f"audit_in_{lang_code}")
-            if st.button(T["audit_btn"], key=f"audit_btn_{lang_code}") and audit_in.strip():
+        claim_in = st.text_area(T["audit_label"], height=120, key=f"audit_in_{lang_code}")
+        if st.button(T["audit_btn"], key=f"audit_btn_{lang_code}"):
+            if not api_key:
+                st.warning(T["api_missing"])
+            elif claim_in.strip():
                 with st.spinner(T["loading_lbl"]):
-                    res = ask_gemini(
-                        f"Audit this text against peer-reviewed archaeology, classical sources, and Amazigh/Rif/Mauri history. "
-                        f"Write strictly in {T['name']} using clear section headings and bullet points.\n\nText:\n{decode_and_clean_text(audit_in, 2500, active_lang_code=lang_code)}",
-                        api_key,
+                    p_aud = (
+                        f"Audit this claim regarding North Africa, Rif, Amejjaou, Mauri kingdoms, or Amazigh history in {T['name']}. "
+                        f"Structure your response with clear section headings and concise bullet points.\n\nClaim:\n{claim_in.strip()}"
                     )
-                st.session_state.last_audit_txt = decode_and_clean_text(res or T["req_error"], 12000, active_lang_code=lang_code)
-            if st.session_state.get("last_audit_txt"):
-                render_styled_card(title_txt=T["nav"][2], body_txt=st.session_state["last_audit_txt"], border_color="#0f766e")
-                render_document_download(T["nav"][2], st.session_state["last_audit_txt"], doc_lang_code=lang_code, base_filename="audit_report", key_prefix="audit_doc")
+                    res_aud = ask_gemini(p_aud, api_key) or T["req_error"]
+                    st.session_state[f"last_audit_txt_{lang_code}"] = decode_and_clean_text(res_aud, 12000, active_lang_code=lang_code)
+        if st.session_state.get(f"last_audit_txt_{lang_code}"):
+            aud_val = st.session_state[f"last_audit_txt_{lang_code}"]
+            render_styled_card(title_txt=T["nav"][2], body_txt=aud_val)
+            render_document_download(T["nav"][2], aud_val, doc_lang_code=lang_code, base_filename="audit_report", key_prefix="audit_dl")
+            render_share_key(T["nav"][2], subtitle_override=aud_val, key_suffix="audit_res", doc_body_override=aud_val, doc_lang_override=lang_code)
 
     elif section == T["nav"][3]:
         st.subheader(T["nav"][3])
-        if not api_key:
-            st.warning(T["api_missing"])
-        else:
-            d_type = st.selectbox("Dossier Type", T["dossier_types"], key=f"dos_type_{lang_code}")
-            d_lang = st.selectbox("Dossier Language", T["dossier_langs"], key=f"dos_lang_{lang_code}")
-            site_titles = [
-                ensure_display_title(x.get("title"), site_dict=x, active_lang_code=lang_code, fallback_idx=i + 1)
-                for i, x in enumerate(FULL_KB)
-            ]
-            d_site = st.selectbox("Focus Site", site_titles, key=f"dos_site_{lang_code}")
-            if st.button(T["nav"][3], key=f"gen_dos_{lang_code}"):
+        d_type = st.selectbox(T["nav"][3], T["dossier_types"], key=f"dos_type_{lang_code}")
+        d_lang_lbl = st.selectbox(T["lang_lbl"], T["dossier_langs"], key=f"dos_lang_{lang_code}")
+        site_titles = [
+            ensure_display_title(x.get("title"), site_dict=x, active_lang_code=lang_code, fallback_idx=i + 1)
+            for i, x in enumerate(FULL_KB)
+        ]
+        d_site = st.selectbox(T["s4_d"], site_titles, key=f"dos_site_{lang_code}")
+        if st.button(T["nav"][3], key=f"dos_gen_btn_{lang_code}"):
+            if not api_key:
+                st.warning(T["api_missing"])
+            else:
                 with st.spinner(T["loading_lbl"]):
-                    doc_txt = ask_gemini(
-                        f"Draft an authoritative, formal dossier titled '{d_type}' focusing on '{d_site}' in the Greater Rif & Mauri context. "
-                        f"Write strictly in {d_lang} using clean section headings and bullet points.",
-                        api_key,
+                    p_dos = (
+                        f"Write a comprehensive institutional dossier of type '{d_type}' focused on '{d_site}' "
+                        f"(covering Greater Rif, Amejjaou, Mauri heritage, and Amazigh history) strictly in {d_lang_lbl}. "
+                        f"Use structured headings and bullet points."
                     )
-                st.session_state.last_dossier_title = f"{d_type} — {d_site}"
-                st.session_state.last_dossier_body = decode_and_clean_text(doc_txt or T["req_error"], 24000)
-            if st.session_state.get("last_dossier_body"):
-                render_styled_card(title_txt=st.session_state.get("last_dossier_title", T["nav"][3]), body_txt=st.session_state["last_dossier_body"], border_color="#1e3a8a")
-                render_document_download(
-                    st.session_state.get("last_dossier_title", T["nav"][3]),
-                    st.session_state["last_dossier_body"],
-                    doc_lang_code=lang_code,
-                    base_filename="unesco_un_dossier",
-                    key_prefix="dos_doc",
-                )
+                    dos_out = ask_gemini(p_dos, api_key) or T["req_error"]
+                    st.session_state[f"last_dossier_title_{lang_code}"] = f"{d_type} — {d_site}"
+                    st.session_state[f"last_dossier_body_{lang_code}"] = decode_and_clean_text(dos_out, 24000, active_lang_code=lang_code)
+        if st.session_state.get(f"last_dossier_body_{lang_code}"):
+            dt_v = st.session_state[f"last_dossier_title_{lang_code}"]
+            db_v = st.session_state[f"last_dossier_body_{lang_code}"]
+            render_styled_card(title_txt=dt_v, body_txt=db_v)
+            render_document_download(dt_v, db_v, doc_lang_code=lang_code, base_filename="dossier_unesco_un", key_prefix="dos_dl")
+            render_share_key(dt_v, subtitle_override=db_v, key_suffix="dos_res", doc_body_override=db_v, doc_lang_override=lang_code)
 
     elif section == T["nav"][4]:
         st.subheader(T["nav"][4])
-        if not api_key:
-            st.warning(T["api_missing"])
-        else:
-            doc_topic = st.text_input("Topic", value="Amejjaou, Ifri Oudadane, Ifri n'Ammar & Mauri Kingdoms", max_chars=200, key=f"doc_top_{lang_code}")
-            doc_dur = st.selectbox("Duration", T["durations"], key=f"doc_dur_{lang_code}")
-            if st.button(T["nav"][4], key=f"doc_btn_{lang_code}") and doc_topic.strip():
+        doc_topic = st.text_input(T["adm_topic_lbl"], value=T["hero"], key=f"doc_topic_{lang_code}")
+        doc_dur = st.selectbox(T["nav"][4], T["durations"], key=f"doc_dur_{lang_code}")
+        if st.button(T["nav"][4], key=f"doc_btn_{lang_code}"):
+            if not api_key:
+                st.warning(T["api_missing"])
+            else:
                 with st.spinner(T["loading_lbl"]):
-                    scr = ask_gemini(
-                        f"Write a documentary script ({doc_dur}) on '{decode_and_clean_text(doc_topic, 200)}' in Greater Rif & Mauri history. "
-                        f"Write strictly in {T['name']} with clear scene headings and narration lines.",
-                        api_key,
+                    p_scr = (
+                        f"Write a documentary script and narration for '{doc_topic}' lasting {doc_dur} "
+                        f"strictly and exclusively in {T['name']} ({lang_code}). Include scene headings and narration blocks."
                     )
-                st.session_state.last_doc_title = f"{T['nav'][4]} — {doc_topic}"
-                st.session_state.last_doc_script = decode_and_clean_text(scr or T["req_error"], 18000, active_lang_code=lang_code)
-            if st.session_state.get("last_doc_script"):
-                render_styled_card(title_txt=st.session_state.get("last_doc_title", T["nav"][4]), body_txt=st.session_state["last_doc_script"], border_color="#d97706")
-                render_ondemand_audio(st.session_state["last_doc_script"], T["tts"], "doc_script", T["audio_btn"])
-                render_document_download(
-                    st.session_state.get("last_doc_title", T["nav"][4]),
-                    st.session_state["last_doc_script"],
-                    doc_lang_code=lang_code,
-                    base_filename="documentary_script",
-                    key_prefix="doc_scr",
-                )
+                    scr_out = ask_gemini(p_scr, api_key) or T["req_error"]
+                    st.session_state[f"last_doc_title_{lang_code}"] = f"{doc_topic} ({doc_dur})"
+                    st.session_state[f"last_doc_script_{lang_code}"] = decode_and_clean_text(scr_out, 18000, active_lang_code=lang_code)
+        if st.session_state.get(f"last_doc_script_{lang_code}"):
+            ds_t = st.session_state[f"last_doc_title_{lang_code}"]
+            ds_b = st.session_state[f"last_doc_script_{lang_code}"]
+            render_styled_card(title_txt=ds_t, body_txt=ds_b)
+            render_ondemand_audio(ds_b, T["tts"], "doc_script", T["audio_btn"])
+            render_document_download(ds_t, ds_b, doc_lang_code=lang_code, base_filename="documentary_script", key_prefix="doc_dl")
+            render_share_key(ds_t, subtitle_override=ds_b, key_suffix="doc_res", doc_body_override=ds_b, doc_lang_override=lang_code)
 
     elif section == T["nav"][5]:
         st.subheader(T["nav"][5])
-        if lang_code == "ar":
-            myths_list = AR_MYTH_BUSTERS
-        elif lang_code == "fr":
-            myths_list = FR_MYTH_BUSTERS
-        else:
-            myths_list = MYTH_BUSTERS
-        for idx_mb, mb in enumerate(myths_list):
-            m_t = translate_ui_block(mb["myth"], lang_code, T["name"], api_key, _key_sig=api_sig) if (lang_code not in ("en", "fr", "ar") and api_key) else mb["myth"]
-            f_t = translate_ui_block(mb["fact"], lang_code, T["name"], api_key, _key_sig=api_sig) if (lang_code not in ("en", "fr", "ar") and api_key) else mb["fact"]
-            s_t = translate_ui_block(mb["sources"], lang_code, T["name"], api_key, _key_sig=api_sig) if (lang_code not in ("en", "fr", "ar") and api_key) else mb["sources"]
-            if render_title_toggle(m_t, f"myth_open_{idx_mb}_{lang_code}", badge_txt=T["myth_lbl"]):
+        myths_src = AR_MYTH_BUSTERS if lang_code == "ar" else (FR_MYTH_BUSTERS if lang_code == "fr" else MYTH_BUSTERS)
+        for m_idx, mb in enumerate(myths_src):
+            m_claim = mb["myth"] if lang_code in ("ar", "fr") else translate_ui_block(mb["myth"], lang_code, T["name"], api_key, _key_sig=api_sig)
+            m_fact = mb["fact"] if lang_code in ("ar", "fr") else translate_ui_block(mb["fact"], lang_code, T["name"], api_key, _key_sig=api_sig)
+            m_srcs = mb["sources"] if lang_code in ("ar", "fr") else translate_ui_block(mb["sources"], lang_code, T["name"], api_key, _key_sig=api_sig)
+            if render_title_toggle(m_claim, f"myth_open_{m_idx}_{lang_code}", badge_txt=T["myth_lbl"]):
                 render_styled_card(
-                    title_txt=m_t,
-                    body_txt=f"**{T['fact_lbl']}:** {f_t}",
-                    footer_html=f"{T['sources_lbl']}: {sanitize_text(s_t, 300)}",
+                    title_txt=m_claim,
+                    body_txt=f"**{T['fact_lbl']} :** {m_fact}",
+                    footer_html=wrap_latin_spans(sanitize_text(f"{T['sources_lbl']} : {m_srcs}", 350)),
                     border_color="#dc2626",
                 )
+                render_ondemand_audio(f"{m_claim}. {m_fact}", T["tts"], f"myth_{m_idx}", T["audio_btn"])
+                render_share_key(m_claim, subtitle_override=m_fact, key_suffix=f"myth_{m_idx}", doc_body_override=f"{m_claim}\n\n{m_fact}\n\n{T['sources_lbl']}: {m_srcs}", doc_lang_override=lang_code)
 
     elif section == T["nav"][6]:
         st.subheader(T["nav"][6])
-        if lang_code == "ar":
-            cits_list = AR_ACADEMIC_CITATIONS
-        elif lang_code == "fr":
-            cits_list = FR_ACADEMIC_CITATIONS
-        else:
-            cits_list = ACADEMIC_CITATIONS
-        for idx_ac, ac in enumerate(cits_list):
-            top_t = translate_ui_block(ac["topic"], lang_code, T["name"], api_key, _key_sig=api_sig) if (lang_code not in ("en", "fr", "ar") and api_key) else ac["topic"]
-            if render_title_toggle(top_t, f"cit_open_{idx_ac}_{lang_code}", badge_txt="APA / BibTeX"):
-                render_styled_card(title_txt=top_t, body_txt=f"**APA:** {ac['apa']}", border_color="#1d4ed8")
-                st.code(ac["bibtex"], language="bibtex")
+        cits_src = AR_ACADEMIC_CITATIONS if lang_code == "ar" else (FR_ACADEMIC_CITATIONS if lang_code == "fr" else ACADEMIC_CITATIONS)
+        for c_idx, cit in enumerate(cits_src):
+            c_top = cit["topic"] if lang_code in ("ar", "fr") else translate_ui_block(cit["topic"], lang_code, T["name"], api_key, _key_sig=api_sig)
+            if render_title_toggle(c_top, f"cit_open_{c_idx}_{lang_code}", badge_txt=T["nav"][6]):
+                render_styled_card(title_txt=c_top, body_txt=f"**APA :** {cit['apa']}")
+                st.code(cit["bibtex"], language="bibtex")
+                render_share_key(c_top, subtitle_override=cit["apa"], key_suffix=f"cit_{c_idx}", doc_body_override=f"{c_top}\n\nAPA:\n{cit['apa']}\n\nBibTeX:\n{cit['bibtex']}", doc_lang_override=lang_code)
 
     elif section == T["nav"][7]:
         st.subheader(T["nav"][7])
-        if not api_key:
-            st.warning(T["api_missing"])
-        else:
-            if st.button(T["quiz_gen_btn"], key=f"q_gen_{lang_code}") or f"cur_quiz_{lang_code}" not in st.session_state:
+        q_key = f"quiz_item_{lang_code}"
+        if st.button(T["quiz_gen_btn"], key=f"q_gen_{lang_code}") or q_key not in st.session_state:
+            if api_key:
                 with st.spinner(T["loading_lbl"]):
-                    q_raw = ask_gemini(
-                        f"Create one historical/archaeological multiple-choice question on Greater Rif, Amejjaou, Mauri kingdoms, or Amazigh heritage in {T['name']}. "
-                        f"Return ONLY valid JSON: {{\"question\": \"...\", \"options\": [\"...\", \"...\", \"...\", \"...\"], \"answer\": \"...\", \"explanation\": \"...\"}}",
-                        api_key,
+                    pq = (
+                        f"Create one multiple-choice heritage question about Greater Rif, Amejjaou, Mauri kingdoms, or Amazigh history in {T['name']} ({lang_code}). "
+                        f"Return ONLY valid JSON: {{\"question\": \"...\", \"options\": [\"...\", \"...\", \"...\", \"...\"], \"answer\": \"...\", \"explanation\": \"...\"}}."
                     )
-                st.session_state[f"cur_quiz_{lang_code}"] = parse_json_loose(q_raw)
-            q_obj = st.session_state.get(f"cur_quiz_{lang_code}")
-            if isinstance(q_obj, dict) and q_obj.get("question"):
-                render_styled_card(title_txt=decode_and_clean_text(q_obj["question"], 500, active_lang_code=lang_code), border_color="#0284c7")
-                opts = [decode_and_clean_text(str(o), 250, active_lang_code=lang_code) for o in (q_obj.get("options") or []) if str(o).strip()]
-                if opts:
-                    chosen_opt = st.radio(T["quiz_opt_lbl"], opts, key=f"q_rad_{lang_code}")
-                    if st.button(T["quiz_verify_btn"], key=f"q_chk_{lang_code}"):
-                        if _norm_answer(chosen_opt) == _norm_answer(q_obj.get("answer", "")):
-                            st.success(decode_and_clean_text(str(q_obj.get("explanation", "")), 800, active_lang_code=lang_code))
-                        else:
-                            st.error(f"{q_obj.get('answer', '')} — {decode_and_clean_text(str(q_obj.get('explanation', '')), 800, active_lang_code=lang_code)}")
+                    qd = parse_json_loose(ask_gemini(pq, api_key))
+                    if qd and isinstance(qd.get("options"), list) and len(qd["options"]) >= 2:
+                        st.session_state[q_key] = qd
+            if q_key not in st.session_state:
+                st.session_state[q_key] = {
+                    "question": "Quel site rifain a livré les plus anciennes lentilles domestiquées d'Afrique du Nord (7 600 ans AP) ?" if lang_code == "fr" else "Which Rifian site yielded the oldest domesticated lentils in North Africa (7,600 BP)?",
+                    "options": ["Ifri Oudadane (Amejjaou)", "Volubilis (Walili)", "Tafoughalt", "Lixus"],
+                    "answer": "Ifri Oudadane (Amejjaou)",
+                    "explanation": "Ifri Oudadane, situé sur le littoral d'Amejjaou (Aït Saïd), a livré des lentilles domestiquées datées d'environ 7 600 ans avant le présent." if lang_code == "fr" else "Ifri Oudadane on the Amejjaou coast (Ait Said) yielded domesticated lentils dating to ~7,600 BP.",
+                }
+
+        q_obj = st.session_state[q_key]
+        render_styled_card(title_txt=decode_and_clean_text(q_obj.get("question", ""), 400, active_lang_code=lang_code))
+        opts = [decode_and_clean_text(str(o), 200, active_lang_code=lang_code) for o in q_obj.get("options", [])]
+        chosen_opt = st.radio(T["quiz_opt_lbl"], opts, key=f"q_radio_{lang_code}")
+        if st.button(T["quiz_verify_btn"], key=f"q_ver_{lang_code}"):
+            is_ok = _norm_answer(chosen_opt) == _norm_answer(q_obj.get("answer", ""))
+            exp_txt = decode_and_clean_text(str(q_obj.get("explanation", "")), 800, active_lang_code=lang_code)
+            if is_ok:
+                st.success(exp_txt or "Correct")
+            else:
+                st.error(f"{q_obj.get('answer', '')} — {exp_txt}")
 
     elif section == T["nav"][8]:
         st.subheader(T["nav"][8])
-        if lang_code == "ar":
-            tl_items = AR_COSMIC_TIMELINE
-        elif lang_code == "fr":
-            tl_items = FR_COSMIC_TIMELINE
-        else:
-            tl_items = COSMIC_TIMELINE
-        for idx_tl, item in enumerate(tl_items):
-            era_t = translate_ui_block(item["era"], lang_code, T["name"], api_key, _key_sig=api_sig) if (lang_code not in ("en", "fr", "ar") and api_key) else item["era"]
-            tit_t = translate_ui_block(item["title"], lang_code, T["name"], api_key, _key_sig=api_sig) if (lang_code not in ("en", "fr", "ar") and api_key) else item["title"]
-            det_t = translate_ui_block(item["detail"], lang_code, T["name"], api_key, _key_sig=api_sig) if (lang_code not in ("en", "fr", "ar") and api_key) else item["detail"]
-            if render_title_toggle(tit_t, f"tl_open_{idx_tl}_{lang_code}", badge_txt=era_t):
-                render_styled_card(title_txt=tit_t, body_txt=det_t, badge_txt=era_t, border_color="#0f766e")
+        tl_src = AR_COSMIC_TIMELINE if lang_code == "ar" else (FR_COSMIC_TIMELINE if lang_code == "fr" else COSMIC_TIMELINE)
+        for t_idx, ev in enumerate(tl_src):
+            ev_era = ev["era"] if lang_code in ("ar", "fr") else translate_ui_block(ev["era"], lang_code, T["name"], api_key, _key_sig=api_sig)
+            ev_tit = ev["title"] if lang_code in ("ar", "fr") else translate_ui_block(ev["title"], lang_code, T["name"], api_key, _key_sig=api_sig)
+            ev_det = ev["detail"] if lang_code in ("ar", "fr") else translate_ui_block(ev["detail"], lang_code, T["name"], api_key, _key_sig=api_sig)
+            if render_title_toggle(f"{ev_era} — {ev_tit}", f"tl_open_{t_idx}_{lang_code}", badge_txt=ev_era):
+                render_styled_card(title_txt=f"{ev_era} — {ev_tit}", body_txt=ev_det, border_color="#0f766e")
+                render_ondemand_audio(f"{ev_era}. {ev_tit}. {ev_det}", T["tts"], f"tl_{t_idx}", T["audio_btn"])
+                render_share_key(f"{ev_era} — {ev_tit}", subtitle_override=ev_det, key_suffix=f"tl_{t_idx}", doc_body_override=f"{ev_era}\n{ev_tit}\n\n{ev_det}", doc_lang_override=lang_code)
 
     elif section == T["nav"][9]:
         st.subheader(T["nav"][9])
+        today_s = datetime.now().strftime("%Y-%m-%d")
+        nonce_k = f"brief_refresh_nonce_{lang_code}"
         if st.button(T["refresh_lbl"], key=f"btn_ref_brief_{lang_code}"):
-            st.session_state[f"brief_refresh_nonce_{lang_code}"] = int(st.session_state.get(f"brief_refresh_nonce_{lang_code}", 0)) + 1
+            st.session_state[nonce_k] = int(st.session_state.get(nonce_k, 0)) + 1
             st.rerun()
+
         brief_txt = generate_daily_briefing(
-            datetime.now().strftime("%Y-%m-%d"),
-            lang_code,
-            T["name"],
-            api_key,
-            _key_sig=api_sig,
-            _refresh_nonce=int(st.session_state.get(f"brief_refresh_nonce_{lang_code}", 0)),
+            today_s, lang_code, T["name"], api_key,
+            _key_sig=api_sig, _refresh_nonce=int(st.session_state.get(nonce_k, 0)),
         )
         if brief_txt:
-            render_styled_card(title_txt=f"{T['nav'][9]} — {datetime.now().strftime('%Y-%m-%d')}", body_txt=brief_txt, border_color="#1d4ed8")
-            render_ondemand_audio(brief_txt, T["tts"], "daily_brief", T["audio_btn"])
+            render_styled_card(title_txt=f"{T['nav'][9]} ({today_s})", body_txt=brief_txt)
+            render_ondemand_audio(brief_txt, T["tts"], f"brief_{today_s}_{st.session_state.get(nonce_k, 0)}", T["audio_btn"])
+            render_document_download(f"{T['nav'][9]} ({today_s})", brief_txt, doc_lang_code=lang_code, base_filename="daily_briefing", key_prefix="brief_dl")
+            render_share_key(f"{T['nav'][9]} ({today_s})", subtitle_override=brief_txt, key_suffix="brief_res", doc_body_override=brief_txt, doc_lang_override=lang_code)
         else:
             st.info(T["api_missing"] if not api_key else T["req_error"])
 
         st.divider()
-        tr_src = st.text_area(T["tr_ph"], max_chars=1500, key=f"tr_in_{lang_code}")
-        if st.button(T["tr_btn"], key=f"tr_btn_{lang_code}") and tr_src.strip():
-            tif_out = latin_to_tifinagh(tr_src) if not is_valid_tifinagh(tr_src) else tr_src
-            lat_out = tifinagh_to_latin(tr_src) if is_valid_tifinagh(tr_src) else tr_src
+        tr_txt = st.text_area(T["tr_ph"], height=100, key=f"tr_in_{lang_code}")
+        if st.button(T["tr_btn"], key=f"tr_btn_{lang_code}") and tr_txt.strip():
+            tif_out = latin_to_tifinagh(tr_txt.strip())
+            lat_out = tifinagh_to_latin(tr_txt.strip())
             render_styled_card(
                 title_txt=T["tr_btn"],
-                body_txt=f"**{T['tif_lbl']}:** {tif_out}\n\n**{T['lat_lbl']}:** {lat_out}",
-                border_color="#0284c7",
+                body_txt=f"**{T['tif_lbl']} :** {tif_out}\n\n**{T['lat_lbl']} :** {lat_out}",
             )
 
     elif section == T["nav"][10]:
         st.subheader(T["nav"][10])
         st.caption(persist_label)
-        adm_topic = st.text_input(
+        topic_in = st.text_input(
             T["adm_topic_lbl"],
-            value="Grand Rif (de l'est d'Oran via le sud de Fès et de Meknès jusqu'à l'Atlantique), Amejjaou, Oued Kert, Royaumes maures et patrimoine zénète",
-            max_chars=240,
-            key=f"adm_top_{lang_code}",
+            value="Grand Rif (de l'est d'Oran via le sud de Fès et de Meknès jusqu'à l'Atlantique), Amejjaou, Oued Kert, Royaumes maures et Zénètes",
+            key=f"adm_topic_{lang_code}",
         )
         ac1, ac2, ac3 = st.columns(3)
         with ac1:
-            adm_cnt = st.number_input(T["adm_count_lbl"], min_value=1, max_value=5, value=2, key=f"adm_cnt_{lang_code}")
+            cnt_in = st.number_input(T["adm_count_lbl"], min_value=1, max_value=5, value=2, key=f"adm_cnt_{lang_code}")
         with ac2:
-            adm_mins = st.number_input(T["adm_mins_lbl"], min_value=5, max_value=180, value=30, key=f"adm_mins_{lang_code}")
+            mins_in = st.number_input(T["adm_mins_lbl"], min_value=5, max_value=240, value=30, key=f"adm_mins_{lang_code}")
         with ac3:
-            adm_auto = st.checkbox(T["adm_auto_lbl"], value=True, key=f"adm_auto_{lang_code}")
+            auto_pub = st.checkbox(T["adm_auto_lbl"], value=True, key=f"adm_auto_{lang_code}")
 
-        adm_cycle = st.checkbox(T["adm_cycle_lbl"], value=st.session_state.auto_cycle_active, key=f"adm_cyc_{lang_code}")
-        st.session_state.auto_cycle_active = adm_cycle
-        st.session_state.auto_cycle_minutes = int(adm_mins)
+        cycle_on = st.checkbox(T["adm_cycle_lbl"], value=st.session_state.auto_cycle_active, key=f"adm_cycle_{lang_code}")
+        st.session_state.auto_cycle_active = cycle_on
+        st.session_state.auto_cycle_minutes = int(mins_in)
 
         if st.button(T["adm_run_lbl"], key=f"adm_run_{lang_code}"):
             if not api_key:
                 st.warning(T["api_missing"])
             else:
                 with st.spinner(T["loading_lbl"]):
-                    saved_n, s_mode, gen_list = run_knowledge_cycle(
-                        adm_topic, int(adm_cnt), adm_auto, lang_code, T["name"], f"{site_url}/?lang={lang_code}", FULL_KB, api_key
+                    n_saved, s_mode, gen_list = run_knowledge_cycle(
+                        topic_in, int(cnt_in), auto_pub, lang_code, T["name"],
+                        f"{site_url}/?lang={lang_code}", FULL_KB, api_key,
                     )
                 if gen_list:
-                    st.success(f"{T['added_prefix']}: {saved_n} ({s_mode})")
-                    st.rerun()
+                    st.success(f"{T['added_prefix']} ({len(gen_list)}) — {s_mode}")
+                    FULL_KB = load_full_kb(api_key=api_key, key_sig=api_sig, target_lang_code=lang_code)
                 else:
                     st.info(T["no_new_items"])
 
-        pending_list = load_json_list(PENDING_FILE, get_secret)
-        if pending_list:
-            st.markdown("---")
-            for idx_p, p_item in enumerate(list(pending_list)):
-                if not isinstance(p_item, dict):
-                    continue
-                p_uid = _pending_item_uid(p_item, idx_p)
-                p_title = ensure_display_title(p_item.get("title"), site_dict=p_item, active_lang_code=lang_code, fallback_idx=idx_p + 1)
+        pending_items = load_json_list(PENDING_FILE, get_secret)
+        if pending_items:
+            for p_idx, p_item in enumerate(list(pending_items)):
+                p_uid = _pending_item_uid(p_item, p_idx)
+                p_title = ensure_display_title(p_item.get("title"), site_dict=p_item, active_lang_code=lang_code, fallback_idx=p_idx + 1)
                 tag_lbl = f"{T['upd_tag_prefix']}: {p_item.get('update_target_title')}" if p_item.get("action") == "update" else T["new_tag"]
-                render_styled_card(
-                    title_txt=p_title,
-                    body_txt=p_item.get("fact", ""),
-                    badge_txt=tag_lbl,
-                    footer_html=sanitize_text(p_item.get("sources", ""), 300),
-                    border_color="#d97706",
-                )
-                pc1, pc2 = st.columns(2)
-                with pc1:
-                    if st.button(T["approve_btn"], key=f"app_{p_uid}_{idx_p}_{lang_code}"):
-                        _, p_mode = apply_approved_entry_to_archive(p_item, get_secret)
-                        pack = generate_publish_pack(p_item, T["name"], f"{site_url}/?lang={lang_code}", ask_gemini, api_key)
-                        loc_pack = localize_publish_pack(pack or "", lang_code, T["name"], api_key, _key_sig=api_sig)
-                        append_publish_log(p_title, f"approved_{p_mode}", loc_pack, get_secret)
-                        rem = [x for j, x in enumerate(pending_list) if _pending_item_uid(x, j) != p_uid]
-                        save_json_list(PENDING_FILE, rem, "Remove approved item", get_secret)
+                render_styled_card(title_txt=p_title, body_txt=p_item.get("fact", ""), badge_txt=tag_lbl)
+                b_ap, b_ds = st.columns(2)
+                with b_ap:
+                    if st.button(T["approve_btn"], key=f"app_{p_uid}_{p_idx}_{lang_code}"):
+                        apply_approved_entry_to_archive(p_item, get_secret)
+                        rem = [x for i, x in enumerate(pending_items) if _pending_item_uid(x, i) != p_uid]
+                        save_json_list(PENDING_FILE, rem, "Approve pending entry", get_secret)
                         st.rerun()
-                with pc2:
-                    if st.button(T["discard_btn"], key=f"dis_{p_uid}_{idx_p}_{lang_code}"):
-                        rem = [x for j, x in enumerate(pending_list) if _pending_item_uid(x, j) != p_uid]
-                        save_json_list(PENDING_FILE, rem, "Discard pending item", get_secret)
+                with b_ds:
+                    if st.button(T["discard_btn"], key=f"dis_{p_uid}_{p_idx}_{lang_code}"):
+                        rem = [x for i, x in enumerate(pending_items) if _pending_item_uid(x, i) != p_uid]
+                        save_json_list(PENDING_FILE, rem, "Discard pending entry", get_secret)
                         st.rerun()
 
-        logs = load_publish_log_safe(PUBLISH_LOG_FILE)
-        if logs:
-            st.markdown("---")
-            for idx_l, lg in enumerate(reversed(logs[-8:])):
-                l_title = ensure_display_title(lg.get("title"), site_dict=lg, active_lang_code=lang_code, fallback_idx=idx_l + 1)
+        logs_list = load_publish_log_safe()
+        if logs_list:
+            for l_idx, lg in enumerate(reversed(logs_list[-8:])):
+                l_title = ensure_display_title(lg.get("title"), site_dict=lg, active_lang_code=lang_code, fallback_idx=l_idx + 1)
                 l_pack = localize_publish_pack(lg.get("pack", ""), lang_code, T["name"], api_key, _key_sig=api_sig)
-                render_styled_card(
-                    title_txt=l_title,
-                    body_txt=l_pack,
-                    badge_txt=str(lg.get("timestamp", "")),
-                    border_color="#0f766e",
-                )
+                render_styled_card(title_txt=l_title, body_txt=l_pack, badge_txt=lg.get("timestamp", ""))
         else:
-            st.info(T["no_logs"])
+            st.caption(T["no_logs"])
 
     elif section == T["nav"][11]:
         st.subheader(T["nav"][11])
-        sec_names = [get_sector_label(s, lang_code) for s in RIF_SURVEY_SECTORS]
-        sc1, sc2, sc3 = st.columns((2.0, 1.0, 1.0))
-        with sc1:
-            sel_sec_lbl = st.selectbox("Sector", sec_names, index=int(st.session_state.sat_sector_cursor) % len(sec_names), key=f"sat_sec_{lang_code}")
-            sel_sec_idx = sec_names.index(sel_sec_lbl)
-        with sc2:
-            n_cand = st.number_input("Candidates", min_value=1, max_value=4, value=2, key=f"sat_nc_{lang_code}")
-        with sc3:
-            sat_mins = st.number_input(T["adm_mins_lbl"], min_value=5, max_value=180, value=int(st.session_state.sat_scan_interval_mins), key=f"sat_mins_{lang_code}")
+        sector_labels = [get_sector_label(s, lang_code) for s in RIF_SURVEY_SECTORS]
+        sec_label_lbl = "Secteur" if lang_code == "fr" else ("القطاع" if lang_code == "ar" else "Sector")
+        cands_lbl = "Candidats" if lang_code == "fr" else ("المرشحات" if lang_code == "ar" else "Candidates")
+        scan_btn_lbl = "Lancer le scan satellitaire" if lang_code == "fr" else ("بدء المسح الفضائي" if lang_code == "ar" else "Run Satellite Scan")
 
-        sat_auto = st.checkbox(T["adm_cycle_lbl"], value=st.session_state.sat_auto_scan_active, key=f"sat_auto_{lang_code}")
-        st.session_state.sat_auto_scan_active = sat_auto
-        st.session_state.sat_scan_interval_mins = int(sat_mins)
+        sel_sec_lbl = st.selectbox(sec_label_lbl, sector_labels, index=int(st.session_state.sat_sector_cursor) % len(sector_labels), key=f"sat_sec_sel_{lang_code}")
+        sel_sec_idx = sector_labels.index(sel_sec_lbl)
+        st.session_state.sat_sector_cursor = sel_sec_idx
+        n_cands_in = st.number_input(cands_lbl, min_value=1, max_value=4, value=2, key=f"sat_cnt_{lang_code}")
 
-        if st.button(T["nav"][11], key=f"sat_run_{lang_code}"):
+        if st.button(scan_btn_lbl, key=f"sat_run_btn_{lang_code}"):
             with st.spinner(T["loading_lbl"]):
-                created, s_mode = run_rif_satellite_scan(
+                created_c, s_mode = run_rif_satellite_scan(
                     sector_index=sel_sec_idx,
-                    candidates_per_scan=int(n_cand),
+                    candidates_per_scan=int(n_cands_in),
                     gemini_key=api_key,
                     out_lang_code=lang_code,
                     promote_to_pending=False,
                     auto_publish_to_map=True,
                     kb_list=FULL_KB,
                 )
-            st.session_state.sat_sector_cursor = (sel_sec_idx + 1) % len(RIF_SURVEY_SECTORS)
-            if created:
-                st.success(f"{T['added_prefix']}: {len(created)} ({s_mode})")
-                st.rerun()
+            if created_c:
+                st.success(f"{T['added_prefix']} ({len(created_c)}) — {s_mode}")
+                FULL_KB = load_full_kb(api_key=api_key, key_sig=api_sig, target_lang_code=lang_code)
             else:
                 st.info(T["no_new_items"])
 
         all_scans = filter_entries_for_lang(load_json_list(SAT_SURVEY_FILE, get_secret), lang_code)
-        for idx_sc, sc_item in enumerate(reversed(all_scans[-12:])):
-            sc_title = ensure_display_title(sc_item.get("title"), site_dict=sc_item, active_lang_code=lang_code, fallback_idx=idx_sc + 1)
-            sc_meta = [
-                (T["loc_prec_lbl"], f"{sc_item.get('lat', '')}, {sc_item.get('lon', '')}"),
-                ("DEM / Slope", f"{sc_item.get('elevation_m', 'N/A')} m | {sc_item.get('slope_deg', 'N/A')}°"),
-                ("Sentinel-2 / SAR / Landsat", f"{sc_item.get('sentinel2_scenes', 0)} / {sc_item.get('sentinel1_sar_scenes', 0)} / {sc_item.get('landsat_scenes', 0)}"),
-            ]
-            render_styled_card(
-                title_txt=sc_title,
-                body_txt=sc_item.get("fact", ""),
-                badge_txt=str(sc_item.get("scanned_at", "")),
-                footer_html=sanitize_text(sc_item.get("sources", ""), 300),
-                border_color="#1e3a8a",
-                meta_lines=sc_meta,
-            )
+        if all_scans:
+            dem_lbl = "Altitude et pente" if lang_code == "fr" else ("الارتفاع والميل" if lang_code == "ar" else "DEM / Slope")
+            stac_lbl = "Sentinel-2 / Radar Sentinel-1 / Landsat" if lang_code == "fr" else "Sentinel-2 / SAR / Landsat"
+            for sc_idx, sc in enumerate(reversed(all_scans[-12:])):
+                sc_title = ensure_display_title(sc.get("title"), site_dict=sc, active_lang_code=lang_code, fallback_idx=sc_idx + 1)
+                sc_meta = [
+                    (T["loc_prec_lbl"], f"{sc.get('lat', '')}, {sc.get('lon', '')}"),
+                    (dem_lbl, f"{sc.get('elevation_m', 'N/D')} m | {sc.get('slope_deg', 'N/D')}°"),
+                    (stac_lbl, f"S2: {sc.get('sentinel2_scenes', 0)} | S1: {sc.get('sentinel1_sar_scenes', 0)} | L8: {sc.get('landsat_scenes', 0)}"),
+                ]
+                render_styled_card(title_txt=sc_title, body_txt=sc.get("fact", ""), meta_lines=sc_meta)
+        else:
+            no_scan_msg = "Aucun scan satellitaire effectué pour cette langue. Cliquez sur « Lancer le scan satellitaire » pour démarrer." if lang_code == "fr" else ("لم يتم إجراء مسح فضائي لهذه اللغة بعد." if lang_code == "ar" else "No satellite scan run yet for this language.")
+            st.info(no_scan_msg)
 
 st.markdown('<div class="site-footer-box">', unsafe_allow_html=True)
-f1, f2, f3 = st.columns((1.4, 2.2, 1.0))
+f1, f2, f3 = st.columns((1.2, 2.0, 0.8))
 with f1:
-    st.link_button(T["support_btn"], url=gumroad_link, use_container_width=True)
+    st.link_button(T["support_btn"], gumroad_link, use_container_width=True)
 with f2:
-    nl_email = st.text_input(T["nl_ph"], max_chars=150, label_visibility="collapsed", placeholder=T["nl_ph"], key=f"nl_in_{lang_code}")
+    nl_email = st.text_input(T["nl_ph"], placeholder=T["nl_ph"], key=f"nl_email_{lang_code}", label_visibility="collapsed")
 with f3:
     if st.button(T["nl_btn"], key=f"nl_btn_{lang_code}", use_container_width=True):
         ok_sub, code_sub, _ = save_newsletter_subscriber(nl_email, lang_code)
@@ -4320,7 +4344,7 @@ with f3:
             st.success(T["sub_ok"])
 st.markdown("</div>", unsafe_allow_html=True)
 
-if st.session_state.get("scroll_target") == "content":
+if st.session_state.scroll_target == "content":
     st.session_state.scroll_target = "none"
     components.html(
         """
@@ -4329,7 +4353,7 @@ if st.session_state.get("scroll_target") == "content":
           try {
             const doc = window.parent && window.parent.document ? window.parent.document : document;
             const el = doc.getElementById("archive-content");
-            if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+            if (el) el.scrollIntoView({behavior: "smooth", block: "start"});
           } catch (e) {}
         })();
         </script>
