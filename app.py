@@ -80,7 +80,7 @@ st.set_page_config(
     layout="wide",
 )
 
-LANG_PIPELINE_VERSION = "v42_rif_satellite_survey_and_valid_exports"
+LANG_PIPELINE_VERSION = "v43_rif_autonomous_satellite_map_enrichment"
 NEUTRAL_FALLBACK_LAT = 35.1681
 NEUTRAL_FALLBACK_LON = -2.9335
 
@@ -1423,273 +1423,6 @@ def render_document_download(title_text, body_text, doc_lang_code="ar", subtitle
             st.caption("PDF: reportlab غير متاح أو تعذّر الإنشاء")
 
 
-# ==============================================================================
-# محرك المسح الفضائي والطبوغرافي والراداري المستمر لأراضي الريف الكبير
-# ==============================================================================
-def _fetch_elevation_grid(center_lat, center_lon, span_deg=0.045):
-    pts = [
-        (center_lat, center_lon),
-        (center_lat + span_deg, center_lon),
-        (center_lat - span_deg, center_lon),
-        (center_lat, center_lon + span_deg),
-        (center_lat, center_lon - span_deg),
-        (center_lat + span_deg * 0.7, center_lon + span_deg * 0.7),
-        (center_lat - span_deg * 0.7, center_lon - span_deg * 0.7),
-    ]
-    lats_s = ",".join(f"{p[0]:.5f}" for p in pts)
-    lons_s = ",".join(f"{p[1]:.5f}" for p in pts)
-    try:
-        r = requests.get(
-            "https://api.open-elevation.com/api/v1/lookup",
-            params={"locations": "|".join(f"{p[0]:.5f},{p[1]:.5f}" for p in pts)},
-            timeout=6,
-        )
-        if r.status_code == 200:
-            results = r.json().get("results", [])
-            elevs = [float(item.get("elevation", 0.0)) for item in results if isinstance(item, dict) and item.get("elevation") is not None]
-            if len(elevs) >= 3:
-                return elevs, "Open-Elevation DEM"
-    except Exception:
-        pass
-
-    try:
-        r2 = requests.get(
-            "https://api.open-meteo.com/v1/elevation",
-            params={"latitude": lats_s, "longitude": lons_s},
-            timeout=6,
-        )
-        if r2.status_code == 200:
-            elevs2 = r2.json().get("elevation", [])
-            if isinstance(elevs2, list) and len(elevs2) >= 3:
-                return [float(x) for x in elevs2 if x is not None], "Open-Meteo DEM"
-    except Exception:
-        pass
-
-    return [], "DEM Unavailable"
-
-
-def _query_stac_satellite_catalog(lat_v, lon_v, delta=0.04):
-    bbox = [lon_v - delta, lat_v - delta, lon_v + delta, lat_v + delta]
-    payload = {
-        "bbox": bbox,
-        "collections": ["sentinel-2-l2a", "sentinel-1-grd", "landsat-c2-l2"],
-        "limit": 12,
-    }
-    summary = {
-        "stac_reachable": False,
-        "sentinel2_scenes": 0,
-        "sentinel1_sar_scenes": 0,
-        "landsat_scenes": 0,
-        "latest_date": "",
-        "mean_cloud_cover": None,
-    }
-    try:
-        resp = requests.post(
-            "https://earth-search.aws.element84.com/v1/search",
-            json=payload,
-            headers={"Content-Type": "application/json", "User-Agent": "RifSatArchaeology/1.0"},
-            timeout=7,
-        )
-        if resp.status_code == 200:
-            feats = resp.json().get("features", [])
-            summary["stac_reachable"] = True
-            clouds = []
-            dates = []
-            for ft in feats:
-                col = str(ft.get("collection", "") or "")
-                props = ft.get("properties", {}) if isinstance(ft, dict) else {}
-                dt_str = str(props.get("datetime", "") or "")[:10]
-                if dt_str:
-                    dates.append(dt_str)
-                if "sentinel-2" in col:
-                    summary["sentinel2_scenes"] += 1
-                    cc = props.get("eo:cloud_cover")
-                    if isinstance(cc, (int, float)):
-                        clouds.append(float(cc))
-                elif "sentinel-1" in col:
-                    summary["sentinel1_sar_scenes"] += 1
-                elif "landsat" in col:
-                    summary["landsat_scenes"] += 1
-            if dates:
-                summary["latest_date"] = max(dates)
-            if clouds:
-                summary["mean_cloud_cover"] = round(sum(clouds) / len(clouds), 1)
-    except Exception:
-        pass
-    return summary
-
-
-def _compute_terrain_anomaly_metrics(elevs):
-    if not elevs or len(elevs) < 3:
-        return {
-            "center_elev_m": None,
-            "relief_delta_m": None,
-            "local_anomaly_m": None,
-            "slope_deg": None,
-            "anomaly_score": 0.45,
-        }
-    center_e = elevs[0]
-    neighbors = elevs[1:]
-    mean_n = sum(neighbors) / len(neighbors)
-    max_e = max(elevs)
-    min_e = min(elevs)
-    relief = max_e - min_e
-    local_diff = abs(center_e - mean_n)
-    approx_dist_m = 4500.0
-    slope_rad = math.atan(relief / max(approx_dist_m, 1.0))
-    slope_deg = round(math.degrees(slope_rad), 2)
-
-    score = 0.35
-    if 8.0 <= local_diff <= 95.0:
-        score += 0.25
-    if 15.0 <= relief <= 260.0:
-        score += 0.20
-    if 1.0 <= slope_deg <= 24.0:
-        score += 0.20
-
-    return {
-        "center_elev_m": round(center_e, 1),
-        "relief_delta_m": round(relief, 1),
-        "local_anomaly_m": round(local_diff, 1),
-        "slope_deg": slope_deg,
-        "anomaly_score": round(min(0.99, score), 2),
-    }
-
-
-def _classify_candidate_category(metrics, stac_info):
-    slope = metrics.get("slope_deg")
-    relief = metrics.get("relief_delta_m")
-    if isinstance(slope, (int, float)) and slope >= 12.0 and isinstance(relief, (int, float)) and relief >= 90.0:
-        return "fortress"
-    if isinstance(slope, (int, float)) and slope >= 7.0:
-        return "cave"
-    if stac_info.get("sentinel1_sar_scenes", 0) > 0:
-        return "zenata"
-    return "capital"
-
-
-def _synthesize_candidate_with_ai(sector_dict, cand_lat, cand_lon, metrics, stac_info, gemini_key, out_lang_code="ar"):
-    sec_label = sector_dict["name_ar"] if out_lang_code == "ar" else sector_dict["name_en"]
-    base_title = (
-        f"مؤشر رصد فضائي وطبوغرافي — {sec_label} ({cand_lat:.4f}, {cand_lon:.4f})"
-        if out_lang_code == "ar"
-        else f"Satellite & Topographic Candidate — {sec_label} ({cand_lat:.4f}, {cand_lon:.4f})"
-    )
-    elev_s = f"{metrics['center_elev_m']} م" if metrics.get("center_elev_m") is not None else "غير متاح"
-    rel_s = f"{metrics['relief_delta_m']} م" if metrics.get("relief_delta_m") is not None else "غير متاح"
-    slp_s = f"{metrics['slope_deg']}°" if metrics.get("slope_deg") is not None else "غير متاح"
-    s2_c = stac_info.get("sentinel2_scenes", 0)
-    s1_c = stac_info.get("sentinel1_sar_scenes", 0)
-    l8_c = stac_info.get("landsat_scenes", 0)
-    dt_s = stac_info.get("latest_date") or "حديث"
-
-    default_fact = (
-        f"نقطة مرشّحة للتحقق الأركيولوجي والميداني في {sec_label}: الارتفاع التقريبي {elev_s}، "
-        f"التباين الطبوغرافي المحلي {rel_s}، والميل التقريبي {slp_s}، مع رصد {s2_c} مشهد Sentinel-2 و{s1_c} رادار Sentinel-1 و{l8_c} مشهد Landsat (أحدث تاريخ: {dt_s}). "
-        f"هذا الرصد مؤشر استكشافي عبر الأقمار الاصطناعية والتضاريس ولا يُغني عن المسح الأركيولوجي الميداني."
-        if out_lang_code == "ar"
-        else (
-            f"Candidate zone for archaeological & field verification in {sec_label}: elevation ~{elev_s}, "
-            f"local relief ~{rel_s}, slope ~{slp_s}, with {s2_c} Sentinel-2, {s1_c} Sentinel-1 SAR, and {l8_c} Landsat scenes (latest: {dt_s}). "
-            f"Satellite/terrain indicator requiring ground-truthing."
-        )
-    )
-
-    if not gemini_key:
-        return base_title, default_fact
-
-    prompt = (
-        f"You are an archaeological remote-sensing analyst for the Rif region (Amejjaou, Oued Kert, Nekor, Afsou, Gourougou).\n"
-        f"Write a concise, scientifically cautious candidate assessment in {'Arabic' if out_lang_code == 'ar' else 'English'}.\n"
-        f"Sector: {sec_label} | Coordinates: {cand_lat:.5f}, {cand_lon:.5f}\n"
-        f"Elevation: {elev_s} | Relief: {rel_s} | Slope: {slp_s} | Anomaly score: {metrics.get('anomaly_score')}\n"
-        f"STAC imagery counts: Sentinel-2={s2_c}, Sentinel-1 SAR={s1_c}, Landsat={l8_c}, Latest={dt_s}\n"
-        "Return ONLY valid JSON: {\"title\": \"...\", \"fact\": \"...\"}. Explicitly state that this is a remote-sensing candidate requiring field verification."
-    )
-    parsed = parse_json_loose(ask_gemini(prompt, gemini_key))
-    if parsed and parsed.get("fact"):
-        t_out = decode_and_clean_text(str(parsed.get("title") or base_title), 240, active_lang_code=out_lang_code)
-        f_out = decode_and_clean_text(str(parsed.get("fact") or default_fact), 1400, active_lang_code=out_lang_code)
-        return t_out, f_out
-    return base_title, default_fact
-
-
-def run_rif_satellite_scan(sector_index=0, candidates_per_scan=2, gemini_key="", out_lang_code="ar", promote_to_pending=True):
-    sec = RIF_SURVEY_SECTORS[sector_index % len(RIF_SURVEY_SECTORS)]
-    existing_scans = load_json_list(SAT_SURVEY_FILE, get_secret)
-    seen_coords = {(round(float(x.get("lat", 0.0)), 4), round(float(x.get("lon", 0.0)), 4)) for x in existing_scans if isinstance(x, dict)}
-
-    n_cands = max(1, min(4, int(candidates_per_scan)))
-    step_seed = len(existing_scans) + int(time.time()) % 97
-    created_candidates = []
-
-    for i in range(n_cands):
-        angle = (step_seed * 2.3999632) + (i * 1.5707963)
-        rad = sec["span"] * (0.35 + 0.55 * ((i + 1) / n_cands))
-        c_lat, c_lon = sanitize_coords(
-            sec["lat"] + rad * math.sin(angle),
-            sec["lon"] + rad * math.cos(angle),
-        )
-        coord_key = (round(c_lat, 4), round(c_lon, 4))
-        if coord_key in seen_coords:
-            c_lat, c_lon = sanitize_coords(c_lat + 0.0023, c_lon - 0.0021)
-            coord_key = (round(c_lat, 4), round(c_lon, 4))
-        seen_coords.add(coord_key)
-
-        elevs, dem_src = _fetch_elevation_grid(c_lat, c_lon, span_deg=0.015)
-        metrics = _compute_terrain_anomaly_metrics(elevs)
-        stac_info = _query_stac_satellite_catalog(c_lat, c_lon, delta=0.035)
-        cat_key = _classify_candidate_category(metrics, stac_info)
-        title_s, fact_s = _synthesize_candidate_with_ai(sec, c_lat, c_lon, metrics, stac_info, gemini_key, out_lang_code=out_lang_code)
-
-        entry = {
-            "id": stable_key_id((sec["id"], c_lat, c_lon, len(existing_scans) + i)),
-            "sector_id": sec["id"],
-            "sector_ar": sec["name_ar"],
-            "sector_en": sec["name_en"],
-            "category": cat_key,
-            "title": title_s,
-            "fact": fact_s,
-            "lat": round(c_lat, 6),
-            "lon": round(c_lon, 6),
-            "loc_precision": "regional_zone",
-            "dem_source": dem_src,
-            "elevation_m": metrics.get("center_elev_m"),
-            "relief_m": metrics.get("relief_delta_m"),
-            "slope_deg": metrics.get("slope_deg"),
-            "anomaly_score": metrics.get("anomaly_score"),
-            "sentinel2_scenes": stac_info.get("sentinel2_scenes", 0),
-            "sentinel1_sar_scenes": stac_info.get("sentinel1_sar_scenes", 0),
-            "landsat_scenes": stac_info.get("landsat_scenes", 0),
-            "latest_scene_date": stac_info.get("latest_date", ""),
-            "sources": f"{dem_src} + Earth Search STAC (Sentinel-2 / Sentinel-1 SAR / Landsat) — مؤشر رصد يتطلب تحققاً ميدانياً",
-            "date_added": datetime.now().strftime("%Y-%m-%d"),
-            "scanned_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
-        }
-        created_candidates.append(scrub_nested_strings(entry))
-
-    existing_scans.extend(created_candidates)
-    _, save_mode = save_json_list(SAT_SURVEY_FILE, existing_scans, f"Satellite scan: {sec['id']}", get_secret)
-
-    if promote_to_pending and created_candidates:
-        pending_q = load_json_list(PENDING_FILE, get_secret)
-        for c_item in created_candidates:
-            pending_q.append(scrub_nested_strings({
-                "category": c_item["category"],
-                "title": c_item["title"],
-                "fact": c_item["fact"],
-                "sources": c_item["sources"],
-                "lat": c_item["lat"],
-                "lon": c_item["lon"],
-                "loc_precision": "regional_zone",
-                "action": "create",
-                "date_added": c_item["date_added"],
-            }))
-        save_json_list(PENDING_FILE, pending_q, "Queue satellite candidates for review", get_secret)
-
-    return created_candidates, save_mode
-
-
 def render_styled_card(title_txt="", body_txt="", badge_txt="", footer_html="", border_color="#0284c7", meta_lines=None):
     clean_title = decode_and_clean_text(title_txt, 400, active_lang_code=lang_code)
     clean_body = decode_and_clean_text(body_txt, 32000, active_lang_code=lang_code)
@@ -1885,6 +1618,345 @@ def spread_overlapping_markers(items, min_sep=0.0045):
         copy_item["lon"] = round(d_lon, 6)
         out.append(copy_item)
     return out
+
+
+# ==============================================================================
+# محرك المسح الفضائي والطبوغرافي والراداري الذاتي لأراضي الريف الكبير
+# ==============================================================================
+def _fetch_elevation_grid(center_lat, center_lon, span_deg=0.045):
+    pts = [
+        (center_lat, center_lon),
+        (center_lat + span_deg, center_lon),
+        (center_lat - span_deg, center_lon),
+        (center_lat, center_lon + span_deg),
+        (center_lat, center_lon - span_deg),
+        (center_lat + span_deg * 0.7, center_lon + span_deg * 0.7),
+        (center_lat - span_deg * 0.7, center_lon - span_deg * 0.7),
+    ]
+    lats_s = ",".join(f"{p[0]:.5f}" for p in pts)
+    lons_s = ",".join(f"{p[1]:.5f}" for p in pts)
+    try:
+        r = requests.get(
+            "https://api.open-elevation.com/api/v1/lookup",
+            params={"locations": "|".join(f"{p[0]:.5f},{p[1]:.5f}" for p in pts)},
+            timeout=6,
+        )
+        if r.status_code == 200:
+            results = r.json().get("results", [])
+            elevs = [float(item.get("elevation", 0.0)) for item in results if isinstance(item, dict) and item.get("elevation") is not None]
+            if len(elevs) >= 3:
+                return elevs, "Open-Elevation DEM"
+    except Exception:
+        pass
+
+    try:
+        r2 = requests.get(
+            "https://api.open-meteo.com/v1/elevation",
+            params={"latitude": lats_s, "longitude": lons_s},
+            timeout=6,
+        )
+        if r2.status_code == 200:
+            elevs2 = r2.json().get("elevation", [])
+            if isinstance(elevs2, list) and len(elevs2) >= 3:
+                return [float(x) for x in elevs2 if x is not None], "Open-Meteo DEM"
+    except Exception:
+        pass
+
+    return [], "DEM Unavailable"
+
+
+def _query_stac_satellite_catalog(lat_v, lon_v, delta=0.04):
+    bbox = [lon_v - delta, lat_v - delta, lon_v + delta, lat_v + delta]
+    payload = {
+        "bbox": bbox,
+        "collections": ["sentinel-2-l2a", "sentinel-1-grd", "landsat-c2-l2"],
+        "limit": 12,
+    }
+    summary = {
+        "stac_reachable": False,
+        "sentinel2_scenes": 0,
+        "sentinel1_sar_scenes": 0,
+        "landsat_scenes": 0,
+        "latest_date": "",
+        "mean_cloud_cover": None,
+    }
+    try:
+        resp = requests.post(
+            "https://earth-search.aws.element84.com/v1/search",
+            json=payload,
+            headers={"Content-Type": "application/json", "User-Agent": "RifSatArchaeology/1.0"},
+            timeout=7,
+        )
+        if resp.status_code == 200:
+            feats = resp.json().get("features", [])
+            summary["stac_reachable"] = True
+            clouds = []
+            dates = []
+            for ft in feats:
+                col = str(ft.get("collection", "") or "")
+                props = ft.get("properties", {}) if isinstance(ft, dict) else {}
+                dt_str = str(props.get("datetime", "") or "")[:10]
+                if dt_str:
+                    dates.append(dt_str)
+                if "sentinel-2" in col:
+                    summary["sentinel2_scenes"] += 1
+                    cc = props.get("eo:cloud_cover")
+                    if isinstance(cc, (int, float)):
+                        clouds.append(float(cc))
+                elif "sentinel-1" in col:
+                    summary["sentinel1_sar_scenes"] += 1
+                elif "landsat" in col:
+                    summary["landsat_scenes"] += 1
+            if dates:
+                summary["latest_date"] = max(dates)
+            if clouds:
+                summary["mean_cloud_cover"] = round(sum(clouds) / len(clouds), 1)
+    except Exception:
+        pass
+    return summary
+
+
+def _compute_terrain_anomaly_metrics(elevs):
+    if not elevs or len(elevs) < 3:
+        return {
+            "center_elev_m": None,
+            "relief_delta_m": None,
+            "local_anomaly_m": None,
+            "slope_deg": None,
+            "anomaly_score": 0.45,
+        }
+    center_e = elevs[0]
+    neighbors = elevs[1:]
+    mean_n = sum(neighbors) / len(neighbors)
+    max_e = max(elevs)
+    min_e = min(elevs)
+    relief = max_e - min_e
+    local_diff = abs(center_e - mean_n)
+    approx_dist_m = 4500.0
+    slope_rad = math.atan(relief / max(approx_dist_m, 1.0))
+    slope_deg = round(math.degrees(slope_rad), 2)
+
+    score = 0.35
+    if 8.0 <= local_diff <= 95.0:
+        score += 0.25
+    if 15.0 <= relief <= 260.0:
+        score += 0.20
+    if 1.0 <= slope_deg <= 24.0:
+        score += 0.20
+
+    return {
+        "center_elev_m": round(center_e, 1),
+        "relief_delta_m": round(relief, 1),
+        "local_anomaly_m": round(local_diff, 1),
+        "slope_deg": slope_deg,
+        "anomaly_score": round(min(0.99, score), 2),
+    }
+
+
+def _classify_candidate_category(metrics, stac_info):
+    slope = metrics.get("slope_deg")
+    relief = metrics.get("relief_delta_m")
+    if isinstance(slope, (int, float)) and slope >= 12.0 and isinstance(relief, (int, float)) and relief >= 90.0:
+        return "fortress"
+    if isinstance(slope, (int, float)) and slope >= 7.0:
+        return "cave"
+    if stac_info.get("sentinel1_sar_scenes", 0) > 0:
+        return "zenata"
+    return "capital"
+
+
+def _haversine_km(lat1, lon1, lat2, lon2):
+    r_earth = 6371.0
+    p1 = math.radians(float(lat1))
+    p2 = math.radians(float(lat2))
+    dp = math.radians(float(lat2) - float(lat1))
+    dl = math.radians(float(lon2) - float(lon1))
+    a = (
+        math.sin(dp / 2.0) ** 2
+        + math.cos(p1) * math.cos(p2) * math.sin(dl / 2.0) ** 2
+    )
+    return 2.0 * r_earth * math.asin(min(1.0, math.sqrt(a)))
+
+
+def _find_nearest_kb_site(lat_v, lon_v, kb_list):
+    nearest_site = None
+    best_dist = 1e9
+    for s in kb_list or []:
+        if not isinstance(s, dict):
+            continue
+        s_lat, s_lon = sanitize_coords(s.get("lat"), s.get("lon"))
+        d = _haversine_km(lat_v, lon_v, s_lat, s_lon)
+        if d < best_dist:
+            best_dist = d
+            nearest_site = s
+    if nearest_site:
+        return nearest_site.get("title", ""), round(best_dist, 2)
+    return "", None
+
+
+def _is_duplicate_location(lat_v, lon_v, existing_scans, kb_list, min_km=0.8):
+    for rec in existing_scans or []:
+        if not isinstance(rec, dict):
+            continue
+        if _haversine_km(lat_v, lon_v, rec.get("lat", 0.0), rec.get("lon", 0.0)) < min_km:
+            return True
+    for s in kb_list or []:
+        if not isinstance(s, dict):
+            continue
+        if _haversine_km(lat_v, lon_v, s.get("lat", 0.0), s.get("lon", 0.0)) < min_km:
+            return True
+    return False
+
+
+def _synthesize_candidate_with_ai(sector_dict, cand_lat, cand_lon, metrics, stac_info, gemini_key, out_lang_code="ar"):
+    sec_label = sector_dict["name_ar"] if out_lang_code == "ar" else sector_dict["name_en"]
+    base_title = (
+        f"مؤشر رصد فضائي وطبوغرافي — {sec_label} ({cand_lat:.4f}, {cand_lon:.4f})"
+        if out_lang_code == "ar"
+        else f"Satellite & Topographic Candidate — {sec_label} ({cand_lat:.4f}, {cand_lon:.4f})"
+    )
+    elev_s = f"{metrics['center_elev_m']} م" if metrics.get("center_elev_m") is not None else "غير متاح"
+    rel_s = f"{metrics['relief_delta_m']} م" if metrics.get("relief_delta_m") is not None else "غير متاح"
+    slp_s = f"{metrics['slope_deg']}°" if metrics.get("slope_deg") is not None else "غير متاح"
+    s2_c = stac_info.get("sentinel2_scenes", 0)
+    s1_c = stac_info.get("sentinel1_sar_scenes", 0)
+    l8_c = stac_info.get("landsat_scenes", 0)
+    dt_s = stac_info.get("latest_date") or "حديث"
+
+    default_fact = (
+        f"نقطة مرشّحة للتحقق الأركيولوجي في {sec_label}: الارتفاع التقريبي {elev_s}، "
+        f"التباين الطبوغرافي المحلي {rel_s}، والميل التقريبي {slp_s}، مع رصد {s2_c} مشهد Sentinel-2 و{s1_c} رادار Sentinel-1 و{l8_c} مشهد Landsat (أحدث تاريخ: {dt_s})."
+        if out_lang_code == "ar"
+        else (
+            f"Candidate zone for archaeological & spatial verification in {sec_label}: elevation ~{elev_s}, "
+            f"local relief ~{rel_s}, slope ~{slp_s}, with {s2_c} Sentinel-2, {s1_c} Sentinel-1 SAR, and {l8_c} Landsat scenes (latest: {dt_s})."
+        )
+    )
+
+    if not gemini_key:
+        return base_title, default_fact
+
+    prompt = (
+        f"You are an archaeological remote-sensing analyst for the Rif region (Amejjaou, Oued Kert, Nekor, Afsou, Gourougou).\n"
+        f"Write a concise, scientifically cautious candidate assessment in {'Arabic' if out_lang_code == 'ar' else 'English'}.\n"
+        f"Sector: {sec_label} | Coordinates: {cand_lat:.5f}, {cand_lon:.5f}\n"
+        f"Elevation: {elev_s} | Relief: {rel_s} | Slope: {slp_s} | Anomaly score: {metrics.get('anomaly_score')}\n"
+        f"STAC imagery counts: Sentinel-2={s2_c}, Sentinel-1 SAR={s1_c}, Landsat={l8_c}, Latest={dt_s}\n"
+        "Return ONLY valid JSON: {\"title\": \"...\", \"fact\": \"...\"}. Keep it concise and factual."
+    )
+    parsed = parse_json_loose(ask_gemini(prompt, gemini_key))
+    if parsed and parsed.get("fact"):
+        t_out = decode_and_clean_text(str(parsed.get("title") or base_title), 240, active_lang_code=out_lang_code)
+        f_out = decode_and_clean_text(str(parsed.get("fact") or default_fact), 1400, active_lang_code=out_lang_code)
+        return t_out, f_out
+    return base_title, default_fact
+
+
+def run_rif_satellite_scan(
+    sector_index=0,
+    candidates_per_scan=2,
+    gemini_key="",
+    out_lang_code="ar",
+    promote_to_pending=False,
+    auto_publish_to_map=True,
+    kb_list=None,
+):
+    sec = RIF_SURVEY_SECTORS[sector_index % len(RIF_SURVEY_SECTORS)]
+    existing_scans = load_json_list(SAT_SURVEY_FILE, get_secret)
+    ref_kb = kb_list if isinstance(kb_list, list) else load_full_kb(api_key=gemini_key, key_sig=key_signature(gemini_key))
+
+    n_cands = max(1, min(4, int(candidates_per_scan)))
+    step_seed = len(existing_scans) + int(time.time()) % 97
+    created_candidates = []
+    attempts = 0
+    max_attempts = n_cands * 6
+
+    while len(created_candidates) < n_cands and attempts < max_attempts:
+        attempts += 1
+        angle = (step_seed * 2.3999632) + (attempts * 1.1319)
+        rad = sec["span"] * (0.25 + 0.70 * ((attempts % 5 + 1) / 5.0))
+        c_lat, c_lon = sanitize_coords(
+            sec["lat"] + rad * math.sin(angle),
+            sec["lon"] + rad * math.cos(angle),
+        )
+        if _is_duplicate_location(c_lat, c_lon, existing_scans + created_candidates, ref_kb, min_km=0.8):
+            continue
+
+        elevs, dem_src = _fetch_elevation_grid(c_lat, c_lon, span_deg=0.015)
+        metrics = _compute_terrain_anomaly_metrics(elevs)
+        stac_info = _query_stac_satellite_catalog(c_lat, c_lon, delta=0.035)
+        cat_key = _classify_candidate_category(metrics, stac_info)
+        nearest_title, nearest_km = _find_nearest_kb_site(c_lat, c_lon, ref_kb)
+
+        title_s, fact_s = _synthesize_candidate_with_ai(
+            sec, c_lat, c_lon, metrics, stac_info, gemini_key, out_lang_code=out_lang_code
+        )
+        if nearest_title and nearest_km is not None:
+            proximity_note = (
+                f" — يبعد حوالي {nearest_km} كم عن «{nearest_title}»."
+                if out_lang_code == "ar"
+                else f" — Located ~{nearest_km} km from '{nearest_title}'."
+            )
+            fact_s = f"{fact_s}{proximity_note}"
+
+        entry = {
+            "id": stable_key_id((sec["id"], c_lat, c_lon, len(existing_scans) + attempts)),
+            "sector_id": sec["id"],
+            "sector_ar": sec["name_ar"],
+            "sector_en": sec["name_en"],
+            "category": cat_key,
+            "title": title_s,
+            "fact": fact_s,
+            "lat": round(c_lat, 6),
+            "lon": round(c_lon, 6),
+            "loc_precision": "regional_zone",
+            "nearest_site": nearest_title,
+            "nearest_km": nearest_km,
+            "dem_source": dem_src,
+            "elevation_m": metrics.get("center_elev_m"),
+            "relief_m": metrics.get("relief_delta_m"),
+            "slope_deg": metrics.get("slope_deg"),
+            "anomaly_score": metrics.get("anomaly_score"),
+            "sentinel2_scenes": stac_info.get("sentinel2_scenes", 0),
+            "sentinel1_sar_scenes": stac_info.get("sentinel1_sar_scenes", 0),
+            "landsat_scenes": stac_info.get("landsat_scenes", 0),
+            "latest_scene_date": stac_info.get("latest_date", ""),
+            "sources": f"{dem_src} + Earth Search STAC (Sentinel-2 / Sentinel-1 SAR / Landsat) — مؤشر رصد ذاتي",
+            "date_added": datetime.now().strftime("%Y-%m-%d"),
+            "scanned_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
+        }
+        created_candidates.append(scrub_nested_strings(entry))
+
+    if created_candidates:
+        existing_scans.extend(created_candidates)
+        _, save_mode = save_json_list(SAT_SURVEY_FILE, existing_scans, f"Satellite scan: {sec['id']}", get_secret)
+
+        archive_payload = [
+            scrub_nested_strings({
+                "category": c_item["category"],
+                "title": c_item["title"],
+                "fact": c_item["fact"],
+                "sources": c_item["sources"],
+                "lat": c_item["lat"],
+                "lon": c_item["lon"],
+                "loc_precision": "regional_zone",
+                "date_added": c_item["date_added"],
+            })
+            for c_item in created_candidates
+        ]
+
+        if auto_publish_to_map:
+            commit_archive_entries(archive_payload, get_secret)
+        elif promote_to_pending:
+            pending_q = load_json_list(PENDING_FILE, get_secret)
+            for item in archive_payload:
+                item["action"] = "create"
+                pending_q.append(item)
+            save_json_list(PENDING_FILE, pending_q, "Queue satellite candidates for review", get_secret)
+    else:
+        save_mode = "no_new_unique_points"
+
+    return created_candidates, save_mode
 
 
 def _norm_answer(val):
@@ -2556,9 +2628,12 @@ if st.session_state.sat_auto_scan_active:
                 candidates_per_scan=1,
                 gemini_key=api_key,
                 out_lang_code=lang_code,
-                promote_to_pending=True,
+                promote_to_pending=False,
+                auto_publish_to_map=True,
+                kb_list=FULL_KB,
             )
             st.session_state.sat_sector_cursor = (sec_cur + 1) % len(RIF_SURVEY_SECTORS)
+            FULL_KB = load_full_kb(api_key=api_key, key_sig=api_sig)
         except Exception as sat_err:
             st.warning(f"{T['req_error']} ({sat_err})")
 
@@ -3149,10 +3224,10 @@ with st.container():
     elif section == T["nav"][11]:
         st.subheader(f"{T['nav'][11]} ({T['name']})")
         st.info(
-            "مسح مستمر متعدد الطبقات عبر التضاريس والارتفاعات (DEM) وفهرس الأقمار الاصطناعية والرادار (Sentinel-2 / Sentinel-1 SAR / Landsat عبر STAC). "
-            "النتائج المكتشفة هي مؤشرات رصد مرشّحة وتُرسل للمراجعة الميدانية والأركيولوجية."
+            "مسح ذاتي مستمر متعدد الطبقات عبر التضاريس والارتفاعات (DEM) وفهرس الأقمار الاصطناعية والرادار (Sentinel-2 / Sentinel-1 SAR / Landsat عبر STAC) "
+            "مع فحص المسافة عن المواقع المعروفة ومنع التكرار وإغناء الخريطة الرئيسية تلقائياً."
             if lang_code == "ar"
-            else "Continuous multi-sensor terrain elevation (DEM) and satellite/SAR catalog scan (Sentinel-2 / Sentinel-1 SAR / Landsat via STAC). Discovered points are candidate indicators requiring archaeological field verification."
+            else "Continuous autonomous multi-sensor terrain elevation (DEM) and satellite/SAR catalog scan (Sentinel-2 / Sentinel-1 SAR / Landsat via STAC) with deduplication, nearest-site distance check, and automatic enrichment of the main map."
         )
 
         sector_names = [s["name_ar"] if lang_code == "ar" else s["name_en"] for s in RIF_SURVEY_SECTORS]
@@ -3173,10 +3248,10 @@ with st.container():
                 key="sat_cand_count",
             )
         with sc3:
-            queue_pending_flag = st.checkbox(
-                "إرسال للمراجعة والاعتماد" if lang_code == "ar" else "Send to review queue",
+            auto_map_flag = st.checkbox(
+                "إضافة تلقائية إلى الخريطة الرئيسية" if lang_code == "ar" else "Auto-add to main map",
                 value=True,
-                key="sat_queue_flag",
+                key="sat_auto_map_flag",
             )
 
         ac1, ac2, ac3 = st.columns((1.5, 1.2, 1.8))
@@ -3211,13 +3286,17 @@ with st.container():
                     candidates_per_scan=cand_n,
                     gemini_key=api_key,
                     out_lang_code=lang_code,
-                    promote_to_pending=queue_pending_flag,
+                    promote_to_pending=not bool(auto_map_flag),
+                    auto_publish_to_map=bool(auto_map_flag),
+                    kb_list=FULL_KB,
                 )
             st.session_state.sat_sector_cursor = (sel_sec_idx + 1) % len(RIF_SURVEY_SECTORS)
+            if auto_map_flag and newly_found:
+                FULL_KB = load_full_kb(api_key=api_key, key_sig=api_sig)
             st.success(
-                f"تم رصد {len(newly_found)} نقطة مرشّحة جديدة ({s_mode})"
+                f"تم رصد {len(newly_found)} نقطة جديدة ({s_mode})"
                 if lang_code == "ar"
-                else f"Detected {len(newly_found)} new candidate points ({s_mode})"
+                else f"Detected {len(newly_found)} new points ({s_mode})"
             )
 
         all_scans = load_json_list(SAT_SURVEY_FILE, get_secret)
@@ -3252,10 +3331,13 @@ with st.container():
 
             recent_rows = list(reversed(all_scans[-12:]))
             for r_idx, row_item in enumerate(recent_rows):
+                nearest_txt = ""
+                if row_item.get("nearest_site") and row_item.get("nearest_km") is not None:
+                    nearest_txt = f" | {row_item.get('nearest_km')} km -> {row_item.get('nearest_site')}"
                 meta_info = [
                     ("الإحداثيات" if lang_code == "ar" else "Coordinates", f"{row_item.get('lat')}, {row_item.get('lon')}"),
                     ("الارتفاع والميل" if lang_code == "ar" else "Elevation & Slope", f"{row_item.get('elevation_m')} m | {row_item.get('slope_deg')}°"),
-                    ("مؤشر التباين" if lang_code == "ar" else "Anomaly Score", str(row_item.get("anomaly_score", ""))),
+                    ("التقارب المكاني" if lang_code == "ar" else "Spatial Proximity", f"{row_item.get('anomaly_score', '')}{nearest_txt}"),
                     (
                         "مشاهد STAC" if lang_code == "ar" else "STAC Scenes",
                         f"S2: {row_item.get('sentinel2_scenes', 0)} | S1 SAR: {row_item.get('sentinel1_sar_scenes', 0)} | L8: {row_item.get('landsat_scenes', 0)}",
