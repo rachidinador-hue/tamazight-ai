@@ -99,7 +99,7 @@ st.set_page_config(
     layout="wide",
 )
 
-LANG_PIPELINE_VERSION = "v20_strict_verified_imagery_and_geo"
+LANG_PIPELINE_VERSION = "v21_strict_verified_imagery_and_controlled_updates"
 NEUTRAL_FALLBACK_LAT = 35.1681
 NEUTRAL_FALLBACK_LON = -2.9335
 
@@ -1838,44 +1838,123 @@ def latin_to_tifinagh(text):
     return text
 
 
+def _normalize_title_key(title_val):
+    s = canonicalize_toponyms(str(title_val or "")).lower()
+    s = re.sub(r"\([^)]*\)", " ", s)
+    s = re.sub(r"[—–-]+", " ", s)
+    s = re.sub(r"[^\w\s\u0600-\u06ff\u2d30-\u2d7f]", " ", s, flags=re.UNICODE)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def find_matching_kb_entry(candidate_title, kb_entries):
+    cand_key = _normalize_title_key(candidate_title)
+    if not cand_key:
+        return None
+    for entry in kb_entries:
+        if not isinstance(entry, dict):
+            continue
+        existing_title = entry.get("title", "")
+        if _normalize_title_key(existing_title) == cand_key:
+            return existing_title
+    return None
+
+
+def apply_approved_entry_to_archive(item, secret_fn):
+    archive_list = load_json_list(ARCHIVE_FILE, secret_fn)
+    if not isinstance(archive_list, list):
+        archive_list = []
+
+    target_title = item.get("update_target_title") or find_matching_kb_entry(item.get("title", ""), archive_list)
+    clean_item = {k: v for k, v in item.items() if k not in ("action", "update_target_title")}
+    clean_item["date_added"] = datetime.now().strftime("%Y-%m-%d")
+
+    if target_title:
+        target_key = _normalize_title_key(target_title)
+        replaced = False
+        updated_archive = []
+        for existing in archive_list:
+            if isinstance(existing, dict) and _normalize_title_key(existing.get("title", "")) == target_key and not replaced:
+                merged = dict(existing)
+                merged.update(clean_item)
+                merged["title"] = existing.get("title") or clean_item.get("title", "")
+                updated_archive.append(merged)
+                replaced = True
+            else:
+                updated_archive.append(existing)
+        if not replaced:
+            updated_archive.append(clean_item)
+        return save_json_list(ARCHIVE_FILE, updated_archive, f"Update archive entry: {clean_item.get('title', '')}", secret_fn)
+
+    return commit_archive_entries([clean_item], secret_fn)
+
+
 def run_knowledge_cycle(topic_str, count_val, auto_commit_flag, lang_display_name, portal_url, current_kb, gemini_key):
     clean_topic = canonicalize_toponyms(topic_str)
     new_items = generate_new_knowledge(clean_topic, count_val, ask_gemini, gemini_key, current_kb)
     if not new_items:
         return 0, "none", []
+
+    prepared_items = []
     for it in new_items:
-        if isinstance(it, dict):
-            for k in ("title", "fact", "sources", "img_query"):
-                if isinstance(it.get(k), str):
-                    it[k] = canonicalize_toponyms(it[k])
-            if isinstance(it.get("tarifit"), str):
-                it["tarifit"] = clean_tarifit_value(it["tarifit"])
-            if not is_valid_tifinagh(it.get("tifinagh", "")):
-                it["tifinagh"] = ""
-            has_coords = it.get("lat") is not None and it.get("lon") is not None
-            if has_coords:
-                lat_f, lon_f = sanitize_coords(it.get("lat"), it.get("lon"))
-                prec_s = normalize_precision(it.get("loc_precision"))
-            else:
-                lat_f, lon_f, prec_s = resolve_site_coordinates_ai(
-                    it.get("title", ""), it.get("fact", ""), it.get("sources", ""),
-                    gemini_key, _key_sig=key_signature(gemini_key)
-                )
-            it["lat"] = lat_f
-            it["lon"] = lon_f
-            it["loc_precision"] = prec_s
+        if not isinstance(it, dict):
+            continue
+        item_copy = dict(it)
+        for k in ("title", "fact", "sources", "img_query"):
+            if isinstance(item_copy.get(k), str):
+                item_copy[k] = canonicalize_toponyms(item_copy[k])
+        if isinstance(item_copy.get("tarifit"), str):
+            item_copy["tarifit"] = clean_tarifit_value(item_copy["tarifit"])
+        if not is_valid_tifinagh(item_copy.get("tifinagh", "")):
+            item_copy["tifinagh"] = ""
+        has_coords = item_copy.get("lat") is not None and item_copy.get("lon") is not None
+        if has_coords:
+            lat_f, lon_f = sanitize_coords(item_copy.get("lat"), item_copy.get("lon"))
+            prec_s = normalize_precision(item_copy.get("loc_precision"))
+        else:
+            lat_f, lon_f, prec_s = resolve_site_coordinates_ai(
+                item_copy.get("title", ""), item_copy.get("fact", ""), item_copy.get("sources", ""),
+                gemini_key, _key_sig=key_signature(gemini_key)
+            )
+        item_copy["lat"] = lat_f
+        item_copy["lon"] = lon_f
+        item_copy["loc_precision"] = prec_s
+
+        matched_existing = find_matching_kb_entry(item_copy.get("title", ""), current_kb)
+        if matched_existing:
+            item_copy["action"] = "update"
+            item_copy["update_target_title"] = matched_existing
+        else:
+            item_copy["action"] = "create"
+            item_copy["update_target_title"] = ""
+        prepared_items.append(item_copy)
+
+    if not prepared_items:
+        return 0, "none", []
+
+    direct_creates = [x for x in prepared_items if x.get("action") == "create"]
+    queued_updates = [x for x in prepared_items if x.get("action") == "update"]
+
     if auto_commit_flag:
-        saved_n, sync_mode = commit_archive_entries(new_items, get_secret)
-        for item in new_items:
-            pack = generate_publish_pack(item, lang_display_name, portal_url, ask_gemini, gemini_key)
-            pack = canonicalize_toponyms(pack or "")
-            append_publish_log(item["title"], f"auto_{sync_mode}", pack, get_secret)
-            st.session_state["last_publish_pack"] = pack
-        return saved_n, sync_mode, new_items
+        saved_n = 0
+        sync_mode = "local_only"
+        if direct_creates:
+            clean_creates = [{k: v for k, v in x.items() if k not in ("action", "update_target_title")} for x in direct_creates]
+            saved_n, sync_mode = commit_archive_entries(clean_creates, get_secret)
+            for item in clean_creates:
+                pack = generate_publish_pack(item, lang_display_name, portal_url, ask_gemini, gemini_key)
+                pack = canonicalize_toponyms(pack or "")
+                append_publish_log(item["title"], f"auto_{sync_mode}", pack, get_secret)
+                st.session_state["last_publish_pack"] = pack
+        if queued_updates:
+            pending = load_json_list(PENDING_FILE, get_secret)
+            pending.extend(queued_updates)
+            _, sync_mode = save_json_list(PENDING_FILE, pending, "Queue controlled updates for existing entries", get_secret)
+        return saved_n, sync_mode, prepared_items
+
     pending = load_json_list(PENDING_FILE, get_secret)
-    pending.extend(new_items)
+    pending.extend(prepared_items)
     _, p_mode = save_json_list(PENDING_FILE, pending, "Queue pending autonomous entries", get_secret)
-    return len(new_items), p_mode, new_items
+    return len(prepared_items), p_mode, prepared_items
 
 
 def build_identity_card_image(title_text, subtitle_text):
@@ -2865,13 +2944,16 @@ elif section == T["nav"][10]:
         pending_list = load_json_list(PENDING_FILE, get_secret)
         if pending_list:
             for idx, p_item in enumerate(list(pending_list)):
-                st.markdown(f"- **{sanitize_text(p_item.get('title', ''), 200)}** — {sanitize_text(p_item.get('fact', ''), 400)}")
+                is_upd = p_item.get("action") == "update" or bool(p_item.get("update_target_title"))
+                tag_lbl = f"[MISE À JOUR — {p_item.get('update_target_title', '')}]" if is_upd else "[NOUVEAU]"
+                st.markdown(f"- **{sanitize_text(tag_lbl, 220)} {sanitize_text(p_item.get('title', ''), 200)}** — {sanitize_text(p_item.get('fact', ''), 400)}")
                 cp1, cp2 = st.columns(2)
                 with cp1:
                     if st.button(T["approve_btn"], key=f"app_p_{idx}"):
-                        commit_archive_entries([p_item], get_secret)
-                        pack = generate_publish_pack(p_item, T["name"], f"{site_url}/?lang={lang_code}", ask_gemini, api_key)
-                        append_publish_log(p_item.get("title", ""), "approved", pack, get_secret)
+                        apply_approved_entry_to_archive(p_item, get_secret)
+                        clean_p = {k: v for k, v in p_item.items() if k not in ("action", "update_target_title")}
+                        pack = generate_publish_pack(clean_p, T["name"], f"{site_url}/?lang={lang_code}", ask_gemini, api_key)
+                        append_publish_log(clean_p.get("title", ""), "approved_update" if is_upd else "approved", pack, get_secret)
                         st.session_state["last_publish_pack"] = canonicalize_toponyms(pack or "")
                         pending_list.pop(idx)
                         save_json_list(PENDING_FILE, pending_list, "Approve pending entry", get_secret)
