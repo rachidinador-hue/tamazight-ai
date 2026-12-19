@@ -312,5 +312,17 @@
     "date_added": "2024-03-07",
     "lat": 35.1833,
     "lon": -3.5333
+  },
+  {
+    "category": "zenata",
+    "title": "Amejjaou Ancient Riffian Outpost",
+    "tifinagh": "ⴰⵎⴻⵊⵊⴰⵡ",
+    "img_query": "Amejjaou Morocco landscape Rif",
+    "fact": "An ancient Riffian settlement and transit point situated in the lower Oued Kert basin, historically linked to Zenata pastoral migrations and tribal defense networks connecting the Mediterranean coast with the inland Greater Rif mountains.",
+    "tarifit": "Amejjaou",
+    "sources": "['Archaeological Inventory of the Eastern Rif', 'Zenata Tribal Movements in Northern Morocco']",
+    "date_added": "2024-03-07",
+    "lat": 35.15,
+    "lon": -3.5333
   }
 ]
