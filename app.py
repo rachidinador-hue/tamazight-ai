@@ -79,7 +79,7 @@ st.set_page_config(
     layout="wide",
 )
 
-LANG_PIPELINE_VERSION = "v40_clean_markdown_and_models"
+LANG_PIPELINE_VERSION = "v41_valid_pdf_docx_and_clean_md"
 NEUTRAL_FALLBACK_LAT = 35.1681
 NEUTRAL_FALLBACK_LON = -2.9335
 
@@ -485,7 +485,7 @@ UI = {
         "dossier_types": (
             "Proposition d'inscription sur la liste indicative du patrimoine mondial de l'UNESCO",
             "Dossier du patrimoine culturel immatériel de l'UNESCO",
-            "Note de politique culturelle et linguistique pour l'ONU / l'UNPFII",
+            "Note de politique culturelle et linguistique pour l'ONU / UNPFII",
             "Argumentaire académique pour revues et musées internationaux",
         ),
         "dossier_langs": ("Français", "Anglais", "Espagnol", "Arabe"),
@@ -1684,71 +1684,24 @@ def _set_docx_rtl(paragraph, is_rtl_text=True):
         rPr.append(rtl_el)
 
 
-def build_docx_bytes(title_text, body_text, doc_lang_code="ar", subtitle_text=""):
-    clean_title = decode_and_clean_text(title_text, 400, active_lang_code=doc_lang_code)
-    clean_sub = decode_and_clean_text(subtitle_text, 600, active_lang_code=doc_lang_code)
-    clean_body = decode_and_clean_text(body_text, 32000, active_lang_code=doc_lang_code)
-    is_rtl_doc = doc_lang_code == "ar"
-
-    if not DOCX_AVAILABLE:
-        fallback_txt = f"{clean_title}\n{clean_sub}\n\n{clean_body}".encode("utf-8")
-        return fallback_txt, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "docx"
-
-    doc = DocxDocument()
-    h_para = doc.add_heading(clean_title or "Document", level=1)
-    _set_docx_rtl(h_para, is_rtl_doc)
-
-    if clean_sub:
-        s_para = doc.add_paragraph()
-        s_run = s_para.add_run(clean_sub)
-        s_run.bold = True
-        _set_docx_rtl(s_para, is_rtl_doc)
-
-    for raw_line in clean_body.splitlines():
-        line = raw_line.strip()
-        if not line or re.fullmatch(r"[-*_]{3,}", line):
-            continue
-        h_match = re.match(r"^(#{1,4})\s*(.+)$", line)
-        if h_match:
-            lvl = min(3, len(h_match.group(1)) + 1)
-            p_h = doc.add_heading(re.sub(r"\*+", "", h_match.group(2)).strip(), level=lvl)
-            _set_docx_rtl(p_h, is_rtl_doc)
-            continue
-
-        bullet_match = re.match(r"^[-*•]\s+(.+)$", line)
-        p = doc.add_paragraph(style="List Bullet") if bullet_match else doc.add_paragraph()
-        content_line = bullet_match.group(1) if bullet_match else line
-        tokens = re.split(r"(\*\*[^*]+\*\*)", content_line)
-        for tok in tokens:
-            if not tok:
-                continue
-            if tok.startswith("**") and tok.endswith("**") and len(tok) > 4:
-                r = p.add_run(tok[2:-2])
-                r.bold = True
-            else:
-                p.add_run(re.sub(r"\*+", "", tok))
-        _set_docx_rtl(p, is_rtl_doc)
-
-    buf = io.BytesIO()
-    doc.save(buf)
-    buf.seek(0)
-    return buf.getvalue(), "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "docx"
-
-
-def _arabic_pdf_display(text_val):
+def _shape_rtl_line(text_val):
+    s = str(text_val or "")
+    if not s:
+        return ""
     try:
         import arabic_reshaper
         from bidi.algorithm import get_display
-        reshaped = arabic_reshaper.reshape(text_val)
+        reshaped = arabic_reshaper.reshape(s)
         return get_display(reshaped)
     except Exception:
-        return text_val
+        return s
 
 
 def _register_pdf_font():
     font_candidates = (
         "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf",
         "/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSansTifinagh-Regular.ttf",
         "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
     )
     for fp in font_candidates:
@@ -1761,6 +1714,61 @@ def _register_pdf_font():
     return "Helvetica"
 
 
+def build_docx_bytes(title_text, body_text, doc_lang_code="ar", subtitle_text=""):
+    clean_title = decode_and_clean_text(title_text, 400, active_lang_code=doc_lang_code)
+    clean_sub = decode_and_clean_text(subtitle_text, 600, active_lang_code=doc_lang_code)
+    clean_body = decode_and_clean_text(body_text, 32000, active_lang_code=doc_lang_code)
+    is_rtl_doc = doc_lang_code == "ar"
+
+    if not DOCX_AVAILABLE:
+        return None, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "docx"
+
+    try:
+        doc = DocxDocument()
+        h_para = doc.add_heading(clean_title or "Document", level=1)
+        _set_docx_rtl(h_para, is_rtl_doc)
+
+        if clean_sub:
+            s_para = doc.add_paragraph()
+            s_run = s_para.add_run(clean_sub)
+            s_run.bold = True
+            _set_docx_rtl(s_para, is_rtl_doc)
+
+        for raw_line in clean_body.splitlines():
+            line = raw_line.strip()
+            if not line or re.fullmatch(r"[-*_]{3,}", line):
+                continue
+            h_match = re.match(r"^(#{1,4})\s*(.+)$", line)
+            if h_match:
+                lvl = min(3, len(h_match.group(1)) + 1)
+                p_h = doc.add_heading(re.sub(r"\*+", "", h_match.group(2)).strip(), level=lvl)
+                _set_docx_rtl(p_h, is_rtl_doc)
+                continue
+
+            bullet_match = re.match(r"^[-*•]\s+(.+)$", line)
+            p = doc.add_paragraph(style="List Bullet") if bullet_match else doc.add_paragraph()
+            content_line = bullet_match.group(1) if bullet_match else line
+            tokens = re.split(r"(\*\*[^*]+\*\*)", content_line)
+            for tok in tokens:
+                if not tok:
+                    continue
+                if tok.startswith("**") and tok.endswith("**") and len(tok) > 4:
+                    r = p.add_run(tok[2:-2])
+                    r.bold = True
+                else:
+                    p.add_run(re.sub(r"\*+", "", tok))
+            _set_docx_rtl(p, is_rtl_doc)
+
+        buf = io.BytesIO()
+        doc.save(buf)
+        raw_bytes = buf.getvalue()
+        if not raw_bytes or not raw_bytes.startswith(b"PK"):
+            return None, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "docx"
+        return raw_bytes, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "docx"
+    except Exception:
+        return None, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "docx"
+
+
 def build_pdf_bytes(title_text, body_text, doc_lang_code="ar", subtitle_text=""):
     clean_title = decode_and_clean_text(title_text, 400, active_lang_code=doc_lang_code)
     clean_sub = decode_and_clean_text(subtitle_text, 600, active_lang_code=doc_lang_code)
@@ -1768,62 +1776,82 @@ def build_pdf_bytes(title_text, body_text, doc_lang_code="ar", subtitle_text="")
     is_rtl_doc = doc_lang_code == "ar"
 
     if not PDF_AVAILABLE:
-        fallback_txt = f"{clean_title}\n{clean_sub}\n\n{clean_body}".encode("utf-8")
-        return fallback_txt, "application/pdf", "pdf"
+        return None, "application/pdf", "pdf"
 
-    font_name = _register_pdf_font()
-    buf = io.BytesIO()
-    pdf_doc = SimpleDocTemplate(buf, pagesize=A4, rightMargin=40, leftMargin=40, topMargin=40, bottomMargin=40)
-    styles = getSampleStyleSheet()
-    align_val = 2 if is_rtl_doc else 0
+    try:
+        font_name = _register_pdf_font()
+        buf = io.BytesIO()
+        pdf_doc = SimpleDocTemplate(
+            buf,
+            pagesize=A4,
+            rightMargin=36,
+            leftMargin=36,
+            topMargin=36,
+            bottomMargin=36,
+        )
+        styles = getSampleStyleSheet()
+        align_val = 2 if is_rtl_doc else 0
 
-    title_style = ParagraphStyle(
-        "DocTitle",
-        parent=styles["Heading1"],
-        fontName=font_name,
-        fontSize=15,
-        leading=22,
-        alignment=align_val,
-    )
-    body_style = ParagraphStyle(
-        "DocBody",
-        parent=styles["Normal"],
-        fontName=font_name,
-        fontSize=11,
-        leading=18,
-        alignment=align_val,
-    )
+        title_style = ParagraphStyle(
+            "DocTitle",
+            parent=styles["Heading1"],
+            fontName=font_name,
+            fontSize=14,
+            leading=21,
+            alignment=align_val,
+        )
+        body_style = ParagraphStyle(
+            "DocBody",
+            parent=styles["Normal"],
+            fontName=font_name,
+            fontSize=10.5,
+            leading=17,
+            alignment=align_val,
+        )
 
-    def fmt_line(s_val):
-        s_clean = decode_and_clean_text(re.sub(r"\*+", "", s_val).strip(), 4000, active_lang_code=doc_lang_code)
-        if is_rtl_doc and font_name != "Helvetica":
-            s_clean = _arabic_pdf_display(s_clean)
-        return html.escape(s_clean)
+        def fmt_line(s_val):
+            s_clean = decode_and_clean_text(
+                re.sub(r"\*+", "", s_val).strip(),
+                2500,
+                active_lang_code=doc_lang_code,
+            )
+            if is_rtl_doc:
+                s_clean = _shape_rtl_line(s_clean)
+            return html.escape(s_clean)
 
-    story = []
-    if clean_title:
-        story.append(Paragraph(fmt_line(clean_title), title_style))
-        story.append(Spacer(1, 8))
-    if clean_sub:
-        story.append(Paragraph(fmt_line(clean_sub), body_style))
-        story.append(Spacer(1, 10))
+        story = []
+        if clean_title:
+            story.append(Paragraph(fmt_line(clean_title), title_style))
+            story.append(Spacer(1, 8))
+        if clean_sub:
+            story.append(Paragraph(fmt_line(clean_sub), body_style))
+            story.append(Spacer(1, 10))
 
-    for raw_line in clean_body.splitlines():
-        line = raw_line.strip()
-        if not line or re.fullmatch(r"[-*_]{3,}", line):
-            continue
-        h_match = re.match(r"^(#{1,4})\s*(.+)$", line)
-        if h_match:
-            story.append(Spacer(1, 6))
-            story.append(Paragraph(fmt_line(h_match.group(2)), title_style))
-            story.append(Spacer(1, 4))
-            continue
-        story.append(Paragraph(fmt_line(line), body_style))
-        story.append(Spacer(1, 4))
+        for raw_line in clean_body.splitlines():
+            line = raw_line.strip()
+            if not line or re.fullmatch(r"[-*_]{3,}", line):
+                continue
+            h_match = re.match(r"^(#{1,4})\s*(.+)$", line)
+            if h_match:
+                story.append(Spacer(1, 6))
+                story.append(Paragraph(fmt_line(h_match.group(2)), title_style))
+                story.append(Spacer(1, 4))
+                continue
+            for chunk_start in range(0, len(line), 1200):
+                chunk = line[chunk_start:chunk_start + 1200]
+                story.append(Paragraph(fmt_line(chunk), body_style))
+                story.append(Spacer(1, 3))
 
-    pdf_doc.build(story)
-    buf.seek(0)
-    return buf.getvalue(), "application/pdf", "pdf"
+        if not story:
+            story.append(Paragraph(fmt_line(clean_title or "Archive"), body_style))
+
+        pdf_doc.build(story)
+        raw_pdf = buf.getvalue()
+        if not raw_pdf or not raw_pdf.startswith(b"%PDF-"):
+            return None, "application/pdf", "pdf"
+        return raw_pdf, "application/pdf", "pdf"
+    except Exception:
+        return None, "application/pdf", "pdf"
 
 
 def render_document_download(title_text, body_text, doc_lang_code="ar", subtitle_text="", base_filename="document", key_prefix="dl_doc"):
@@ -1837,23 +1865,29 @@ def render_document_download(title_text, body_text, doc_lang_code="ar", subtitle
 
     dc1, dc2 = st.columns(2)
     with dc1:
-        st.download_button(
-            f"{T['download_lbl']} (DOCX)",
-            data=docx_bytes,
-            file_name=f"{base_filename}_{stamp}.docx",
-            mime=docx_mime,
-            key=f"{key_prefix}_btn_docx",
-            use_container_width=True,
-        )
+        if docx_bytes:
+            st.download_button(
+                f"{T['download_lbl']} (DOCX)",
+                data=docx_bytes,
+                file_name=f"{base_filename}_{stamp}.docx",
+                mime=docx_mime,
+                key=f"{key_prefix}_btn_docx",
+                use_container_width=True,
+            )
+        else:
+            st.caption("DOCX: python-docx غير متاح أو تعذّر الإنشاء")
     with dc2:
-        st.download_button(
-            f"{T['download_lbl']} (PDF)",
-            data=pdf_bytes,
-            file_name=f"{base_filename}_{stamp}.pdf",
-            mime=pdf_mime,
-            key=f"{key_prefix}_btn_pdf",
-            use_container_width=True,
-        )
+        if pdf_bytes:
+            st.download_button(
+                f"{T['download_lbl']} (PDF)",
+                data=pdf_bytes,
+                file_name=f"{base_filename}_{stamp}.pdf",
+                mime=pdf_mime,
+                key=f"{key_prefix}_btn_pdf",
+                use_container_width=True,
+            )
+        else:
+            st.caption("PDF: reportlab غير متاح أو تعذّر الإنشاء")
 
 
 def render_styled_card(title_txt="", body_txt="", badge_txt="", footer_html="", border_color="#0284c7", meta_lines=None):
@@ -1990,16 +2024,17 @@ def ask_gemini(prompt_text, _api_key, return_error=False):
 def parse_json_loose(raw_text):
     if not raw_text:
         return None
-    txt = decode_and_clean_text(raw_text, 32000).strip()
-    if txt.startswith("```"):
-        txt = txt.split("\n", 1)[-1].rsplit("```", 1)[0].strip()
+    txt = str(raw_text).strip()
+    fenced = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", txt, flags=re.DOTALL | re.IGNORECASE)
+    if fenced:
+        txt = fenced.group(1).strip()
     try:
         parsed = json.loads(txt)
         if isinstance(parsed, dict):
             return scrub_nested_strings(parsed)
     except Exception:
         pass
-    match = re.search(r"\{.*\}", txt, flags=re.DOTALL)
+    match = re.search(r"\{[\s\S]*\}", txt)
     if match:
         try:
             parsed = json.loads(match.group(0))
