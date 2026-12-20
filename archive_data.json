@@ -432,5 +432,17 @@
     "date_added": "2024-03-30",
     "lat": 35.12,
     "lon": -3.85
+  },
+  {
+    "category": "cave",
+    "title": "Ait Said Prehistoric and Maritime Archaeological Landscape",
+    "tifinagh": "ⵜⴰⵙⵏⴰ ⵏ ⴰⵢⵜ ⵙⵄⵉⴷ",
+    "img_query": "Ait Said Rif coast Morocco",
+    "fact": "The coastal territory of the Ait Said in the eastern Rif features significant archaeological horizons, including prehistoric rock shelters and marine-adapted Epipaleolithic and Neolithic sites that highlight early human settlement patterns along the Mediterranean littoral of northern Morocco.",
+    "tarifit": "Tamurt n Ayt Said",
+    "sources": "['Moroccan Ministry of Culture Archaeological Inventory', 'Journal of North African Prehistory']",
+    "date_added": "2023-10-25",
+    "lat": 35.1205,
+    "lon": -3.4501
   }
 ]
