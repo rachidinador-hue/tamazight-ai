@@ -420,5 +420,17 @@
     "date_added": "2024-03-07",
     "lat": 35.0885,
     "lon": -3.5012
+  },
+  {
+    "category": "fortress",
+    "title": "Ait Said Coastal Watchtowers and Maritime Ramparts",
+    "tifinagh": "ⵉⵖⵔⵎⴻⵏ ⵏ ⴰⵢⵜ ⵙⵄⵉⴷ",
+    "img_query": "Ait Said coastline Rif Morocco landscape",
+    "fact": "A network of historical defensive structures and elevated lookouts along the Ait Said coastal territory in the eastern Rif, used by local Amazigh populations and Zenata tribal confederations to monitor maritime approaches and protect against external incursions.",
+    "tarifit": "Isivasen n Aït Said",
+    "sources": "['Archaeological Reconnaissance of the Eastern Rif Coast', 'Zenata Tribal Movements and Coastal Defense Systems']",
+    "date_added": "2024-03-30",
+    "lat": 35.12,
+    "lon": -3.85
   }
 ]
