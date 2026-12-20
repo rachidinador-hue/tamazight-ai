@@ -444,5 +444,17 @@
     "date_added": "2023-10-25",
     "lat": 35.1205,
     "lon": -3.4501
+  },
+  {
+    "category": "zenata",
+    "title": "Beni Said Tribal Territory of the Eastern Rif",
+    "tifinagh": "ⵜⴰⵙⴳⴰ ⵏ ⴰⵢⵜ ⵙⵄⵉⴷ",
+    "img_query": "Beni Said Rif mountains landscape Morocco",
+    "fact": "The historical tribal territory of the Ait Said (Beni Said) in the eastern Rif represents a significant center of Amazigh resilience and traditional pastoral-agrarian social structures, deeply tied to the Zenata confederations that historically dominated the Mediterranean coastal ranges between Al Hoceima and Nador.",
+    "tarifit": "Tamurt n Ayt Said",
+    "sources": "['Coon, Carleton S. (1931). Tribes of the Rif. Harvard University.', 'Aarrasse, M. (2001). Peuplement et habitat dans le Rif oriental.']",
+    "date_added": "2024-03-01",
+    "lat": 35.15,
+    "lon": -3.58
   }
 ]
