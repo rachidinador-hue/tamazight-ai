@@ -456,5 +456,17 @@
     "date_added": "2024-03-01",
     "lat": 35.15,
     "lon": -3.58
+  },
+  {
+    "category": "zenata",
+    "title": "Amejjaou Fortified Ridge and Zenata Defense Line",
+    "tifinagh": "ⴰⵎⴻⵊⵊⴰⵡ ⵉⵖⵔⴻⵎ",
+    "img_query": "Rif mountains landscape Morocco archaeology",
+    "fact": "A strategic highland defensive network in the Amejjaou sector associated with Zenata tribal fortifications that controlled vital trans-Riffian migration and trade corridors leading toward the Mediterranean coast.",
+    "tarifit": "Amjjaou aburj d iɣrem n Zenata",
+    "sources": "['Archaeological Reconnaissance of the Eastern Rif', 'Zenata Tribal Architecture in Northern Morocco']",
+    "date_added": "2023-10-25",
+    "lat": 35.12,
+    "lon": -3.54
   }
 ]
