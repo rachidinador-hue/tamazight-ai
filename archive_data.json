@@ -468,5 +468,17 @@
     "date_added": "2023-10-25",
     "lat": 35.12,
     "lon": -3.54
+  },
+  {
+    "category": "cave",
+    "title": "Ras El Ma Coastal Cave and Epipaleolithic Littoral Station",
+    "tifinagh": "راس الماء",
+    "img_query": "Ras El Ma cave Morocco Mediterranean coast archaeology",
+    "fact": "An important archaeological station located along the rocky Mediterranean coastline near Ras El Ma in the eastern Rif, preserving stratified deposits from the Epipaleolithic and Iberomaurusian periods that highlight early maritime adaptation, shellfishing, and coastal resource exploitation by indigenous Amazigh populations.",
+    "tarifit": "Aras Lma",
+    "sources": "['Mediterranean Prehistory of Morocco', 'Iberomaurusian Coastal Settlements of the Eastern Rif']",
+    "date_added": "2024-03-30",
+    "lat": 35.1432,
+    "lon": -2.4187
   }
 ]
