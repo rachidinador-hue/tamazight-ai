@@ -516,5 +516,17 @@
     "date_added": "2023-10-25",
     "lat": 35.1681,
     "lon": -2.9335
+  },
+  {
+    "category": "cave",
+    "title": "Kariat Arkmane Coastal Dunes and Prehistoric Littoral Sites",
+    "tifinagh": "ⵎⴰⵔⵛⵉⵎⴰ ⵏ ⵉⵡⵉⵙ",
+    "img_query": "Kariat Arkmane Nador coastline landscape",
+    "fact": "Coastal archaeological sites near Kariat Arkmane in the eastern Rif reveal ancient human occupation and exploitation of marine resources by prehistoric populations along the Mediterranean littoral of Nador.",
+    "tarifit": "Aswir n Kariat Arkmane",
+    "sources": "['Moroccan Ministry of Culture Archaeological Inventory', 'Journal of North African Prehistory']",
+    "date_added": "2026-03-31",
+    "lat": 35.1321,
+    "lon": -2.6954
   }
 ]
