@@ -492,5 +492,17 @@
     "date_added": "2023-10-24",
     "lat": 35.0833,
     "lon": -2.9333
+  },
+  {
+    "category": "zenata",
+    "title": "Amejjaou Basin Protohistoric Tumuli Network",
+    "tifinagh": "ⵜⴰⴳⵔⵓⵔⵜ ⵏ ⵉⵎⵊⵊⴰⵡ",
+    "img_query": "Amejjaou tumuli Riffian archaeological site Morocco",
+    "fact": "A concentration of protohistoric burial mounds and stone structures dotting the uplands of the Amejjaou basin, reflecting early pastoral funerary architecture and tribal territorial marking in the eastern Rif before the classical era.",
+    "tarifit": "Inurar n Amejjaou",
+    "sources": "['Archaeological Survey of the Lower Kert Basin', 'Protohistoric Monuments of Northern Morocco']",
+    "date_added": "2024-03-30",
+    "lat": 35.0945,
+    "lon": -3.5182
   }
 ]
