@@ -504,5 +504,17 @@
     "date_added": "2024-03-30",
     "lat": 35.0945,
     "lon": -3.5182
+  },
+  {
+    "category": "zenata",
+    "title": "Nador Upland Zenata Pastoral Encampments",
+    "tifinagh": "ⵏⴰⴹⵓⵔ ⵉⵎⴰⵣⵉⵖⵏ",
+    "img_query": "Nador Rif mountains landscape historical site",
+    "fact": "Archaeological surveys in the upland areas surrounding Nador reveal seasonal pastoral encampments and stone-lined enclosures associated with medieval Zenata tribal movements and transhumance networks across the eastern Greater Rif.",
+    "tarifit": "Inurar n Zenata di Nador",
+    "sources": "['Archaeological Reconnaissance of the Eastern Rif', 'Zenata Pastoralism in Northern Morocco']",
+    "date_added": "2023-10-25",
+    "lat": 35.1681,
+    "lon": -2.9335
   }
 ]
