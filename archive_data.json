@@ -480,5 +480,17 @@
     "date_added": "2024-03-30",
     "lat": 35.1432,
     "lon": -2.4187
+  },
+  {
+    "category": "zenata",
+    "title": "Bni Bu Ifrur Iron Mining District and Pre-Islamic Riffian Network",
+    "tifinagh": "ⴱⵏⵉ ⴱⵓ ⵉⴼⵔⵓⵔ",
+    "img_query": "Bni Bu Ifrur landscape Nador Rif",
+    "fact": "The Bni Bu Ifrur highlands in the eastern Rif near Nador preserve significant evidence of ancient metallurgy and indigenous Amazigh settlement patterns, linking pre-Islamic Mauri networks with later Zenata tribal metallurgy and trade routes connecting the Mediterranean coast to the interior basins.",
+    "tarifit": "Arrif n Bni Bu Ifrur",
+    "sources": "['Archaeological Reconnaissance of the Eastern Rif', 'Zenata Tribal Movements and Metallurgy in Northern Morocco']",
+    "date_added": "2023-10-24",
+    "lat": 35.0833,
+    "lon": -2.9333
   }
 ]
