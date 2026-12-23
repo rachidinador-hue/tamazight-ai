@@ -528,5 +528,17 @@
     "date_added": "2026-03-31",
     "lat": 35.1321,
     "lon": -2.6954
+  },
+  {
+    "category": "zenata",
+    "title": "Mtalsa Highland Zenata Grazing Grounds",
+    "tifinagh": "ⵎⵜⴰⵍⵙⴰ",
+    "img_query": "Mtalsa high plateau eastern Rif Morocco landscape",
+    "fact": "The high plateaus of the Mtalsa territory in the eastern Rif served as critical historical seasonal migration and pastoral strongholds for Zenata Berber groups, connecting the interior steppe grazing lands with Mediterranean coastal networks.",
+    "tarifit": "Icaliwen n Mtalsa",
+    "sources": "['Tribes and Landscapes of the Eastern Rif', 'Zenata Pastoral Migrations in Northern Morocco']",
+    "date_added": "2024-03-01",
+    "lat": 34.65,
+    "lon": -3.23
   }
 ]
