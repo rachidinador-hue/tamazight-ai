@@ -540,5 +540,17 @@
     "date_added": "2024-03-01",
     "lat": 34.65,
     "lon": -3.23
+  },
+  {
+    "category": "zenata",
+    "title": "Khebaba Ancient Riffian Settlement and Zenata Outpost",
+    "tifinagh": "ⵈⴻⴱⴰⴱⴰ",
+    "img_query": "Rif mountains landscape Morocco",
+    "fact": "An archaeological site located in the eastern Greater Rif showcasing traces of early Amazigh settlement patterns and Zenata pastoral architecture, strategically overlooking local river valleys used for transhumance and defense.",
+    "tarifit": "ⴰⵙⵓⵏ ⴰⵣⴰⵢⴽⵓ ⵏ ⵅⴻⴱⴰⴱⴰ",
+    "sources": "['Archaeological Inventory of the Eastern Rif', 'Zenata Heritage in Northern Morocco']",
+    "date_added": "2023-10-25",
+    "lat": 35.1523,
+    "lon": -3.4102
   }
 ]
