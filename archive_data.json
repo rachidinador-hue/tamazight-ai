@@ -552,5 +552,17 @@
     "date_added": "2023-10-25",
     "lat": 35.1523,
     "lon": -3.4102
+  },
+  {
+    "category": "zenata",
+    "title": "Amejjaou Indigenous Riffian Settlement Complex",
+    "tifinagh": "ⴰⵎⴻⵊⵊⴰⵡ",
+    "img_query": "Amejjaou Rif landscape mountains Morocco",
+    "fact": "Located in the eastern Rif within the Ait Said tribal territory, the Amejjaou area features significant archaeological evidence of indigenous Amazigh settlement patterns, encompassing pastoral enclosures and strategic vantage points utilized during the Zenata confederacy period and earlier protohistoric phases.",
+    "tarifit": "Amjjaw",
+    "sources": "['Archaeological Reconnaissance of the Eastern Rif', 'Zenata Heritage and Settlement Dynamics in Northern Morocco']",
+    "date_added": "2023-10-25",
+    "lat": 35.1054,
+    "lon": -3.5342
   }
 ]
