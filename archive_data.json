@@ -576,5 +576,17 @@
     "date_added": "2024-03-30",
     "lat": 35.085,
     "lon": -3.515
+  },
+  {
+    "category": "capital",
+    "title": "Al Hoceima Bay Ancient Maritime Station",
+    "tifinagh": "ⵜⴰⵙⵙⵉⵍⵜ ⵏ ⵍⵃⵓⵙⵉⵎⴰ",
+    "img_query": "Al Hoceima bay historical coast Morocco",
+    "fact": "Al Hoceima Bay and its surrounding coastal terraces preserve evidence of ancient maritime interactions linking Phoenician, Mauritanian, and indigenous Amazigh communities along the central Rif coastline.",
+    "tarifit": "Tasilt n Lḥusima",
+    "sources": "['Archaeological Reconnaissance of the Central Rif Coast', 'Mauri Maritime Networks in the Western Mediterranean']",
+    "date_added": "2024-03-31",
+    "lat": 35.2517,
+    "lon": -3.9312
   }
 ]
