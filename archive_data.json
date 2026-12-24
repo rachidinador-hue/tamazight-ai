@@ -588,5 +588,17 @@
     "date_added": "2024-03-31",
     "lat": 35.2517,
     "lon": -3.9312
+  },
+  {
+    "category": "zenata",
+    "title": "Amejjaou Indigenous Riffian Village and Rural Heritage",
+    "tifinagh": "ⴰⵎⴻⵊⵊⴰⵡ",
+    "img_query": "Amejjaou Rif mountains landscape Morocco",
+    "fact": "Amejjaou is a notable locality in the eastern Rif, positioned within the traditional tribal territory of the Ait Said (Aith Said). The area preserves deep-rooted Amazigh rural traditions, historical Zenata settlement patterns, and strategic agricultural linkages connecting the inland massifs to the Mediterranean coastline.",
+    "tarifit": "Amejjaou",
+    "sources": "['Archaeological reconnaissance of the Oued Kert basin', 'Oral history and tribal configurations of the eastern Rif']",
+    "date_added": "2024-05-15",
+    "lat": 35.1325,
+    "lon": -3.5312
   }
 ]
