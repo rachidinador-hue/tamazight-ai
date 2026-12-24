@@ -564,5 +564,17 @@
     "date_added": "2023-10-25",
     "lat": 35.1054,
     "lon": -3.5342
+  },
+  {
+    "category": "cave",
+    "title": "Afre Oudadan Epipaleolithic Littoral Complex",
+    "tifinagh": "ⵉⴼⵔⵉ ⵓⴷⴰⴷⴰⵏ",
+    "img_query": "Ifri Oudadan cave Rif Morocco archaeology",
+    "fact": "Ifri Oudadan is a significant prehistoric rock shelter situated in the Ait Said territory along the eastern Riffian coast. Excavations have revealed rich Epipaleolithic and Iberomaurusian strata, demonstrating early maritime resource exploitation, specialized lithic industries, and long-standing human adaptation to the Mediterranean littoral environment of the Greater Rif.",
+    "tarifit": "Ifri Oudadan",
+    "sources": "['Moroccan Institute of Archaeology and Heritage (INSAP)', 'Journal of Mediterranean Archaeology']",
+    "date_added": "2024-03-30",
+    "lat": 35.085,
+    "lon": -3.515
   }
 ]
