@@ -600,5 +600,17 @@
     "date_added": "2024-05-15",
     "lat": 35.1325,
     "lon": -3.5312
+  },
+  {
+    "category": "cave",
+    "title": "Iberomaurusian Littoral Refuges of the Eastern Rif",
+    "tifinagh": "ⵉⴱⵉⵔⵓⵎⵓⵕⵉⵙⵉⵏ ⵏ ⵡⴰⵙⵉⴼ ⵏ ⵔⵉⴼ",
+    "img_query": "Iberomaurusian cave archaeological site Eastern Rif Morocco",
+    "fact": "Coastal caves and rock shelters along the eastern Riffian littoral, spanning from Ras El Ma to the Al Hoceima coastline, yield significant Iberomaurusian and Epipaleolithic artifact concentrations, documenting early maritime adaptation and lithic industries among the indigenous ancestors of the Imazighen.",
+    "tarifit": "ⵉⵏⴰⵔⵓⵙⵏ ⵉⵎⴰⵣⵉⵖⵏ ⵏ ⵉⴼⵔⴰⵏ ⵏ ⵡⴰⴽⴰⵍ ⵏ ⵔⵉⴼ",
+    "sources": "['Archaeological Reconnaissance of the Eastern Rif Littoral', 'Prehistoric Adaptations in North Africa']",
+    "date_added": "2024-03-30",
+    "lat": 35.1452,
+    "lon": -2.9641
   }
 ]
