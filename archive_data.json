@@ -612,5 +612,17 @@
     "date_added": "2024-03-30",
     "lat": 35.1452,
     "lon": -2.9641
+  },
+  {
+    "category": "zenata",
+    "title": "Temsamane Historical Valley and early Islamic Riffian Polity",
+    "tifinagh": "ⵜⴻⵎⵙⴰⵎⴰⵏ",
+    "img_query": "Temsamane valley Morocco landscape",
+    "fact": "The Temsamane valley is an important historical region in the central Rif, closely tied to early Islamic principalities and indigenous Zenata tribal networks that shaped the geopolitical landscape of northern Morocco.",
+    "tarifit": "Tamسaman",
+    "sources": "['Ibn Khaldun, Kitab al-Ibar', 'Historical Geography of the Rif']",
+    "date_added": "2023-10-25",
+    "lat": 35.15,
+    "lon": -3.7333
   }
 ]
