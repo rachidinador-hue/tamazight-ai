@@ -636,5 +636,17 @@
     "date_added": "2024-03-01",
     "lat": 35.265,
     "lon": -2.932
+  },
+  {
+    "category": "fortress",
+    "title": "Ras Kebdana Coastal Ridge and Zenata Watchtowers",
+    "tifinagh": "ⵔⴰⵙ ⴽⴱⴷⴰⵏⴰ ⴷ ⵜⵉⴳⵎⵎⴰ ⵏ ⵉⵣⵏⴰⵜⵏ",
+    "img_query": "Ras Kebdana coast Rif Morocco landscape",
+    "fact": "The coastal ridge of Ras Kebdana near the mouth of the Moulouya River features historical defensive structures and watchtowers associated with Zenata Berber control over maritime approaches and regional trade routes in the eastern Greater Rif.",
+    "tarifit": "Ras Kebdana d tiqmamin n iznaten",
+    "sources": "['Archaeological Reconnaissance of the Eastern Rif', 'Zenata Heritage in Northern Morocco']",
+    "date_added": "2024-03-07",
+    "lat": 35.1452,
+    "lon": -2.2341
   }
 ]
