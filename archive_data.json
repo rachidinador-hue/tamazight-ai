@@ -624,5 +624,17 @@
     "date_added": "2023-10-25",
     "lat": 35.15,
     "lon": -3.7333
+  },
+  {
+    "category": "capital",
+    "title": "Nador Lagoon Ancient Salt Trade and Phoenician-Mauri Emporium",
+    "tifinagh": "ⵏⴰⴹⵓⵔ ⴰⴳⵎⵎⴰⵢ ⴰⵇⴱⵓⵔ",
+    "img_query": "Nador lagoon historical site Morocco",
+    "fact": "The natural barrier of the Nador Lagoon (Sebkha Bou Areg) served as an important maritime trade nexus connecting indigenous Mauri populations with Phoenician and later Roman Mediterranean networks, facilitating the exchange of salt, local minerals, and agricultural goods.",
+    "tarifit": "Agamar n Nador aqbur",
+    "sources": "['Archaeological Reconnaissance in Eastern Morocco', 'Mauri Trade Networks of the Mediterranean']",
+    "date_added": "2024-03-01",
+    "lat": 35.265,
+    "lon": -2.932
   }
 ]
