@@ -672,5 +672,17 @@
     "date_added": "2024-03-30",
     "lat": 35.2167,
     "lon": -2.9167
+  },
+  {
+    "category": "zenata",
+    "title": "Ahl Aklim Highland Zenata Stronghold",
+    "tifinagh": "ⴰⵀⵍ ⴰⴽⵍⵉⵎ",
+    "img_query": "Ahl Aklim mountains eastern Rif Morocco landscape",
+    "fact": "Ahl Aklim represents a historical highland settlement area in the eastern Rif associated with traditional Zenata pastoral and defensive networks, overlooking critical transit corridors towards the Moulouya River basin.",
+    "tarifit": "Ahl Aklim",
+    "sources": "['Archaeological Reconnaissance of the Eastern Rif', 'Zenata Tribal Geographies in Northern Morocco']",
+    "date_added": "2026-03-31",
+    "lat": 34.85,
+    "lon": -2.5833
   }
 ]
