@@ -648,5 +648,17 @@
     "date_added": "2024-03-07",
     "lat": 35.1452,
     "lon": -2.2341
+  },
+  {
+    "category": "fortress",
+    "title": "Mt. Gurugu Pre-Islamic Riffian Stronghold and Zenata Refuge",
+    "tifinagh": "ⴰⴷⵔⴰⵔ ⵏ ⴳⵓⵔⵓⴳⵓ",
+    "img_query": "Mt Gurugu Nador landscape",
+    "fact": "Jebel Gurugu serves as a major volcanic massif overlooking the Nador lagoon and Alboran Sea, featuring numerous ancient indigenous and Zenata Berber fortifications, defensive terraces, and control points utilized across Mauri antiquity and the medieval Islamic era to monitor coastal and inland trade routes.",
+    "tarifit": "Adrar n Gurugu",
+    "sources": "['Archaeological Reconnaissance of the Eastern Rif', 'Zenata Territorial Defense Networks in Northern Morocco']",
+    "date_added": "2024-03-07",
+    "lat": 35.25,
+    "lon": -2.9667
   }
 ]
