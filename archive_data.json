@@ -684,5 +684,17 @@
     "date_added": "2026-03-31",
     "lat": 34.85,
     "lon": -2.5833
+  },
+  {
+    "category": "zenata",
+    "title": "Tazaghine Megalithic Necropolis and Zenata Burial Mounds",
+    "tifinagh": "ⵜⴰⵣⴰⵖⵉⵏ ⵉⵎⴹⴷⴰⵍⵏ",
+    "img_query": "Tazaghine megalithic tombs Rif Morocco",
+    "fact": "An archaeological zone located near the coastal plains of the eastern Rif featuring pre-Islamic tumuli and dry-stone burial mounds associated with ancestral Amazigh and Zenata pastoralist populations.",
+    "tarifit": "Tazaghine",
+    "sources": "['Archaeological Survey of the Eastern Rif', 'Zenata Heritage and Funerary Architecture in Northern Morocco']",
+    "date_added": "2024-03-30",
+    "lat": 35.1524,
+    "lon": -3.4211
   }
 ]
