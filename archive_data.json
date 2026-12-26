@@ -660,5 +660,17 @@
     "date_added": "2024-03-07",
     "lat": 35.25,
     "lon": -2.9667
+  },
+  {
+    "category": "capital",
+    "title": "Nador Lagoon Ancient Salt Trade and Pre-Islamic Emporium",
+    "tifinagh": "ⵜⴰⴳⴰⵥⵜ ⵏ ⵏⵏⴰⴹⵓⵔ",
+    "img_query": "Nador lagoon Morocco landscape",
+    "fact": "The Nador Lagoon, historically known as Sebkha Bou Areg, served as a vital maritime and commercial node connecting indigenous Mauri and Zenata populations with Mediterranean trade networks, featuring ancient salt extraction sites and coastal trading posts.",
+    "tarifit": "Agelman n Nnaḍur",
+    "sources": "['Archaeological Reconnaissance of the Eastern Rif Coastline', 'Mauri and Zenata Trade Routes in Northern Morocco']",
+    "date_added": "2024-03-30",
+    "lat": 35.2167,
+    "lon": -2.9167
   }
 ]
