@@ -708,5 +708,17 @@
     "date_added": "2024-03-30",
     "lat": 35.15,
     "lon": -2.75
+  },
+  {
+    "category": "zenata",
+    "title": "Bni Sidel Pre-Islamic Riffian Stronghold",
+    "tifinagh": "ⴱⵏⵉ ⵙⵉⴷⵍ",
+    "img_query": "Bni Sidel landscape Nador Rif",
+    "fact": "An archaeological highland zone in the interior of the eastern Rif, associated with traditional Zenata pastoral and defensive networks overlooking the Nador hinterland.",
+    "tarifit": "Bni Sidel",
+    "sources": "['Archaeological Reconnaissance of the Eastern Rif', 'Zenata Tribal Landscapes in Northern Morocco']",
+    "date_added": "2023-10-25",
+    "lat": 35.0822,
+    "lon": -3.1245
   }
 ]
