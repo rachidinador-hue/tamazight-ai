@@ -696,5 +696,17 @@
     "date_added": "2024-03-30",
     "lat": 35.1524,
     "lon": -3.4211
+  },
+  {
+    "category": "cave",
+    "title": "Kariat Arkmane Coastal Dunes and Prehistoric Littoral Stations",
+    "tifinagh": "ⵎⴰⵔⵙⴰ ⵏ ⵢⴻⵔⴽⵎⴰⵏ",
+    "img_query": "Kariat Arkmane coastal dunes Nador",
+    "fact": "Archaeological surveys along the coastal dunes of Kariat Arkmane in the eastern Rif have revealed significant prehistoric littoral stations, demonstrating early human adaptation to marine resources, shellfishing, and seasonal migration patterns along the Mediterranean coast of the Zenata territories.",
+    "tarifit": "Agadir n Kariat Arkmane",
+    "sources": "['Archaeological Reconnaissance in the Eastern Rif', 'Prehistoric Littoral Adaptations in Northern Morocco']",
+    "date_added": "2024-03-30",
+    "lat": 35.15,
+    "lon": -2.75
   }
 ]
