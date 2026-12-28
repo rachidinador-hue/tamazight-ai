@@ -744,5 +744,17 @@
     "date_added": "2026-03-31",
     "lat": 35.0945,
     "lon": -3.5182
+  },
+  {
+    "category": "zenata",
+    "title": "Amejjaou Ancient Riffian Terraced Settlement and Zenata Agricultural System",
+    "tifinagh": "ⵎⴻⵊⵊⴰⵡ",
+    "img_query": "Amejjaou Riffian terrace agriculture landscape",
+    "fact": "An ancient agricultural and pastoral landscape associated with Zenata tribal networks in the Amejjaou basin, featuring traditional stone terracing and early settlement remains that reflect indigenous Riffian land management.",
+    "tarifit": "Asun n tzemurt d tkerza n Izenaten di Amejjaou",
+    "sources": "['Archaeological Reconnaissance of the Eastern Rif', 'Zenata Pastoral Traditions in Northern Morocco']",
+    "date_added": "2024-03-01",
+    "lat": 35.1523,
+    "lon": -3.5842
   }
 ]
