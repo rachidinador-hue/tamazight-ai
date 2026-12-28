@@ -732,5 +732,17 @@
     "date_added": "2024-05-15",
     "lat": 35.2514,
     "lon": -3.8821
+  },
+  {
+    "category": "zenata",
+    "title": "Amejjaou Valley Zenata Pastoral Stations and Lithic Scatters",
+    "tifinagh": "ⵜⴰⵙⵙⵉⵏⵜ ⵏ ⵉⵎⴻⵊⵊⴰⵡ",
+    "img_query": "Amejjaou valley Rif mountains landscape archaeology",
+    "fact": "Archaeological surveys in the Amejjaou river basin reveal numerous open-air lithic scatters and seasonal pastoral enclosures linked to Zenata Berber tribal networks of the medieval and pre-Islamic periods, highlighting the deep-rooted transhumance traditions of the eastern Rif.",
+    "tarifit": "Tasedmart n Imejjaw",
+    "sources": "['Rif Archaeological Project', 'Journal of North African Studies']",
+    "date_added": "2026-03-31",
+    "lat": 35.0945,
+    "lon": -3.5182
   }
 ]
