@@ -756,5 +756,17 @@
     "date_added": "2024-03-01",
     "lat": 35.1523,
     "lon": -3.5842
+  },
+  {
+    "category": "zenata",
+    "title": "Amejjaou Valley Pre-Islamic Riffian Archaeological Complex",
+    "tifinagh": "ⵜⴰⵎⴰⵏⵓⵏⵜ ⵏ ⵉⵎⴻⵊⵊⴰⵡ",
+    "img_query": "Amejjaou Rif valley landscape archaeological site Morocco",
+    "fact": "The Amejjaou valley contains significant archaeological evidence of early Amazigh and Zenata pastoral settlement, characterized by dry-stone terracing, lithic scatters, and indigenous Riffian agrarian structures dating back to pre-Islamic periods.",
+    "tarifit": "Asamer n Amejjaou n imezwura imaziⵖⴻⵏ",
+    "sources": "['Archaeological Reconnaissance of the Eastern Rif', 'Zenata Heritage and Pastoral Landscapes in Northern Morocco']",
+    "date_added": "2023-10-25",
+    "lat": 35.12,
+    "lon": -3.61
   }
 ]
