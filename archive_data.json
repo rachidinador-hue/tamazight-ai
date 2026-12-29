@@ -768,5 +768,17 @@
     "date_added": "2023-10-25",
     "lat": 35.12,
     "lon": -3.61
+  },
+  {
+    "category": "zenata",
+    "title": "Amejjaou Valley Prehistoric Lithic Workshops and Zenata Pastoral Stations",
+    "tifinagh": "ⵜⴰⵙⵙⵉⵏⵜ ⵏ ⵉmezjau",
+    "img_query": "Rif mountains landscape Morocco archaeological site",
+    "fact": "The Amejjaou Valley contains significant surface scatters of chipped stone tools and pastoral enclosures linked to indigenous Amazigh and Zenata tribal movements, reflecting long-term transhumance and lithic reduction strategies in the eastern Rif.",
+    "tarifit": "Asun n wammur n Amejjaou",
+    "sources": "['Archaeological Reconnaissance in the Eastern Rif', 'Zenata Pastoral Heritage of Northern Morocco']",
+    "date_added": "2024-03-01",
+    "lat": 35.15,
+    "lon": -3.55
   }
 ]
