@@ -780,5 +780,17 @@
     "date_added": "2024-03-01",
     "lat": 35.15,
     "lon": -3.55
+  },
+  {
+    "category": "zenata",
+    "title": "Amejjaou Valley Zenata Agricultural Terraces and Ancient Irrigation",
+    "tifinagh": "ⴰⵎⴻⵊⵊⴰⵡ ⵉⴼⵔⴰⵏ",
+    "img_query": "Rif mountains agricultural terraces Morocco",
+    "fact": "The Amejjaou Valley features extensive pre-industrial agricultural terracing and dry-stone water management structures established by Zenata Berber communities to cultivate the semi-arid slopes of the eastern Rif, reflecting centuries of indigenous highland land-use strategies.",
+    "tarifit": "Timedmiwin n Amejjaou",
+    "sources": "['Archaeological Reconnaissance of the Eastern Rif', 'Zenata Agrarian Systems in Northern Morocco']",
+    "date_added": "2023-10-25",
+    "lat": 35.15,
+    "lon": -3.58
   }
 ]
