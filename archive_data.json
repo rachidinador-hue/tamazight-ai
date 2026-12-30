@@ -828,5 +828,17 @@
     "date_added": "2024-03-07",
     "lat": 35.15,
     "lon": -3.58
+  },
+  {
+    "category": "fortress",
+    "title": "Bni Bouayach Pre-Islamic Riffian Stronghold and Zenata Refuge",
+    "tifinagh": "ⴱⵏⵉ ⴱⵓⵢⴰⵛ",
+    "img_query": "Rif mountains landscape Morocco",
+    "fact": "An elevated archaeological and historical stronghold in the Nekor river valley associated with early Zenata Berber movements and indigenous Riffian resistance against external influences during the pre-Islamic and early medieval periods.",
+    "tarifit": "Anḍal n Bni Buyaⵛ",
+    "sources": "['Ibn Khaldun, Kitab al-Ibar', 'Archaeological Reconnaissance of the Central Rif']",
+    "date_added": "2024-05-15",
+    "lat": 35.15,
+    "lon": -3.8333
   }
 ]
