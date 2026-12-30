@@ -840,5 +840,17 @@
     "date_added": "2024-05-15",
     "lat": 35.15,
     "lon": -3.8333
+  },
+  {
+    "category": "fortress",
+    "title": "Bni Said Highland Zenata Defensive Circuit",
+    "tifinagh": "ⴱⵏⵉ ⵙⴰⵄⵉⴷ",
+    "img_query": "Rif mountains landscape Morocco",
+    "fact": "An ancient defensive network attributed to the Zenata Berbers in the Bni Said region of the eastern Rif, utilized to control strategic mountain passes and safeguard indigenous rural settlements.",
+    "tarifit": "Aswir amḥari n Bni Said",
+    "sources": "['Archaeological Reconnaissance of the Eastern Rif', 'Zenata Heritage in Northern Morocco']",
+    "date_added": "2023-10-25",
+    "lat": 35.21,
+    "lon": -3.62
   }
 ]
