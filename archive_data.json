@@ -804,5 +804,17 @@
     "date_added": "2024-03-30",
     "lat": 35.15,
     "lon": -3.58
+  },
+  {
+    "category": "zenata",
+    "title": "Amejjaou Valley Zenata Agro-Pastoral Terraces",
+    "tifinagh": "ⵜⴰⵙⵙⵉⵏⵜ ⵏ ⵉⵎⴻⵊⵊⴰⵡ",
+    "img_query": "Rif mountains agricultural terraces Morocco",
+    "fact": "An ancient network of stone-terraced agricultural plots and pastoral enclosures in the Amejjaou valley, reflecting traditional Zenata Berber land management and hillside cultivation practices in the eastern Rif.",
+    "tarifit": "Tallatin n wurtan d tẓgiyin n Imejjaou",
+    "sources": "['Archaeological Survey of the Eastern Rif', 'Zenata Agricultural Heritage in Northern Morocco']",
+    "date_added": "2024-03-07",
+    "lat": 35.15,
+    "lon": -3.6167
   }
 ]
