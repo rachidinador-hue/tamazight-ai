@@ -852,5 +852,17 @@
     "date_added": "2023-10-25",
     "lat": 35.21,
     "lon": -3.62
+  },
+  {
+    "category": "fortress",
+    "title": "Bni Chiker Coastal Ridge and Mauri Watchtower Network",
+    "tifinagh": "ⵀⵏⵉ ⵛⵉⴽⵔ",
+    "img_query": "Bni Chiker Rif mountains coastline Morocco",
+    "fact": "An ancient defensive network situated along the rugged coastal ridge of Bni Chiker in the eastern Rif, utilized by indigenous Mauri and later Zenata populations to monitor maritime approaches and safeguard local Amazigh agrarian settlements against external incursions.",
+    "tarifit": "Aswir n Bni Chiker",
+    "sources": "['Archaeological Reconnaissance of the Eastern Rif', 'Mauri and Zenata Defensive Architecture in Northern Morocco']",
+    "date_added": "2024-03-07",
+    "lat": 35.28,
+    "lon": -2.93
   }
 ]
