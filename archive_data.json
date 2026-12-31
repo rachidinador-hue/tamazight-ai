@@ -864,5 +864,17 @@
     "date_added": "2024-03-07",
     "lat": 35.28,
     "lon": -2.93
+  },
+  {
+    "category": "zenata",
+    "title": "Bni Bu Ifrour Riffian Upland Settlement and Zenata Agricultural Station",
+    "tifinagh": "ⴱⵏⵉ ⴱⵓ ⵉⴼⵔⵓⵔ",
+    "img_query": "Rif mountains landscape Nador province Morocco",
+    "fact": "Located in the upland zones of the Nador hinterland within the Greater Rif, the Bni Bu Ifrour site features archaeological remains associated with indigenous Amazigh and Zenata pastoralist communities. Excavations and surface surveys in the area have revealed historical dry-stone terracing, seasonal stone enclosures, and lithic artifacts that highlight the integration of agro-pastoral subsistence strategies by local Riffian populations during the pre-colonial and medieval periods.",
+    "tarifit": "Asegraw n Bni Bu Ifrour",
+    "sources": "['Archaeological Reconnaissance in the Eastern Rif', 'Zenata Pastoral Networks in Northern Morocco']",
+    "date_added": "2023-10-25",
+    "lat": 35.0833,
+    "lon": -3.0167
   }
 ]
