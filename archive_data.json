@@ -900,5 +900,17 @@
     "date_added": "2024-03-07",
     "lat": 35.15,
     "lon": -3.7167
+  },
+  {
+    "category": "zenata",
+    "title": "Metalsa Plateau Zenata Pastoral and Defensive Network",
+    "tifinagh": "ⵎⴻⵍⵜⴰⵙⴰ ⵜⴰⵙⴰⵙⵜ",
+    "img_query": "Metalsa Plateau landscape Morocco",
+    "fact": "An archaeological and historical zone across the eastern Rif and transition to the high plateaus, associated with ancestral Zenata pastoral routes, dry-stone enclosures, and seasonal encampments that reflect early Amazigh socioeconomic organization in the borderlands of the Driouch and Nador hinterlands.",
+    "tarifit": "Amkan n Imaltasan",
+    "sources": "['Archaeological Reconnaissance of Eastern Morocco', 'Zenata Tribal Movements in the Eastern Rif']",
+    "date_added": "2024-03-07",
+    "lat": 34.85,
+    "lon": -3.25
   }
 ]
