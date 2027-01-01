@@ -924,5 +924,17 @@
     "date_added": "2024-03-31",
     "lat": 35.15,
     "lon": -2.6833
+  },
+  {
+    "category": "zenata",
+    "title": "Amejjaou Indigenous Riffian Agricultural Terraces and Zenata Settlement",
+    "tifinagh": "ⵜⴰⴽⵔⵣⴰ ⵏ ⵉⵎⴻⵊⵊⴰⵡ",
+    "img_query": "Amejjaou landscape Rif mountains terraces",
+    "fact": "The Amejjaou area features ancient terraced fields and indigenous Riffian rural homesteads that reflect deep-rooted Zenata agricultural traditions and adaptation to the rugged terrain of the eastern Rif.",
+    "tarifit": "Timeddayin n Amejjaou d iɣerman n Iznaten",
+    "sources": "['Archaeological Survey of the Eastern Rif', 'Zenata Heritage in Northern Morocco']",
+    "date_added": "2024-03-07",
+    "lat": 35.15,
+    "lon": -3.42
   }
 ]
