@@ -912,5 +912,17 @@
     "date_added": "2024-03-07",
     "lat": 34.85,
     "lon": -3.25
+  },
+  {
+    "category": "zenata",
+    "title": "Kariat Arkmane Lagoon Ancient Mauri Commercial Post",
+    "tifinagh": "ⵇⴰⵔⵢⴰⵜ ⴰⵔⴽⵎⴰⵏ",
+    "img_query": "Kariat Arkmane lagoon Nador Morocco landscape",
+    "fact": "An ancient coastal commercial post along the eastern Riffian littoral, serving as a maritime trading station utilized by Mauri populations to exchange Mediterranean goods with interior Zenata pastoral communities.",
+    "tarifit": "Marsi n Kariat Arkmane",
+    "sources": "['Archaeological Reconnaissance of the Eastern Rif', 'Mauri and Zenata Littoral Networks in Northern Morocco']",
+    "date_added": "2024-03-31",
+    "lat": 35.15,
+    "lon": -2.6833
   }
 ]
