@@ -888,5 +888,17 @@
     "date_added": "2024-05-01",
     "lat": 35.15,
     "lon": -3.55
+  },
+  {
+    "category": "zenata",
+    "title": "Bni Oulichek Riffian Upland Settlement and Zenata Heritage",
+    "tifinagh": "ⴱⵏⵉ ⵓⵍⵉⵛⴽ",
+    "img_query": "Rif mountains landscape Morocco",
+    "fact": "Bni Oulichek features traditional Riffian upland architecture and archaeological evidence of historical Zenata pastoral settlement patterns across its rugged terrain in the Driouch province.",
+    "tarifit": "Aswir n Bni Oulichek",
+    "sources": "['Archaeological Reconnaissance of the Eastern Rif', 'Zenata Tribal Heritage in Northern Morocco']",
+    "date_added": "2024-03-07",
+    "lat": 35.15,
+    "lon": -3.7167
   }
 ]
