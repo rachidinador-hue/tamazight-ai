@@ -936,5 +936,17 @@
     "date_added": "2024-03-07",
     "lat": 35.15,
     "lon": -3.42
+  },
+  {
+    "category": "zenata",
+    "title": "Amejjaou Valley Indigenous Riffian Heritage and Zenata Rural Landscape",
+    "tifinagh": "ⵜⴰⵙⵙⴰⵙⵜ ⵏ ⵉⵎⴻⵊⵊⴰⵡ",
+    "img_query": "Amejjaou Rif mountains rural landscape Morocco",
+    "fact": "The Amejjaou valley in the eastern Rif exhibits a continuous rural heritage linking ancient Amazigh agricultural practices with historic Zenata tribal settlement patterns, featuring traditional dry-stone terraced farming and indigenous homestead remains.",
+    "tarifit": "Amjjaou n Arif",
+    "sources": "['Archaeological Reconnaissance of the Eastern Rif', 'Zenata Tribal Movements and Rural Architecture in Northern Morocco']",
+    "date_added": "2024-03-01",
+    "lat": 35.15,
+    "lon": -3.42
   }
 ]
